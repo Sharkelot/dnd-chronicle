@@ -43,6 +43,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -154,6 +155,7 @@ fun SessionDetailScreen(container: AppContainer, sessionId: Long, nav: NavContro
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
+                    modifier = Modifier.testTag("generate-notes"),
                     enabled = !busy,
                     onClick = {
                         if (transcriptionReady) {
@@ -168,6 +170,7 @@ fun SessionDetailScreen(container: AppContainer, sessionId: Long, nav: NavContro
                     },
                 ) { Text("Transcribe") }
                 Button(
+                    modifier = Modifier.testTag("transcribe"),
                     enabled = !busy,
                     onClick = {
                         if (notesReady) {

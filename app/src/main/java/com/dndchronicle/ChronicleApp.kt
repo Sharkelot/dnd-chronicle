@@ -48,6 +48,8 @@ class ChronicleApp : Application() {
 
 /** Hand-rolled service locator: no DI framework, just one object graph on the Application. */
 class AppContainer(private val context: Context) {
+    @androidx.annotation.VisibleForTesting
+    var transcriberFactory: (() -> com.dndchronicle.transcribe.Transcriber)? = null
     val db: ChronicleDatabase = ChronicleDatabase.get(context)
     val settings: SettingsStore = SettingsStore(context)
 

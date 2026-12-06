@@ -5,6 +5,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.dndchronicle.transcribe.VoskTranscriber
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.vosk.Model
@@ -20,6 +21,8 @@ class VoskOnDeviceTest {
     @Test
     fun transcribesRecorderFormatAndStereo44k() = runBlocking {
         val files = InstrumentationRegistry.getInstrumentation().targetContext.filesDir
+        assumeTrue(File(files, "models/vosk-small-en/am/final.mdl").isFile)
+        assumeTrue(File(files, "testclips/clip16k.m4a").isFile && File(files, "testclips/clip44st.m4a").isFile)
         val t = VoskTranscriber(Model(File(files, "models/vosk-small-en").path))
         try {
             for (clip in listOf("clip16k.m4a", "clip44st.m4a")) {

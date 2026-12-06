@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
@@ -96,11 +97,11 @@ fun RecordScreen(container: AppContainer, sessionId: Long, nav: NavController) {
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     if (!active) {
-                        Button(onClick = { RecordingService.start(context, sessionId) }) {
+                        Button(modifier = Modifier.testTag("record-start"), onClick = { RecordingService.start(context, sessionId) }) {
                             Text("Start")
                         }
                     } else {
-                        Button(onClick = {
+                        Button(modifier = Modifier.testTag("record-pause-resume"), onClick = {
                             RecordingService.sendAction(
                                 context,
                                 if (state.paused) RecordingService.ACTION_RESUME
@@ -111,7 +112,7 @@ fun RecordScreen(container: AppContainer, sessionId: Long, nav: NavController) {
                         }
                     }
                     if (active) {
-                        Button(onClick = {
+                        Button(modifier = Modifier.testTag("record-stop"), onClick = {
                             RecordingService.sendAction(context, RecordingService.ACTION_STOP)
                             nav.popBackStack()
                         }) {

@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+set -uo pipefail
+cd "$(dirname "$0")/.."
+
+SDK="${ANDROID_HOME:-$HOME/Android/Sdk}"
+ADB="$SDK/platform-tools/adb"
+EMULATOR="$SDK/emulator/emulator"
+TS="$(date -u +%Y%m%d-%H%M%S)"
+RUN="build/e2e-artifacts/$TS"
+mkdir -p "$RUN/junit" "$RUN/screenshots"
+ln -sfn "$TS" build/e2e-artifacts/latest
+STARTED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+MOCK_PID=""
+EMULATOR_PID=""
+EXIT_CODE=1
+COMMAND="./gradlew connectedDebugAndroidTest -Pabis=arm64-v8a,x86_64 -Pandroid.testInstrumentationRunnerArguments.mockPort=<port>"
+
+mkdir -p build/e2e-artifacts
+rm -rf app/build/outputs/androidTest-results/connected
+PORT="$(python3 -c 'import socket;s=socket.socket();s.bind(("",0));print(s.getsockname()[1]);s.close()')"
+COMMAND="./gradlew connectedDebugAndroidTest -Pabis=arm64-v8a,x86_64 -Pandroid.testInstrumentationRunnerArguments.mockPort=$PORT"
+if [[ -n "${E2E_CLASS:-}" ]]; then COMMAND+=" -Pandroid.testInstrumentationRunnerArguments.class=$E2E_CLASS"; fi
+python3 scripts/mock_openai.py "$PORT" "$RUN/screenshots" >"$RUN/mock_openai.log" 2>&1 & MOCK_PID=$!
+
+cleanup() {
+  if [[ -n "$MOCK_PID" ]]; then kill "$MOCK_PID" 2>/dev/null || true; wait "$MOCK_PID" 2>/dev/null || true; fi
+  if [[ -n "$EMULATOR_PID" ]]; then "$ADB" emu kill >/dev/null 2>&1 || true; wait "$EMULATOR_PID" 2>/dev/null || true; fi
+}
+trap cleanup EXIT
+
+if ! "$ADB" devices | awk 'NR>1 && $2=="device" {found=1} END {exit !found}'; then
+  "$EMULATOR" -avd chronicle34 -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 3072 >"$RUN/emulator.log" 2>&1 &
+  EMULATOR_PID=$!
+fi
+"$ADB" wait-for-device
+for _ in $(seq 1 180); do
+  [[ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == "1" ]] && break
+  sleep 1
+done
+if [[ "$("$ADB" shell getprop sys.boot_completed | tr -d '\r')" != "1" ]]; then
+  echo "emulator did not finish booting" >&2
+  EXIT_CODE=1
+else
+  "$ADB" shell settings put global window_animation_scale 0
+  "$ADB" shell settings put global transition_animation_scale 0
+  "$ADB" shell settings put global animator_duration_scale 0
+  if ./gradlew assembleDebug assembleDebugAndroidTest -Pabis=arm64-v8a,x86_64 >"$RUN/gradle.log" 2>&1; then EXIT_CODE=0; else EXIT_CODE=$?; fi
+  if [[ "$EXIT_CODE" -eq 0 ]]; then
+    "$ADB" install -r app/build/outputs/apk/debug/app-debug.apk >>"$RUN/gradle.log" 2>&1
+    "$ADB" install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk >>"$RUN/gradle.log" 2>&1
+    "$ADB" shell pm grant com.dndchronicle android.permission.RECORD_AUDIO
+    "$ADB" shell pm grant com.dndchronicle android.permission.POST_NOTIFICATIONS
+    "$ADB" shell run-as com.dndchronicle mkdir -p files/models/vosk-small-en/am files/models/vosk-small-en/conf files/models
+    printf x > "$RUN/llm-marker"
+    "$ADB" push "$RUN/llm-marker" /data/local/tmp/dnd-chronicle-llm-marker >/dev/null
+    "$ADB" shell run-as com.dndchronicle cp /data/local/tmp/dnd-chronicle-llm-marker files/models/llm.task
+    rm -f "$RUN/llm-marker"
+    rm -rf app/build/outputs/androidTest-results/connected
+  fi
+  set +e
+  if [[ "$EXIT_CODE" -eq 0 ]]; then $COMMAND 2>&1 | tee -a "$RUN/gradle.log"; EXIT_CODE=${PIPESTATUS[0]}; fi
+  set -e
+fi
+
+RESULTS=app/build/outputs/androidTest-results/connected
+if [[ -d "$RESULTS" ]]; then cp -R "$RESULTS"/. "$RUN/junit/"; fi
+mkdir -p "$RUN/screenshots"
+"$ADB" logcat -d -v threadtime > "$RUN/logcat.txt" 2>&1 || true
+
+python3 - "$RUN" "$TS" "$STARTED" "$COMMAND" "$EXIT_CODE" <<'PY'
+import datetime, glob, json, os, sys, time, xml.etree.ElementTree as ET
+run, ts, started, command, code = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5])
+tests=[]
+for path in glob.glob(os.path.join(run,"junit","**","*.xml"), recursive=True):
+    try: root=ET.parse(path).getroot()
+    except ET.ParseError: continue
+    for case in root.iter("testcase"):
+        failure=case.find("failure")
+        if failure is None: failure=case.find("error")
+        skipped=case.find("skipped")
+        verdict="skip" if skipped is not None else "fail" if failure is not None else "pass"
+        classname=case.get("classname","")
+        simple=classname.rsplit(".",1)[-1]
+        shots=[]
+        shotdir=os.path.join(run,"screenshots",simple,case.get("name",""))
+        if os.path.isdir(shotdir):
+            shots=[os.path.relpath(os.path.join(shotdir,n),run) for n in sorted(os.listdir(shotdir)) if n.endswith(".png")]
+        tests.append({"class":classname,"name":case.get("name",""),"verdict":verdict,
+          "duration_s":float(case.get("time",0)),"failure_message":((failure.get("message") or "") + "\n" + (failure.text or ""))[:2000] if failure is not None else None,
+          "screenshots":shots,"junit_xml":os.path.relpath(path,run)})
+totals={"tests":len(tests),"passed":sum(t["verdict"]=="pass" for t in tests),"failed":sum(t["verdict"]=="fail" for t in tests),"skipped":sum(t["verdict"]=="skip" for t in tests),"duration_s":round(sum(t["duration_s"] for t in tests),2)}
+manifest={"schema":"dnd-chronicle-e2e/1","run_id":ts,"started_utc":started,"finished_utc":datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+ "git_commit":os.popen("git rev-parse HEAD").read().strip(),"app_version":"0.1.0-beta","device":{"avd":"chronicle34","api":34,"abi":"x86_64"},
+ "command":command,"exit_code":code,"totals":totals,"tests":tests,"artifacts":{"logcat":"logcat.txt","gradle_log":"gradle.log","mock_server_log":"mock_openai.log"},
+ "limitations":["MediaPipe local notes are arm64-only; not exercised on x86_64 emulator"]}
+with open(os.path.join(run,"manifest.json"),"w") as f: json.dump(manifest,f,indent=2)
+print("E2E totals: tests={tests} passed={passed} failed={failed} skipped={skipped} duration_s={duration_s:.2f}".format(**totals))
+PY
+echo "Artifacts: $RUN"
+exit "$EXIT_CODE"

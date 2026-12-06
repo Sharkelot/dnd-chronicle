@@ -172,6 +172,7 @@ class TranscriptionService : Service() {
     }
 
     private fun makeTranscriber(mode: Mode): Transcriber {
+        app.container.transcriberFactory?.let { return it() }
         val settings = app.container.settings
         return when (mode) {
             Mode.LOCAL -> {
