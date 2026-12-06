@@ -149,7 +149,14 @@ fun SessionDetailScreen(container: AppContainer, sessionId: Long, nav: NavContro
                 }
             }
             if (busy) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                ) {
+                    LinearProgressIndicator(modifier = Modifier.weight(1f))
+                    Spacer(Modifier.width(8.dp))
+                    TextButton(onClick = { TranscriptionService.cancel(context) }) { Text("Cancel") }
+                }
             }
             if (current.status == STATUS_ERROR && !current.errorMessage.isNullOrBlank()) {
                 Text(
