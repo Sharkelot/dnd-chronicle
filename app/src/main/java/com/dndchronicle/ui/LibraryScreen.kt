@@ -1,0 +1,188 @@
+package com.dndchronicle.ui
+
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Card
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.navigation.NavController
+import com.dndchronicle.AppContainer
+import com.dndchronicle.data.SessionEntity
+import com.dndchronicle.data.STATUS_RECORDING
+import com.dndchronicle.record.RecordingService
+import com.dndchronicle.util.formatDuration
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import kotlinx.coroutines.launch
+
+@Composable
+fun LibraryScreen(container: AppContainer, nav: NavController) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val sessions by container.db.sessionDao().observeAll().collectAsState(initial = emptyList())
+    var query by remember { mutableStateOf("") }
+    var firstRunChecked by remember { mutableStateOf(false) }
+
+    // First launch with nothing set up: point the user at the Models screen.
+    LaunchedEffect(sessions, firstRunChecked) {
+        if (!firstRunChecked && sessions.isEmpty() &&
+            !container.models.voskReady && !container.models.llmReady
+        ) {
+            firstRunChecked = true
+            nav.navigate("models")
+        }
+    }
+
+    fun createSession() {
+        scope.launch {
+            val title = "Session " +
+                SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date())
+            val id = container.db.sessionDao().insert(
+                SessionEntity(
+                    title = title,
+                    createdAt = System.currentTimeMillis(),
+                    status = STATUS_RECORDING,
+                ),
+            )
+            RecordingService.start(context, id)
+            nav.navigate("record/$id")
+        }
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { result ->
+        if (result[Manifest.permission.RECORD_AUDIO] == true) createSession()
+    }
+
+    val filtered = sessions.filter { session ->
+        query.isBlank() ||
+            session.title.contains(query, ignoreCase = true) ||
+            session.notesMarkdown.contains(query, ignoreCase = true)
+    }
+
+    Scaffold(
+        topBar = {
+            ChronitleTopBar(
+                title = "D&D Chronicle",
+                actions = {
+                    IconButton(onClick = { nav.navigate("models") }) {
+                        Icon(Icons.Default.Download, contentDescription = "Models")
+                    }
+                    IconButton(onClick = { nav.navigate("settings") }) {
+                        Icon(Icons.Default.Settings, contentDescription = "Settings")
+                    }
+                },
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = {
+                val granted = ContextCompat.checkSelfPermission(
+                    context, Manifest.permission.RECORD_AUDIO,
+                ) == PackageManager.PERMISSION_GRANTED
+                if (granted) {
+                    createSession()
+                } else {
+                    permissionLauncher.launch(
+                        arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS),
+                    )
+                }
+            }) {
+                Icon(Icons.Default.Add, contentDescription = "New session")
+            }
+        },
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding)) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                placeholder = { Text("Search title or notes") },
+                singleLine = true,
+            )
+            if (filtered.isEmpty()) {
+                Text(
+                    if (sessions.isEmpty()) {
+                        "No sessions yet.\nTap + to start recording your first D&D session."
+                    } else {
+                        "No sessions match \"$query\"."
+                    },
+                    modifier = Modifier.padding(24.dp),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+            LazyColumn(modifier = Modifier.fillMaxSize()) {
+                items(filtered, key = { it.id }) { session ->
+                    SessionRow(session) { nav.navigate("session/${session.id}") }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SessionRow(session: SessionEntity, onClick: () -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
+        Column(
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(12.dp),
+        ) {
+            Text(session.title, style = MaterialTheme.typography.titleMedium)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date(session.createdAt)),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                Text(
+                    formatDuration(session.durationMs),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Text(
+                statusLabel(session.status),
+                style = MaterialTheme.typography.labelMedium,
+                color = if (session.status == "ERROR") {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.primary
+                },
+            )
+        }
+    }
+}
