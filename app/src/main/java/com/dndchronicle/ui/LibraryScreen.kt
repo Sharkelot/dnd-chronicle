@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
@@ -55,7 +56,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController) {
     val scope = rememberCoroutineScope()
     val recording by RecordingService.state.collectAsState()
     val sessions by container.db.sessionDao().observeAll().collectAsState(initial = emptyList())
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     var firstRunChecked by remember { mutableStateOf(false) }
 
     // First launch with nothing set up: point the user at the Models screen.

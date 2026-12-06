@@ -40,6 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
@@ -84,8 +85,15 @@ fun SessionDetailScreen(container: AppContainer, sessionId: Long, nav: NavContro
     var deleteOpen by remember { mutableStateOf(false) }
     var modelBlock by remember { mutableStateOf<String?>(null) }
     var tab by remember { mutableStateOf(0) }
-    var participantsText by remember(sessionId) { mutableStateOf("") }
-    LaunchedEffect(session?.id) { participantsText = session?.participants.orEmpty() }
+    // rememberSaveable keyed by session id: unsaved edits survive activity recreation (F-02).
+    var participantsText by rememberSaveable(sessionId) { mutableStateOf("") }
+    var participantsLoaded by rememberSaveable(sessionId) { mutableStateOf(false) }
+    LaunchedEffect(session?.id) {
+        if (!participantsLoaded && session != null) {
+            participantsText = session.participants
+            participantsLoaded = true
+        }
+    }
 
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/zip"),
@@ -311,8 +319,8 @@ private fun TopBarWithActions(
 
 @Composable
 private fun NotesTab(session: SessionEntity, container: AppContainer, scope: CoroutineScope) {
-    var text by remember(session.id) { mutableStateOf(session.notesMarkdown) }
-    var edited by remember(session.id) { mutableStateOf(false) }
+    var text by rememberSaveable(session.id) { mutableStateOf(session.notesMarkdown) }
+    var edited by rememberSaveable(session.id) { mutableStateOf(false) }
     LaunchedEffect(session.notesMarkdown) {
         if (!edited) text = session.notesMarkdown
     }
@@ -366,7 +374,7 @@ private fun PlayerNoteCard(
     container: AppContainer,
     scope: CoroutineScope,
 ) {
-    var text by remember(player.id) { mutableStateOf(player.markdown) }
+    var text by rememberSaveable(player.id) { mutableStateOf(player.markdown) }
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(8.dp)) {
             Text(player.playerName, style = MaterialTheme.typography.titleSmall)
@@ -418,8 +426,8 @@ private fun SegmentCard(
     container: AppContainer,
     scope: CoroutineScope,
 ) {
-    var text by remember(segment.id) { mutableStateOf(segment.transcript.orEmpty()) }
-    var edited by remember(segment.id) { mutableStateOf(false) }
+    var text by rememberSaveable(segment.id) { mutableStateOf(segment.transcript.orEmpty()) }
+    var edited by rememberSaveable(segment.id) { mutableStateOf(false) }
     LaunchedEffect(segment.transcript) {
         if (!edited) text = segment.transcript.orEmpty()
     }
