@@ -3,36 +3,39 @@ package com.dndchronicle.notes
 /**
  * Map-reduce notes generation. The local model has a ~4K token window, so the transcript
  * is chunked for the MAP step and the resulting bullets are reduced hierarchically until
- * they fit, then turned into session notes and per-player notes.
+ * they fit, then turned into session notes and per-player notes. Chunk and budget limits
+ * are UTF-8 byte counts (the on-device client caps input in bytes, not characters).
  */
 class NotesPipeline(
     private val llm: LlmClient,
-    private val maxInputChars: Int,
-    private val chunkChars: Int = CHUNK_CHARS_LOCAL,
+    private val maxInputBytes: Int,
+    private val chunkBytes: Int = CHUNK_BYTES_LOCAL,
 ) {
 
     data class Result(val sessionNotes: String, val playerNotes: Map<String, String>)
 
     suspend fun generate(transcript: String, participants: List<String>): Result {
-        val chunks = chunkTranscript(transcript, chunkChars)
+        val chunks = chunkTranscript(transcript, chunkBytes)
         var bullets = mutableListOf<String>()
         for (chunk in chunks) {
             bullets += bulletize(chunk, participants)
         }
         // Hierarchical reduce: fold bullets batch by batch until a single batch fits.
-        while (true) {
-            val batches = reduceBatches(bullets, maxInputChars)
+        // A verbose model can fail to shrink; instead of failing the run, stop after a
+        // bounded number of rounds (or as soon as a round does not shrink) and truncate.
+        var rounds = 0
+        while (rounds < MAX_REDUCE_ROUNDS) {
+            val batches = reduceBatches(bullets, maxInputBytes)
             if (batches.size <= 1) break
+            rounds++
             val next = mutableListOf<String>()
             for (batch in batches) {
                 next += bulletize(batch.joinToString("\n"), participants)
             }
-            check(next.sumOf { it.length } < bullets.sumOf { it.length }) {
-                "Notes reduction did not shrink the facts"
-            }
+            if (next.sumOf { it.length } >= bullets.sumOf { it.length }) break
             bullets = next
         }
-        val facts = bullets.joinToString("\n")
+        val facts = truncateToBytes(bullets.joinToString("\n"), maxInputBytes)
         val sessionNotes = llm.complete(REDUCE_SYSTEM, reducePrompt(facts, participants))
         val playerNotes = LinkedHashMap<String, String>()
         for (participant in participants) {
@@ -47,8 +50,10 @@ class NotesPipeline(
     }
 
     companion object {
-        const val CHUNK_CHARS_LOCAL = 3000
-        const val CHUNK_CHARS_CLOUD = 60000
+        // Local client caps each call at 7000 UTF-8 bytes incl. system prompt and participants.
+        const val CHUNK_BYTES_LOCAL = 3000
+        const val CHUNK_BYTES_CLOUD = 60000
+        private const val MAX_REDUCE_ROUNDS = 4
 
         private const val MAP_SYSTEM =
             "You are a meticulous note-taker for live-action D&D sessions. " +
@@ -84,14 +89,34 @@ class NotesPipeline(
     }
 }
 
+private fun CharSequence.utf8Size(): Int = toString().toByteArray(Charsets.UTF_8).size
+
+/** Longest prefix of this string whose UTF-8 encoding fits [maxBytes]; never splits a code point. */
+private fun truncateToBytes(text: String, maxBytes: Int): String {
+    if (text.utf8Size() <= maxBytes) return text
+    val out = StringBuilder()
+    var bytes = 0
+    var i = 0
+    while (i < text.length) {
+        val cp = text.codePointAt(i)
+        val cpBytes = String(Character.toChars(cp)).toByteArray(Charsets.UTF_8).size
+        if (bytes > 0 && bytes + cpBytes > maxBytes) break
+        out.appendCodePoint(cp)
+        bytes += cpBytes
+        i += Character.charCount(cp)
+    }
+    return out.toString()
+}
+
 /**
- * Split [text] into chunks of at most [maxChars] characters, preferring paragraph
- * boundaries, then line boundaries, then hard splits. Pure — unit tested.
+ * Split [text] into chunks of at most [maxBytes] UTF-8 bytes, preferring paragraph
+ * boundaries, then line boundaries, then hard splits on code-point boundaries.
+ * Pure — unit tested.
  */
-fun chunkTranscript(text: String, maxChars: Int): List<String> {
+fun chunkTranscript(text: String, maxBytes: Int): List<String> {
     val trimmed = text.trim()
     if (trimmed.isEmpty()) return emptyList()
-    if (trimmed.length <= maxChars) return listOf(trimmed)
+    if (trimmed.utf8Size() <= maxBytes) return listOf(trimmed)
     val chunks = mutableListOf<String>()
     val current = StringBuilder()
     fun flush() {
@@ -101,7 +126,7 @@ fun chunkTranscript(text: String, maxChars: Int): List<String> {
         }
     }
     for (paragraph in trimmed.split(Regex("\n\\s*\n"))) {
-        if (paragraph.length > maxChars) {
+        if (paragraph.utf8Size() > maxBytes) {
             flush()
             val lineChunk = StringBuilder()
             fun flushLine() {
@@ -111,23 +136,24 @@ fun chunkTranscript(text: String, maxChars: Int): List<String> {
                 }
             }
             for (line in paragraph.split('\n')) {
-                if (line.length > maxChars) {
+                if (line.utf8Size() > maxBytes) {
                     flushLine()
                     var rest = line
-                    while (rest.length > maxChars) {
-                        chunks.add(rest.substring(0, maxChars))
-                        rest = rest.substring(maxChars)
+                    while (rest.utf8Size() > maxBytes) {
+                        val cut = truncateToBytes(rest, maxBytes)
+                        chunks.add(cut)
+                        rest = rest.substring(cut.length)
                     }
                     if (rest.isNotEmpty()) lineChunk.append(rest).append('\n')
                     continue
                 }
-                if (lineChunk.length + line.length + 1 > maxChars) flushLine()
+                if (lineChunk.utf8Size() + line.utf8Size() + 1 > maxBytes) flushLine()
                 lineChunk.append(line).append('\n')
             }
             flushLine()
             continue
         }
-        if (current.length + paragraph.length + 2 > maxChars) flush()
+        if (current.utf8Size() + paragraph.utf8Size() + 2 > maxBytes) flush()
         current.append(paragraph).append("\n\n")
     }
     flush()
@@ -135,28 +161,29 @@ fun chunkTranscript(text: String, maxChars: Int): List<String> {
 }
 
 /**
- * Greedily pack [items] into batches whose joined length (newline-separated) stays
- * within [maxChars]. An item larger than [maxChars] ends up alone in its own batch.
+ * Greedily pack [items] into batches whose joined UTF-8 size (newline-separated) stays
+ * within [maxBytes]. An item larger than [maxBytes] ends up alone in its own batch.
  * Pure — unit tested.
  */
-fun reduceBatches(items: List<String>, maxChars: Int): List<List<String>> {
+fun reduceBatches(items: List<String>, maxBytes: Int): List<List<String>> {
     if (items.isEmpty()) return emptyList()
     val batches = mutableListOf<MutableList<String>>()
     var current = mutableListOf<String>()
-    var currentLen = 0
+    var currentBytes = 0
     for (item in items) {
-        var added = item.length
+        val itemBytes = item.utf8Size()
+        var added = itemBytes
         if (current.isNotEmpty()) {
             added += 1 // newline separator
-            if (currentLen + added > maxChars) {
+            if (currentBytes + added > maxBytes) {
                 batches.add(current)
                 current = mutableListOf()
-                currentLen = 0
-                added = item.length
+                currentBytes = 0
+                added = itemBytes
             }
         }
         current.add(item)
-        currentLen += added
+        currentBytes += added
     }
     if (current.isNotEmpty()) batches.add(current)
     return batches

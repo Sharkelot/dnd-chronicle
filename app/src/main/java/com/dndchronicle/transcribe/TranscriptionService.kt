@@ -175,8 +175,8 @@ class TranscriptionService : Service() {
                     llm = l
                     val pipeline = when (notesMode) {
                         // Local model window ~4K tokens: reduce input stays at chunk size.
-                        Mode.LOCAL -> NotesPipeline(l, NotesPipeline.CHUNK_CHARS_LOCAL, NotesPipeline.CHUNK_CHARS_LOCAL)
-                        Mode.CLOUD -> NotesPipeline(l, 120_000, NotesPipeline.CHUNK_CHARS_CLOUD)
+                        Mode.LOCAL -> NotesPipeline(l, NotesPipeline.CHUNK_BYTES_LOCAL, NotesPipeline.CHUNK_BYTES_LOCAL)
+                        Mode.CLOUD -> NotesPipeline(l, 120_000, NotesPipeline.CHUNK_BYTES_CLOUD)
                     }
                     val result = pipeline.generate(transcript, participants)
                     db.sessionDao().setNotes(sessionId, result.sessionNotes)
