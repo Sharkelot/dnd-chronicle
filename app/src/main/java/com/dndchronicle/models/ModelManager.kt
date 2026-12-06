@@ -116,10 +116,12 @@ class ModelManager(
                 val body = response.body ?: error("empty response body")
                 val total = if (response.code == 206) existing + body.contentLength() else body.contentLength()
                 RandomAccessFile(part, "rw").use { raf ->
-                    raf.seek(existing)
+                    // Server ignored the Range header (200): start over instead of appending a second copy.
+                    if (response.code != 206) raf.setLength(0)
+                    raf.seek(if (response.code == 206) existing else 0L)
                     val buffer = ByteArray(64 * 1024)
                     val input = body.byteStream()
-                    var written = existing
+                    var written = if (response.code == 206) existing else 0L
                     var lastReport = 0L
                     while (coroutineContext.isActive) {
                         val read = input.read(buffer)
@@ -134,6 +136,11 @@ class ModelManager(
                 }
             }
             if (!coroutineContext.isActive) return@withContext
+            val expected = if (url == LLM_URL) LLM_SHA256 else VOSK_SHA256
+            if (sha256(part) != expected) {
+                part.delete()
+                error("checksum mismatch, download discarded — please retry")
+            }
             val target = when {
                 url == LLM_URL -> llmFile
                 else -> File(modelsDir, "vosk-model.zip")
@@ -177,11 +184,23 @@ class ModelManager(
         }
     }
 
+    private fun sha256(file: File): String {
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buf = ByteArray(1 shl 20)
+            while (true) { val n = input.read(buf); if (n < 0) break; md.update(buf, 0, n) }
+        }
+        return md.digest().joinToString("") { "%02x".format(it) }
+    }
+
     companion object {
         private const val TAG = "ModelManager"
+        // Pinned hashes: the app loads these files into native code, so only accept the exact bytes we tested.
+        const val VOSK_SHA256 = "30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498"
+        const val LLM_SHA256 = "82968d0a6c3872cf016fdbcfc591571605f4c7fd2b0f64d2533df502cc6596b3"
         const val VOSK_URL = "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip"
         const val LLM_URL =
-            "https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/resolve/main/" +
+            "https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/resolve/60257f9f1d00ca1f24cc5ce3b829b4139be1ca2b/" +
                 "Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.task"
     }
 }

@@ -10,8 +10,6 @@ enum class Mode { LOCAL, CLOUD }
 
 /**
  * Encrypted storage for mode selection and cloud credentials. The API key is never logged.
- * If the encrypted store cannot be created (keystore unavailable) we fall back to plain
- * prefs so the rest of the app still works; the key field simply stays empty until then.
  */
 class SettingsStore(context: Context) {
 
@@ -20,28 +18,23 @@ class SettingsStore(context: Context) {
         CLOUD_TRANSCRIBE_MODEL, CLOUD_CHAT_MODEL,
     }
 
+    // No plaintext fallback: API keys must only ever be stored Keystore-encrypted.
     private val prefs: SharedPreferences = run {
-        val masterKey = runCatching {
-            MasterKey.Builder(context.applicationContext)
-                .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-                .build()
-        }.getOrNull()
-        if (masterKey != null) {
-            runCatching {
-                EncryptedSharedPreferences.create(
-                    context.applicationContext,
-                    "chronicle-settings",
-                    masterKey,
-                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
-                )
-            }.getOrElse {
-                Log.w(TAG, "Encrypted prefs unavailable, falling back to plain prefs", it)
-                context.applicationContext.getSharedPreferences("chronicle-settings", Context.MODE_PRIVATE)
-            }
-        } else {
-            Log.w(TAG, "MasterKey unavailable, falling back to plain prefs")
-            context.applicationContext.getSharedPreferences("chronicle-settings", Context.MODE_PRIVATE)
+        val app = context.applicationContext
+        fun open(): SharedPreferences = EncryptedSharedPreferences.create(
+            app,
+            FILE,
+            MasterKey.Builder(app).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
+            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
+        )
+        try {
+            open()
+        } catch (e: Exception) {
+            // Usually a keyset that can no longer be decrypted (e.g. key invalidated): reset settings once.
+            Log.w(TAG, "Encrypted settings unreadable, resetting them")
+            app.deleteSharedPreferences(FILE)
+            open()
         }
     }
 
@@ -80,6 +73,7 @@ class SettingsStore(context: Context) {
 
     companion object {
         private const val TAG = "SettingsStore"
+        private const val FILE = "chronicle-settings"
         const val DEFAULT_TRANSCRIBE_MODEL = "whisper-1"
         const val DEFAULT_CHAT_MODEL = "gpt-4o-mini"
     }
