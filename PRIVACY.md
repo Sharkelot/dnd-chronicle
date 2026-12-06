@@ -41,8 +41,9 @@ In local mode (the default for both steps) the app makes no network requests apa
 - **Export:** a session exports as a zip (`session.json`, `transcript.md`, `notes.md`, `players/*.md`, and the audio
   segments); the whole library exports as JSON and markdown. You choose where the file is saved.
 - **Delete a session:** removes its database rows (transcript, notes, player notes) and its audio folder.
-- **Wipe all data (Settings):** clears all the app's data: database, audio, models, settings, API key and the
-  app's Keystore keys. This is the same as Android's "Clear storage" and can't be undone.
+- **Wipe all data (Settings):** clears all the app's data: database, audio, models, settings and API key. This is the
+  same as Android's "Clear storage" and can't be undone. Android deletes an app's Keystore entries when its data is
+  cleared, so the settings' encryption keys are removed by that system data clear too.
 - **Uninstall:** Android deletes all of the above.
 
 ## Permissions

@@ -53,6 +53,7 @@ fun SettingsScreen(container: AppContainer, nav: NavController) {
     var transcribeModel by remember { mutableStateOf(settings.cloudTranscribeModel) }
     var chatModel by remember { mutableStateOf(settings.cloudChatModel) }
     var wipeOpen by remember { mutableStateOf(false) }
+    var wipeResult by remember { mutableStateOf<String?>(null) }
 
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/zip"),
@@ -162,11 +163,41 @@ fun SettingsScreen(container: AppContainer, nav: NavController) {
             confirmButton = {
                 TextButton(onClick = {
                     wipeOpen = false
-                    context.getSystemService(ActivityManager::class.java).clearApplicationUserData()
+                    scope.launch {
+                        val cleared = runCatching {
+                            context.getSystemService(ActivityManager::class.java).clearApplicationUserData()
+                        }.getOrDefault(false)
+                        if (!cleared) {
+                            // System data clear refused: wipe in-app with the same pieces it would remove.
+                            wipeResult = runCatching {
+                                container.db.sessionDao().deleteAll()
+                                container.db.segmentDao().deleteAll()
+                                container.db.playerNoteDao().deleteAll()
+                                container.settings.clear()
+                                container.models.wipe()
+                                java.io.File(context.filesDir, "sessions").deleteRecursively()
+                                context.cacheDir.deleteRecursively()
+                                "Android's system data clear was unavailable, so every session, " +
+                                    "transcript, note, model, setting and API key was deleted in-app " +
+                                    "instead. Restart the app for a clean start."
+                            }.getOrElse { "Wipe failed: ${it.message}. No data was removed." }
+                        }
+                    }
                 }) { Text("Wipe") }
             },
             dismissButton = {
                 TextButton(onClick = { wipeOpen = false }) { Text("Cancel") }
+            },
+        )
+    }
+
+    wipeResult?.let { message ->
+        AlertDialog(
+            onDismissRequest = { wipeResult = null },
+            title = { Text("Wipe all data") },
+            text = { Text(message) },
+            confirmButton = {
+                TextButton(onClick = { wipeResult = null }) { Text("OK") }
             },
         )
     }
