@@ -20,6 +20,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -55,11 +57,23 @@ fun SettingsScreen(container: AppContainer, nav: NavController) {
     var wipeOpen by remember { mutableStateOf(false) }
     var wipeResult by remember { mutableStateOf<String?>(null) }
 
+    val snackbarHostState = remember { SnackbarHostState() }
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/zip"),
     ) { uri ->
-        uri?.let {
-            scope.launch { Exporter.exportLibrary(context, container.db, it) }
+        uri?.let { target ->
+            // Application scope: the export survives rotation and leaving the screen (F-04).
+            val appContext = context.applicationContext
+            container.appScope.launch {
+                runCatching {
+                    Exporter.exportLibrary(appContext, container.db, target)
+                }.onSuccess {
+                    snackbarHostState.showSnackbar("Library export saved")
+                }.onFailure { e ->
+                    Exporter.deleteDocument(appContext, target)
+                    snackbarHostState.showSnackbar("Export failed: ${e.message}")
+                }
+            }
         }
     }
 
@@ -70,7 +84,7 @@ fun SettingsScreen(container: AppContainer, nav: NavController) {
         settings.cloudChatModel = chatModel
     }
 
-    Scaffold(topBar = { ChronitleTopBar("Settings", nav) }) { padding ->
+    Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }, topBar = { ChronitleTopBar("Settings", nav) }) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp)
                 .verticalScroll(rememberScrollState()),

@@ -30,6 +30,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
@@ -95,12 +97,22 @@ fun SessionDetailScreen(container: AppContainer, sessionId: Long, nav: NavContro
         }
     }
 
+    val snackbarHostState = remember { SnackbarHostState() }
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/zip"),
     ) { uri ->
-        uri?.let {
-            scope.launch {
-                Exporter.exportSession(context, container.db, sessionId, it, includeAudio = true)
+        uri?.let { target ->
+            // Application scope: the export survives rotation and leaving the screen (F-04).
+            val appContext = context.applicationContext
+            container.appScope.launch {
+                runCatching {
+                    Exporter.exportSession(appContext, container.db, sessionId, target, includeAudio = true)
+                }.onSuccess {
+                    snackbarHostState.showSnackbar("Export saved")
+                }.onFailure { e ->
+                    Exporter.deleteDocument(appContext, target)
+                    snackbarHostState.showSnackbar("Export failed: ${e.message}")
+                }
             }
         }
     }
@@ -123,6 +135,7 @@ fun SessionDetailScreen(container: AppContainer, sessionId: Long, nav: NavContro
     val transcribedCount = segments.count { it.transcript != null }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopBarWithActions(current.title, nav, onRename = {
                 renameText = current.title
