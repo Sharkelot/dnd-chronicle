@@ -91,11 +91,11 @@ class ChronicleE2ETest {
     @Test fun test02CreateRenameDelete() {
         shot("01-library")
         compose.onNodeWithTag("new-session").performClick()
-        android.util.Log.i("ChronicleE2ETest", "new session click returned")
-        shot("02-after-click")
+        compose.waitForIdle()
         compose.waitUntil(10_000) {
-            compose.onAllNodesWithTag("record-pause-resume").fetchSemanticsNodes().isNotEmpty() ||
-                compose.onAllNodesWithTag("record-start").fetchSemanticsNodes().isNotEmpty()
+            runBlocking { app.container.db.sessionDao().count() == 1 } &&
+                (compose.onAllNodesWithTag("record-pause-resume").fetchSemanticsNodes().isNotEmpty() ||
+                    compose.onAllNodesWithTag("record-start").fetchSemanticsNodes().isNotEmpty())
         }
         if (compose.onAllNodesWithTag("record-start").fetchSemanticsNodes().isNotEmpty()) {
             compose.onNodeWithTag("record-start").performClick()
