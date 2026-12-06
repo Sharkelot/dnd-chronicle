@@ -69,6 +69,7 @@ class TranscriptionService : Service() {
     private val app by lazy { application as ChronicleApp }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var job: Job? = null
+    private var activeSessionId = 0L
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -90,6 +91,7 @@ class TranscriptionService : Service() {
             return START_NOT_STICKY
         }
         val sessionId = intent.getLongExtra(EXTRA_SESSION_ID, 0)
+        activeSessionId = sessionId
         isRunning = true
         job = scope.launch { run(sessionId) }
         return START_NOT_STICKY
@@ -98,6 +100,8 @@ class TranscriptionService : Service() {
     private suspend fun run(sessionId: Long) {
         val db = app.container.db
         val settings = app.container.settings
+        val transcriptionMode = settings.transcriptionMode
+        val notesMode = settings.notesMode
         var transcriber: Transcriber? = null
         var llm: LlmClient? = null
         try {
@@ -105,17 +109,19 @@ class TranscriptionService : Service() {
             if (session == null) return
             db.sessionDao().setStatus(sessionId, STATUS_TRANSCRIBING, null)
 
-            val t = makeTranscriber()
-            transcriber = t
             val pending = db.segmentDao().pendingBySession(sessionId)
             val total = db.segmentDao().count(sessionId)
+            check(total > 0) { "This session has no audio segments to transcribe" }
+            val t = if (pending.isNotEmpty()) makeTranscriber(transcriptionMode) else null
+            transcriber = t
             var done = total - pending.size
             for (segment in pending) {
                 val file = File(segment.filePath)
-                val text = if (file.isFile) t.transcribe(file) else ""
+                check(file.isFile) { "Audio segment ${segment.index} is missing" }
+                val text = checkNotNull(t).transcribe(file)
                 db.segmentDao().setTranscript(
                     segment.id,
-                    "[${formatHms(segment.startOffsetMs)}] $text".trim(),
+                    if (text.isBlank()) "" else "[${formatHms(segment.startOffsetMs)}] $text",
                 )
                 done++
                 updateNotification("Transcribing…", done, total)
@@ -132,9 +138,9 @@ class TranscriptionService : Service() {
             if (transcript.isNotBlank()) {
                 db.sessionDao().setStatus(sessionId, STATUS_GENERATING)
                 updateNotification("Generating notes…", 0, 0)
-                val l = makeLlmClient()
+                val l = makeLlmClient(notesMode)
                 llm = l
-                val pipeline = when (settings.notesMode) {
+                val pipeline = when (notesMode) {
                     // Local model window ~4K tokens: reduce input stays at chunk size.
                     Mode.LOCAL -> NotesPipeline(l, NotesPipeline.CHUNK_CHARS_LOCAL, NotesPipeline.CHUNK_CHARS_LOCAL)
                     Mode.CLOUD -> NotesPipeline(l, 120_000, NotesPipeline.CHUNK_CHARS_CLOUD)
@@ -147,6 +153,8 @@ class TranscriptionService : Service() {
                         PlayerNoteEntity(sessionId = sessionId, playerName = name, markdown = markdown),
                     )
                 }
+            } else {
+                db.sessionDao().setNotes(sessionId, "_No speech was detected in this recording._")
             }
             db.sessionDao().setStatus(sessionId, STATUS_DONE)
         } catch (e: CancellationException) {
@@ -163,9 +171,9 @@ class TranscriptionService : Service() {
         }
     }
 
-    private fun makeTranscriber(): Transcriber {
+    private fun makeTranscriber(mode: Mode): Transcriber {
         val settings = app.container.settings
-        return when (settings.transcriptionMode) {
+        return when (mode) {
             Mode.LOCAL -> {
                 check(app.container.models.voskReady) { "Speech model is not downloaded yet (open Models)." }
                 VoskTranscriber(Model(app.container.models.voskDir.absolutePath))
@@ -182,9 +190,9 @@ class TranscriptionService : Service() {
         }
     }
 
-    private fun makeLlmClient(): LlmClient {
+    private fun makeLlmClient(mode: Mode): LlmClient {
         val settings = app.container.settings
-        return when (settings.notesMode) {
+        return when (mode) {
             Mode.LOCAL -> {
                 check(app.container.models.llmReady) { "Notes model is not downloaded yet (open Models)." }
                 LocalLlmClient(this, app.container.models.llmFile.absolutePath)
@@ -245,9 +253,19 @@ class TranscriptionService : Service() {
     }
 
     override fun onDestroy() {
+        if (isRunning && activeSessionId > 0) {
+            val id = activeSessionId
+            app.container.appScope.launch {
+                app.container.db.sessionDao().setStatus(id, com.dndchronicle.data.STATUS_RECORDED)
+            }
+        }
         job?.cancel()
         scope.cancel()
         isRunning = false
         super.onDestroy()
+    }
+
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        stopSelf()
     }
 }

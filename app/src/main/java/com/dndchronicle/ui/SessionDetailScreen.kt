@@ -53,23 +53,31 @@ import com.dndchronicle.data.SegmentEntity
 import com.dndchronicle.data.SessionEntity
 import com.dndchronicle.data.STATUS_ERROR
 import com.dndchronicle.data.STATUS_GENERATING
+import com.dndchronicle.data.STATUS_RECORDING
 import com.dndchronicle.data.STATUS_TRANSCRIBING
 import com.dndchronicle.export.Exporter
+import com.dndchronicle.record.RecordingService
 import com.dndchronicle.settings.Mode
 import com.dndchronicle.transcribe.TranscriptionService
 import com.dndchronicle.util.formatHms
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 @Composable
 fun SessionDetailScreen(container: AppContainer, sessionId: Long, nav: NavController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val session by container.db.sessionDao().observeById(sessionId).collectAsState(initial = null)
+    // null = still loading; empty Optional = session deleted (only then leave the screen).
+    val sessionState by remember(sessionId) {
+        container.db.sessionDao().observeById(sessionId).map { java.util.Optional.ofNullable(it) }
+    }.collectAsState(initial = null)
+    val session = sessionState?.orElse(null)
     val segments by container.db.segmentDao().observeBySession(sessionId).collectAsState(initial = emptyList())
     val players by container.db.playerNoteDao().observeBySession(sessionId).collectAsState(initial = emptyList())
     val settings = container.settings
     val models = container.models
+    val recording by RecordingService.state.collectAsState()
 
     var renameOpen by remember { mutableStateOf(false) }
     var renameText by remember { mutableStateOf("") }
@@ -91,7 +99,7 @@ fun SessionDetailScreen(container: AppContainer, sessionId: Long, nav: NavContro
 
     val current = session
     if (current == null) {
-        LaunchedEffect(Unit) { nav.popBackStack() }
+        if (sessionState != null) LaunchedEffect(Unit) { nav.popBackStack() }
         return
     }
 
@@ -113,7 +121,9 @@ fun SessionDetailScreen(container: AppContainer, sessionId: Long, nav: NavContro
                 renameOpen = true
             }, onExport = {
                 exportLauncher.launch("${current.title}.zip")
-            }, onDelete = { deleteOpen = true })
+            }, canDelete = !busy && current.status != STATUS_RECORDING &&
+                !(recording.active && recording.sessionId == sessionId) && !TranscriptionService.isRunning,
+                onDelete = { deleteOpen = true })
         },
     ) { padding ->
         Column(
@@ -238,8 +248,8 @@ fun SessionDetailScreen(container: AppContainer, sessionId: Long, nav: NavContro
                 TextButton(onClick = {
                     deleteOpen = false
                     scope.launch {
-                        container.db.sessionDao().deleteById(sessionId)
                         container.deleteSessionFiles(sessionId)
+                        container.db.sessionDao().deleteById(sessionId)
                         nav.popBackStack()
                     }
                 }) { Text("Delete") }
@@ -275,6 +285,7 @@ private fun TopBarWithActions(
     nav: NavController,
     onRename: () -> Unit,
     onExport: () -> Unit,
+    canDelete: Boolean,
     onDelete: () -> Unit,
 ) {
     androidx.compose.material3.TopAppBar(
@@ -291,7 +302,7 @@ private fun TopBarWithActions(
             IconButton(onClick = onExport) {
                 Icon(Icons.Default.FileDownload, contentDescription = "Export")
             }
-            IconButton(onClick = onDelete) {
+            IconButton(onClick = onDelete, enabled = canDelete) {
                 Icon(Icons.Default.Delete, contentDescription = "Delete")
             }
         },

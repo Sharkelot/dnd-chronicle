@@ -37,6 +37,7 @@ import com.dndchronicle.util.formatDuration
 fun RecordScreen(container: AppContainer, sessionId: Long, nav: NavController) {
     val context = LocalContext.current
     val state by RecordingService.state.collectAsState()
+    val active = state.active && state.sessionId == sessionId
     val session by container.db.sessionDao().observeById(sessionId).collectAsState(initial = null)
 
     var granted by remember {
@@ -65,15 +66,15 @@ fun RecordScreen(container: AppContainer, sessionId: Long, nav: NavController) {
             verticalArrangement = Arrangement.Center,
         ) {
             Text(
-                formatDuration(state.elapsedMs),
+                formatDuration(if (active) state.elapsedMs else session?.durationMs ?: 0),
                 style = MaterialTheme.typography.displayMedium,
             )
             Spacer(Modifier.height(8.dp))
             Text(
                 when {
                     !granted -> "Permission required"
-                    state.paused -> "Paused"
-                    state.active -> "Recording"
+                    active && state.paused -> "Paused"
+                    active -> "Recording"
                     else -> "Not recording"
                 },
                 style = MaterialTheme.typography.titleMedium,
@@ -94,7 +95,7 @@ fun RecordScreen(container: AppContainer, sessionId: Long, nav: NavController) {
                 }
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    if (!state.active) {
+                    if (!active) {
                         Button(onClick = { RecordingService.start(context, sessionId) }) {
                             Text("Start")
                         }
@@ -109,11 +110,13 @@ fun RecordScreen(container: AppContainer, sessionId: Long, nav: NavController) {
                             Text(if (state.paused) "Resume" else "Pause")
                         }
                     }
-                    Button(onClick = {
-                        RecordingService.sendAction(context, RecordingService.ACTION_STOP)
-                        nav.popBackStack()
-                    }) {
-                        Text("Stop")
+                    if (active) {
+                        Button(onClick = {
+                            RecordingService.sendAction(context, RecordingService.ACTION_STOP)
+                            nav.popBackStack()
+                        }) {
+                            Text("Stop")
+                        }
                     }
                 }
             }

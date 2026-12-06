@@ -43,7 +43,7 @@ data class SessionExportJson(
 
 /**
  * Exports sessions as .zip through SAF (no storage permission): session.json,
- * transcript.md, notes.md, players/<name>.md and — for single-session exports — the
+ * transcript.md, notes.md, players/<name>-<id>.md and — for single-session exports — the
  * audio segments.
  */
 object Exporter {
@@ -116,7 +116,7 @@ object Exporter {
         zip.closeEntry()
 
         for (player in players) {
-            zip.putNextEntry(ZipEntry("${prefix}players/${sanitize(player.playerName)}.md"))
+            zip.putNextEntry(ZipEntry("${prefix}players/${sanitize(player.playerName)}-${player.id}.md"))
             zip.write(player.markdown.toByteArray())
             zip.closeEntry()
         }

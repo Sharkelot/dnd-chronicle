@@ -12,6 +12,9 @@ class LocalLlmClient(private val context: Context, private val modelPath: String
 
     override suspend fun complete(system: String, prompt: String): String =
         withContext(Dispatchers.IO) {
+            val input = "$system\n\n$prompt"
+            // 4096 tokens covers input + output; 7000 bytes is <= ~2300 tokens even at 3 bytes/token, leaving room to answer.
+            require(input.toByteArray(Charsets.UTF_8).size <= 7000) { "Notes input is too long for the on-device model" }
             val instance = inference ?: LlmInference.createFromOptions(
                 context,
                 LlmInference.LlmInferenceOptions.builder()
@@ -19,7 +22,7 @@ class LocalLlmClient(private val context: Context, private val modelPath: String
                     .setMaxTokens(MAX_TOKENS)
                     .build(),
             ).also { inference = it }
-            instance.generateResponse("$system\n\n$prompt")
+            instance.generateResponse(input)
         }
 
     fun close() {

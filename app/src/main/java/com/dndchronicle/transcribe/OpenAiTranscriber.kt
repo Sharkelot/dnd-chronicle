@@ -38,7 +38,7 @@ class OpenAiTranscriber(
         http.newCall(request).execute().use { response ->
             val payload = response.body?.string().orEmpty()
             if (!response.isSuccessful) {
-                error("HTTP ${response.code}: ${payload.take(300)}")
+                error("Transcription server returned HTTP ${response.code}")
             }
             Json.parseToJsonElement(payload).jsonObject["text"]?.jsonPrimitive?.content
                 ?: error("no text field in transcription response")

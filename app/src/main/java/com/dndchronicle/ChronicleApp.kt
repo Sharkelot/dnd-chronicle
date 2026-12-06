@@ -65,6 +65,7 @@ class AppContainer(private val context: Context) {
     fun sessionsDir(sessionId: Long): File = File(context.filesDir, "sessions/$sessionId")
 
     fun deleteSessionFiles(sessionId: Long) {
-        sessionsDir(sessionId).deleteRecursively()
+        val dir = sessionsDir(sessionId)
+        check(!dir.exists() || dir.deleteRecursively()) { "Could not delete session audio" }
     }
 }

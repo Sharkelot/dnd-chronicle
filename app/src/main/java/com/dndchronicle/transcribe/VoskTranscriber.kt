@@ -3,6 +3,7 @@ package com.dndchronicle.transcribe
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
+import android.media.AudioFormat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -34,7 +35,7 @@ class VoskTranscriber(private val model: Model) : Transcriber {
         var offset = 0
         while (offset < pcm.size) {
             val len = min(chunkSize, pcm.size - offset)
-            val chunk = if (len == pcm.size - offset) pcm else pcm.copyOfRange(offset, offset + len)
+            val chunk = if (offset == 0 && len == pcm.size) pcm else pcm.copyOfRange(offset, offset + len)
             if (recognizer.acceptWaveForm(chunk, len)) {
                 appendResultText(recognizer.result, text)
             }
@@ -117,7 +118,8 @@ class VoskTranscriber(private val model: Model) : Transcriber {
                     }
                     outIndex >= 0 -> {
                         val buf = codec.getOutputBuffer(outIndex)
-                        if (buf != null && info.size > 0) {
+                        if (info.size > 0) {
+                            checkNotNull(buf) { "Decoder returned no output buffer" }
                             buf.position(info.offset)
                             buf.limit(info.offset + info.size)
                             val bytes = ByteArray(info.size)
@@ -134,6 +136,9 @@ class VoskTranscriber(private val model: Model) : Transcriber {
             extractor.release()
 
             val fmt = outFormat ?: trackFormat
+            check(fmt.getOrNull(MediaFormat.KEY_PCM_ENCODING) in listOf(null, AudioFormat.ENCODING_PCM_16BIT)) {
+                "Decoder output is not 16-bit PCM"
+            }
             val sampleRate = fmt.getOrNull(MediaFormat.KEY_SAMPLE_RATE) ?: TARGET_RATE
             val channels = fmt.getOrNull(MediaFormat.KEY_CHANNEL_COUNT) ?: 1
             val pcm16 = if (channels > 1) downmixToMono(out.toByteArray(), channels) else out.toByteArray()

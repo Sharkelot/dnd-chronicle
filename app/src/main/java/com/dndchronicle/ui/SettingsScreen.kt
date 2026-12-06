@@ -38,7 +38,7 @@ import com.dndchronicle.export.Exporter
 import com.dndchronicle.settings.Mode
 import com.dndchronicle.settings.SettingsStore
 import kotlinx.coroutines.launch
-import java.io.File
+import android.app.ActivityManager
 
 @Composable
 fun SettingsScreen(container: AppContainer, nav: NavController) {
@@ -162,7 +162,7 @@ fun SettingsScreen(container: AppContainer, nav: NavController) {
             confirmButton = {
                 TextButton(onClick = {
                     wipeOpen = false
-                    scope.launch { wipeAll(context, container) }
+                    context.getSystemService(ActivityManager::class.java).clearApplicationUserData()
                 }) { Text("Wipe") }
             },
             dismissButton = {
@@ -187,13 +187,4 @@ private fun ModeSelector(selected: Mode, onSelect: (Mode) -> Unit) {
             label = { Text("Cloud / higher quality") },
         )
     }
-}
-
-private suspend fun wipeAll(context: Context, container: AppContainer) {
-    container.db.sessionDao().deleteAll()
-    container.db.segmentDao().deleteAll()
-    container.db.playerNoteDao().deleteAll()
-    File(context.filesDir, "sessions").deleteRecursively()
-    container.models.wipe()
-    container.settings.clear()
 }

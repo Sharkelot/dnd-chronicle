@@ -15,8 +15,10 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0-beta"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // MediaPipe LLM Inference ships arm64 only; also keeps the APK small.
-        ndk { abiFilters += listOf("arm64-v8a") }
+        // Emulator testing: -Pabis=arm64-v8a,x86_64 (Vosk has x86_64 libs; local notes stay arm64-only).
+        ndk { abiFilters += (providers.gradleProperty("abis").orNull ?: "arm64-v8a").split(",") }
     }
     // Release signing comes from ~/.gradle/gradle.properties (never committed). Falls back to debug signing.
     signingConfigs {
@@ -66,4 +68,7 @@ dependencies {
     implementation("com.alphacephei:vosk-android:0.3.47")
     implementation("com.google.mediapipe:tasks-genai:0.10.20")
     testImplementation("junit:junit:4.13.2")
+    // Only for the on-device Vosk check (VoskOnDeviceTest); not shipped in the app.
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
 }

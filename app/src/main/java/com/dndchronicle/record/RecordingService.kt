@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 import java.io.File
 import kotlin.math.max
 
@@ -71,8 +72,7 @@ class RecordingService : Service() {
         }
 
         fun sendAction(context: Context, action: String) {
-            ContextCompat.startForegroundService(
-                context,
+            context.startService(
                 Intent(context, RecordingService::class.java).setAction(action),
             )
         }
@@ -98,6 +98,7 @@ class RecordingService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
     private var audioManager: android.media.AudioManager? = null
     private var focusRequest: android.media.AudioFocusRequest? = null
+    private var startJob: Job? = null
 
     private val ticker = object : Runnable {
         override fun run() {
@@ -128,10 +129,10 @@ class RecordingService : Service() {
                 }
                 startForegroundCompat(buildNotification())
                 handleStart(intent.getLongExtra(EXTRA_SESSION_ID, 0))
-                START_STICKY
+                START_NOT_STICKY
             }
-            ACTION_PAUSE -> { pause(); START_STICKY }
-            ACTION_RESUME -> { resume(); START_STICKY }
+            ACTION_PAUSE -> { pause(); START_NOT_STICKY }
+            ACTION_RESUME -> { resume(); START_NOT_STICKY }
             ACTION_STOP -> { stopRecording(); stopSelf(); START_NOT_STICKY }
             else -> {
                 // System restart with no state: any session stuck in RECORDING becomes PAUSED.
@@ -141,14 +142,19 @@ class RecordingService : Service() {
                 }
                 _state.value = RecordingUiState()
                 stopSelf()
-                START_STICKY
+                START_NOT_STICKY
             }
         }
     }
 
     private fun handleStart(id: Long) {
         if (id <= 0) { stopSelf(); return }
-        if (_state.value.active && sessionId == id) return
+        if (_state.value.active || startJob?.isActive == true) {
+            if (sessionId != id) dbScope.launch {
+                app.container.db.sessionDao().setStatus(id, STATUS_PAUSED)
+            }
+            return
+        }
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
             != android.content.pm.PackageManager.PERMISSION_GRANTED
         ) {
@@ -158,7 +164,7 @@ class RecordingService : Service() {
         }
         sessionId = id
         paused = false
-        dbScope.launch {
+        startJob = dbScope.launch {
             val session = app.container.db.sessionDao().getById(id)
             if (session == null) {
                 Log.w(TAG, "session $id missing")
@@ -166,9 +172,12 @@ class RecordingService : Service() {
                 return@launch
             }
             // Resume-friendly: continue numbering after existing segments and keep elapsed time.
-            segmentIndex = app.container.db.segmentDao().count(id)
+            val usedIndices = app.container.db.segmentDao().getBySession(id).map { it.index } +
+                (File(filesDir, "sessions/$id").listFiles().orEmpty().mapNotNull {
+                    Regex("seg_(\\d+)\\.m4a").matchEntire(it.name)?.groupValues?.get(1)?.toIntOrNull()
+                })
+            segmentIndex = (usedIndices.maxOrNull() ?: -1) + 1
             accumulatedMs = session.durationMs
-            app.container.db.sessionDao().setStatus(id, STATUS_RECORDING)
             acquireWakeLock()
             requestAudioFocus()
             startedAt = SystemClock.elapsedRealtime()
@@ -176,9 +185,13 @@ class RecordingService : Service() {
                 startSegment()
             } catch (e: Exception) {
                 Log.e(TAG, "could not start recording", e)
+                releaseWakeLock()
+                abandonAudioFocus()
+                app.container.db.sessionDao().setStatus(id, STATUS_PAUSED)
                 stopSelf()
                 return@launch
             }
+            app.container.db.sessionDao().setStatus(id, STATUS_RECORDING)
             _state.value = RecordingUiState(
                 active = true,
                 sessionId = id,
@@ -203,14 +216,20 @@ class RecordingService : Service() {
         rec.setAudioSamplingRate(16000)
         rec.setAudioEncodingBitRate(32000)
         rec.setMaxDuration(SEGMENT_MAX_MS.toInt())
-        rec.setOnInfoListener { _, what, _ ->
-            if (what == android.media.MediaRecorder.MEDIA_RECORDER_INFO_MAX_DURATION_REACHED) {
-                handler.post { rollSegment() }
+        rec.setOnInfoListener { source, what, _ ->
+            if (source === recorder && what == android.media.MediaRecorder.MEDIA_RECORDER_INFO_MAX_DURATION_REACHED) {
+                handler.post { if (source === recorder) rollSegment() }
             }
         }
         rec.setOutputFile(file.absolutePath)
-        rec.prepare()
-        rec.start()
+        try {
+            rec.prepare()
+            rec.start()
+        } catch (e: Exception) {
+            rec.release()
+            file.delete()
+            throw e
+        }
         recorder = rec
         segmentFile = file
         segmentStartMs = currentElapsedMs()
@@ -226,6 +245,8 @@ class RecordingService : Service() {
             updateNotification()
         } catch (e: Exception) {
             Log.e(TAG, "segment roll failed", e)
+            accumulatedMs += SystemClock.elapsedRealtime() - startedAt
+            stopRecording()
             stopSelf()
         }
     }
@@ -233,13 +254,15 @@ class RecordingService : Service() {
     private fun finalizeCurrentSegment() {
         val rec = recorder ?: return
         recorder = null
-        try { rec.stop() } catch (_: Exception) { }
+        val valid = try { rec.stop(); true } catch (_: Exception) { false }
         try { rec.release() } catch (_: Exception) { }
         // Capture values now: the DB write below runs later on another dispatch.
         val durationMs = max(0, SystemClock.elapsedRealtime() - segmentStartedAt)
         val index = segmentIndex
         val startOffset = segmentStartMs
         val file = segmentFile ?: return
+        segmentFile = null
+        if (!valid) { file.delete(); return }
         val id = sessionId
         dbScope.launch {
             app.container.db.segmentDao().insert(
@@ -263,6 +286,12 @@ class RecordingService : Service() {
         releaseWakeLock()
         abandonAudioFocus()
         _state.value = _state.value.copy(paused = true, elapsedMs = accumulatedMs)
+        val id = sessionId
+        val total = accumulatedMs
+        dbScope.launch {
+            app.container.db.sessionDao().setDuration(id, total)
+            app.container.db.sessionDao().setStatus(id, STATUS_PAUSED)
+        }
         updateNotification()
     }
 
@@ -286,12 +315,16 @@ class RecordingService : Service() {
         acquireWakeLock()
         requestAudioFocus()
         _state.value = _state.value.copy(paused = false)
+        val id = sessionId
+        dbScope.launch { app.container.db.sessionDao().setStatus(id, STATUS_RECORDING) }
         updateNotification()
         handler.removeCallbacks(ticker)
         handler.post(ticker)
     }
 
     private fun stopRecording() {
+        startJob?.cancel()
+        startJob = null
         if (recorder != null) {
             if (!paused) accumulatedMs += SystemClock.elapsedRealtime() - startedAt
             finalizeCurrentSegment()
@@ -422,10 +455,16 @@ class RecordingService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacks(ticker)
+        startJob?.cancel()
         if (recorder != null) {
-            try { recorder?.stop() } catch (_: Exception) { }
-            try { recorder?.release() } catch (_: Exception) { }
-            recorder = null
+            accumulatedMs += SystemClock.elapsedRealtime() - startedAt
+            finalizeCurrentSegment()
+            val id = sessionId
+            val total = accumulatedMs
+            dbScope.launch {
+                app.container.db.sessionDao().setDuration(id, total)
+                app.container.db.sessionDao().setStatus(id, STATUS_PAUSED)
+            }
         }
         releaseWakeLock()
         abandonAudioFocus()

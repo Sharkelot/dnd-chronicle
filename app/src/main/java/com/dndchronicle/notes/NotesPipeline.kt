@@ -27,6 +27,9 @@ class NotesPipeline(
             for (batch in batches) {
                 next += bulletize(batch.joinToString("\n"), participants)
             }
+            check(next.sumOf { it.length } < bullets.sumOf { it.length }) {
+                "Notes reduction did not shrink the facts"
+            }
             bullets = next
         }
         val facts = bullets.joinToString("\n")
@@ -44,7 +47,7 @@ class NotesPipeline(
     }
 
     companion object {
-        const val CHUNK_CHARS_LOCAL = 6000
+        const val CHUNK_CHARS_LOCAL = 3000
         const val CHUNK_CHARS_CLOUD = 60000
 
         private const val MAP_SYSTEM =

@@ -47,7 +47,7 @@ class OpenAiChatClient(
             http.newCall(request).execute().use { response ->
                 val body = response.body?.string().orEmpty()
                 if (!response.isSuccessful) {
-                    error("HTTP ${response.code}: ${body.take(300)}")
+                    error("Notes server returned HTTP ${response.code}")
                 }
                 val root = Json.parseToJsonElement(body).jsonObject
                 val content = root["choices"]?.jsonArray?.firstOrNull()

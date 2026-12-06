@@ -53,6 +53,7 @@ import kotlinx.coroutines.launch
 fun LibraryScreen(container: AppContainer, nav: NavController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val recording by RecordingService.state.collectAsState()
     val sessions by container.db.sessionDao().observeAll().collectAsState(initial = emptyList())
     var query by remember { mutableStateOf("") }
     var firstRunChecked by remember { mutableStateOf(false) }
@@ -111,6 +112,10 @@ fun LibraryScreen(container: AppContainer, nav: NavController) {
         },
         floatingActionButton = {
             FloatingActionButton(onClick = {
+                if (recording.active) {
+                    nav.navigate("record/${recording.sessionId}")
+                    return@FloatingActionButton
+                }
                 val granted = ContextCompat.checkSelfPermission(
                     context, Manifest.permission.RECORD_AUDIO,
                 ) == PackageManager.PERMISSION_GRANTED
