@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -150,6 +149,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController) {
                 value = query,
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                label = { Text("Search sessions") },
                 placeholder = { Text("Search title or notes") },
                 singleLine = true,
             )
@@ -175,10 +175,12 @@ fun LibraryScreen(container: AppContainer, nav: NavController) {
 
 @Composable
 private fun SessionRow(session: SessionEntity, onClick: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
-        Column(
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(12.dp),
-        ) {
+    // Clickable M3 card: carries button semantics/role for TalkBack (A-02).
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
             Text(session.title, style = MaterialTheme.typography.titleMedium)
             Row(
                 modifier = Modifier.fillMaxWidth(),
