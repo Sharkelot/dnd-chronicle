@@ -1,0 +1,36 @@
+import importlib.util
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).with_name("evaluate_e2e.py")
+spec = importlib.util.spec_from_file_location("evaluate_e2e", SCRIPT)
+evaluate = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(evaluate)
+
+
+class EvaluateE2ETests(unittest.TestCase):
+    def test_extracts_fenced_or_prefixed_json(self):
+        self.assertEqual(evaluate.extract_json('Here you go:\n```json\n{"ok": true}\n```'), {"ok": True})
+        self.assertEqual(evaluate.extract_json('[{"x": 1}]'), [{"x": 1}])
+
+    def test_estimate_tokens_is_conservative_char_budget(self):
+        self.assertEqual(evaluate.estimate_tokens("abcd"), 2)
+        self.assertGreaterEqual(evaluate.estimate_tokens("x" * 99), 33)
+
+    def test_coverage_maps_only_matching_manifest_tests(self):
+        tests = [
+            {"class": "e2e.LaunchTest", "name": "launch", "verdict": "pass"},
+            {"class": "e2e.SessionTest", "name": "createRenameDelete", "verdict": "pass"},
+            {"class": "e2e.VoskNativeTest", "name": "realVosk", "verdict": "fail"},
+        ]
+        mapped = evaluate.coverage_map(tests)
+        self.assertTrue(mapped["launch"]["passed"])
+        self.assertEqual(len(mapped["session_create"]["tests"]), 1)
+        self.assertTrue(mapped["session_rename"]["passed"])
+        self.assertTrue(mapped["session_delete"]["passed"])
+        self.assertTrue(mapped["real_vosk_native_path"]["exercised"])
+        self.assertFalse(mapped["real_vosk_native_path"]["passed"])
+
+
+if __name__ == "__main__":
+    unittest.main()

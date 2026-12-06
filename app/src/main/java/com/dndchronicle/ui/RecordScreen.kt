@@ -1,6 +1,7 @@
 package com.dndchronicle.ui
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -29,6 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.core.app.ActivityCompat
 import androidx.navigation.NavController
 import com.dndchronicle.AppContainer
 import com.dndchronicle.record.RecordingService
@@ -37,6 +39,7 @@ import com.dndchronicle.util.formatDuration
 @Composable
 fun RecordScreen(container: AppContainer, sessionId: Long, nav: NavController) {
     val context = LocalContext.current
+    val activity = context as? android.app.Activity
     val state by RecordingService.state.collectAsState()
     val active = state.active && state.sessionId == sessionId
     val session by container.db.sessionDao().observeById(sessionId).collectAsState(initial = null)
@@ -47,10 +50,18 @@ fun RecordScreen(container: AppContainer, sessionId: Long, nav: NavController) {
                 PackageManager.PERMISSION_GRANTED,
         )
     }
+    // True once the user permanently denied the mic: the system ignores further requests,
+    // so the only way forward is the app settings screen.
+    var deniedPermanently by remember { mutableStateOf(false) }
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { result ->
         granted = result[Manifest.permission.RECORD_AUDIO] == true
+        // We just asked, so a false rationale now means the user permanently denied it.
+        deniedPermanently = !granted &&
+            (activity?.let {
+                !ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.RECORD_AUDIO)
+            } ?: false)
     }
     LaunchedEffect(Unit) {
         if (!granted) {
@@ -60,7 +71,7 @@ fun RecordScreen(container: AppContainer, sessionId: Long, nav: NavController) {
         }
     }
 
-    Scaffold(topBar = { ChronitleTopBar(session?.title ?: "Record", nav) }) { padding ->
+    Scaffold(topBar = { ChronicleTopBar(session?.title ?: "Record", nav) }) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -87,12 +98,25 @@ fun RecordScreen(container: AppContainer, sessionId: Long, nav: NavController) {
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(12.dp))
-                Button(onClick = {
-                    permissionLauncher.launch(
-                        arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS),
-                    )
-                }) {
-                    Text("Grant permission")
+                if (deniedPermanently) {
+                    Button(onClick = {
+                        context.startActivity(
+                            Intent(
+                                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                android.net.Uri.fromParts("package", context.packageName, null),
+                            ),
+                        )
+                    }) {
+                        Text("Open app settings")
+                    }
+                } else {
+                    Button(onClick = {
+                        permissionLauncher.launch(
+                            arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.POST_NOTIFICATIONS),
+                        )
+                    }) {
+                        Text("Grant permission")
+                    }
                 }
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {

@@ -10,6 +10,7 @@ import com.dndchronicle.data.STATUS_RECORDED
 import com.dndchronicle.data.STATUS_TRANSCRIBING
 import com.dndchronicle.models.ModelManager
 import com.dndchronicle.record.RecordingService
+import com.dndchronicle.record.reconcileOrphanSegments
 import com.dndchronicle.settings.SettingsStore
 import com.dndchronicle.transcribe.TranscriptionService
 import kotlinx.coroutines.CoroutineScope
@@ -32,7 +33,11 @@ class ChronicleApp : Application() {
         if (!RecordingService.state.value.active) {
             container.appScope.launch {
                 container.db.sessionDao().getByStatus(STATUS_RECORDING)
-                    .forEach { container.db.sessionDao().setStatus(it.id, STATUS_PAUSED) }
+                    .forEach {
+                        // Fold any segment files orphaned by the crash into the DB (F-05).
+                        reconcileOrphanSegments(container, it.id)
+                        container.db.sessionDao().setStatus(it.id, STATUS_PAUSED)
+                    }
             }
         }
         // Same for a killed transcription/notes run: make the session retryable again.

@@ -20,6 +20,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -54,12 +56,25 @@ fun SettingsScreen(container: AppContainer, nav: NavController) {
     var transcribeModel by remember { mutableStateOf(settings.cloudTranscribeModel) }
     var chatModel by remember { mutableStateOf(settings.cloudChatModel) }
     var wipeOpen by remember { mutableStateOf(false) }
+    var wipeResult by remember { mutableStateOf<String?>(null) }
 
+    val snackbarHostState = remember { SnackbarHostState() }
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/zip"),
     ) { uri ->
-        uri?.let {
-            scope.launch { Exporter.exportLibrary(context, container.db, it) }
+        uri?.let { target ->
+            // Application scope: the export survives rotation and leaving the screen (F-04).
+            val appContext = context.applicationContext
+            container.appScope.launch {
+                runCatching {
+                    Exporter.exportLibrary(appContext, container.db, target)
+                }.onSuccess {
+                    snackbarHostState.showSnackbar("Library export saved")
+                }.onFailure { e ->
+                    Exporter.deleteDocument(appContext, target)
+                    snackbarHostState.showSnackbar("Export failed: ${e.message}")
+                }
+            }
         }
     }
 
@@ -70,7 +85,7 @@ fun SettingsScreen(container: AppContainer, nav: NavController) {
         settings.cloudChatModel = chatModel
     }
 
-    Scaffold(topBar = { ChronitleTopBar("Settings", nav) }) { padding ->
+    Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }, topBar = { ChronicleTopBar("Settings", nav) }) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp)
                 .verticalScroll(rememberScrollState()),
@@ -163,11 +178,41 @@ fun SettingsScreen(container: AppContainer, nav: NavController) {
             confirmButton = {
                 TextButton(modifier = Modifier.testTag("wipe-confirm"), onClick = {
                     wipeOpen = false
-                    context.getSystemService(ActivityManager::class.java).clearApplicationUserData()
+                    scope.launch {
+                        val cleared = runCatching {
+                            context.getSystemService(ActivityManager::class.java).clearApplicationUserData()
+                        }.getOrDefault(false)
+                        if (!cleared) {
+                            // System data clear refused: wipe in-app with the same pieces it would remove.
+                            wipeResult = runCatching {
+                                container.db.sessionDao().deleteAll()
+                                container.db.segmentDao().deleteAll()
+                                container.db.playerNoteDao().deleteAll()
+                                container.settings.clear()
+                                container.models.wipe()
+                                java.io.File(context.filesDir, "sessions").deleteRecursively()
+                                context.cacheDir.deleteRecursively()
+                                "Android's system data clear was unavailable, so every session, " +
+                                    "transcript, note, model, setting and API key was deleted in-app " +
+                                    "instead. Restart the app for a clean start."
+                            }.getOrElse { "Wipe failed: ${it.message}. No data was removed." }
+                        }
+                    }
                 }) { Text("Wipe") }
             },
             dismissButton = {
                 TextButton(onClick = { wipeOpen = false }) { Text("Cancel") }
+            },
+        )
+    }
+
+    wipeResult?.let { message ->
+        AlertDialog(
+            onDismissRequest = { wipeResult = null },
+            title = { Text("Wipe all data") },
+            text = { Text(message) },
+            confirmButton = {
+                TextButton(onClick = { wipeResult = null }) { Text("OK") }
             },
         )
     }

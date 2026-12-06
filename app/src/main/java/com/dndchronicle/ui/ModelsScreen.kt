@@ -29,7 +29,7 @@ fun ModelsScreen(container: AppContainer, nav: NavController) {
     val voskState by container.models.voskState.collectAsState()
     val llmState by container.models.llmState.collectAsState()
 
-    Scaffold(topBar = { ChronitleTopBar("Models", nav) }) { padding ->
+    Scaffold(topBar = { ChronicleTopBar("Models", nav) }) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
         ) {

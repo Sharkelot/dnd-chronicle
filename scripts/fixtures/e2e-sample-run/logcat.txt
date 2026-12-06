@@ -1,0 +1,2 @@
+I/Chronicle: session created
+I/Chronicle: notes complete

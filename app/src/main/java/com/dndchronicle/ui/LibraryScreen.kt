@@ -4,8 +4,8 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,12 +18,15 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
@@ -54,14 +58,17 @@ import kotlinx.coroutines.launch
 fun LibraryScreen(container: AppContainer, nav: NavController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
     val recording by RecordingService.state.collectAsState()
-    val sessions by container.db.sessionDao().observeAll().collectAsState(initial = emptyList())
-    var query by remember { mutableStateOf("") }
+    // null = the DB flow has not emitted yet: loading, distinct from an empty library (D-05).
+    val sessions by container.db.sessionDao().observeAll().collectAsState(initial = null)
+    var query by rememberSaveable { mutableStateOf("") }
     var firstRunChecked by remember { mutableStateOf(false) }
 
     // First launch with nothing set up: point the user at the Models screen.
     LaunchedEffect(sessions, firstRunChecked) {
-        if (!firstRunChecked && sessions.isEmpty() &&
+        val list = sessions
+        if (!firstRunChecked && list != null && list.isEmpty() &&
             !container.models.voskReady && !container.models.llmReady
         ) {
             firstRunChecked = true
@@ -88,18 +95,28 @@ fun LibraryScreen(container: AppContainer, nav: NavController) {
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { result ->
-        if (result[Manifest.permission.RECORD_AUDIO] == true) createSession()
+        if (result[Manifest.permission.RECORD_AUDIO] == true) {
+            createSession()
+        } else {
+            scope.launch {
+                snackbarHostState.showSnackbar(
+                    "Microphone access is needed to record. Grant it in the permission " +
+                        "dialog, or in app settings if you denied it permanently.",
+                )
+            }
+        }
     }
 
-    val filtered = sessions.filter { session ->
+    val filtered = sessions.orEmpty().filter { session ->
         query.isBlank() ||
             session.title.contains(query, ignoreCase = true) ||
             session.notesMarkdown.contains(query, ignoreCase = true)
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            ChronitleTopBar(
+            ChronicleTopBar(
                 title = "D&D Chronicle",
                 actions = {
                     IconButton(onClick = { nav.navigate("models") }) {
@@ -137,23 +154,31 @@ fun LibraryScreen(container: AppContainer, nav: NavController) {
                 value = query,
                 onValueChange = { query = it },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                label = { Text("Search sessions") },
                 placeholder = { Text("Search title or notes") },
                 singleLine = true,
             )
-            if (filtered.isEmpty()) {
-                Text(
-                    if (sessions.isEmpty()) {
-                        "No sessions yet.\nTap + to start recording your first D&D session."
-                    } else {
-                        "No sessions match \"$query\"."
-                    },
-                    modifier = Modifier.padding(24.dp),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
-                items(filtered, key = { it.id }) { session ->
-                    SessionRow(session) { nav.navigate("session/${session.id}") }
+            val loaded = sessions
+            if (loaded == null) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            } else {
+                if (filtered.isEmpty()) {
+                    Text(
+                        if (loaded.isEmpty()) {
+                            "No sessions yet.\nTap + to start recording your first D&D session."
+                        } else {
+                            "No sessions match \"$query\"."
+                        },
+                        modifier = Modifier.padding(24.dp),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
+                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    items(filtered, key = { it.id }) { session ->
+                        SessionRow(session) { nav.navigate("session/${session.id}") }
+                    }
                 }
             }
         }
@@ -162,10 +187,12 @@ fun LibraryScreen(container: AppContainer, nav: NavController) {
 
 @Composable
 private fun SessionRow(session: SessionEntity, onClick: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
-        Column(
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(12.dp),
-        ) {
+    // Clickable M3 card: carries button semantics/role for TalkBack (A-02).
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
             Text(session.title, style = MaterialTheme.typography.titleMedium)
             Row(
                 modifier = Modifier.fillMaxWidth(),

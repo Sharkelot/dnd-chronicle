@@ -36,4 +36,24 @@ class NotesSplitterTest {
         val withBig = reduceBatches(listOf(big, "y"), 50)
         assertEquals(listOf(listOf(big)), withBig.take(1))
     }
+
+    @Test
+    fun multiByteTextIsChunkedOnByteBoundariesWithoutSplittingCodePoints() {
+        // Each '日' is 3 UTF-8 bytes: a 100-byte chunk holds at most 33 of them.
+        val text = "日".repeat(100)
+        val chunks = chunkTranscript(text, 100)
+        assertTrue(chunks.size > 1)
+        chunks.forEach {
+            assertTrue("chunk over byte cap: ${it.toByteArray(Charsets.UTF_8).size}", it.toByteArray(Charsets.UTF_8).size <= 100)
+        }
+        // Hard splits keep every code point: reassembly is lossless.
+        assertEquals(text, chunks.joinToString(""))
+        assertEquals(300, chunks.joinToString("").toByteArray(Charsets.UTF_8).size)
+
+        // Mixed ASCII + multi-byte paragraph splitting also stays within the byte cap.
+        val mixed = (1..30).joinToString("\n\n") { "Session $it: 日本語のテキスト " + "x".repeat(50) }
+        val mixedChunks = chunkTranscript(mixed, 200)
+        assertTrue(mixedChunks.size > 1)
+        mixedChunks.forEach { assertTrue(it.toByteArray(Charsets.UTF_8).size <= 200) }
+    }
 }

@@ -19,6 +19,7 @@ import com.dndchronicle.R
 import com.dndchronicle.data.STATUS_DONE
 import com.dndchronicle.data.STATUS_ERROR
 import com.dndchronicle.data.STATUS_GENERATING
+import com.dndchronicle.data.STATUS_RECORDED
 import com.dndchronicle.data.STATUS_TRANSCRIBED
 import com.dndchronicle.data.STATUS_TRANSCRIBING
 import com.dndchronicle.data.PlayerNoteEntity
@@ -32,9 +33,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.vosk.Model
 import java.io.File
 
@@ -48,6 +51,7 @@ class TranscriptionService : Service() {
     companion object {
         private const val TAG = "TranscriptionService"
         const val ACTION_RUN = "com.dndchronicle.transcribe.RUN"
+        const val ACTION_CANCEL = "com.dndchronicle.transcribe.CANCEL"
         const val EXTRA_SESSION_ID = "session_id"
         private const val NOTIFICATION_ID = 102
         private const val CHANNEL_ID = "pipeline"
@@ -64,12 +68,23 @@ class TranscriptionService : Service() {
                     .putExtra(EXTRA_SESSION_ID, sessionId),
             )
         }
+
+        /** Stops an in-progress run cleanly; transcripts saved so far are kept. */
+        fun cancel(context: Context) {
+            ContextCompat.startForegroundService(
+                context,
+                Intent(context, TranscriptionService::class.java).setAction(ACTION_CANCEL),
+            )
+        }
     }
 
     private val app by lazy { application as ChronicleApp }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var job: Job? = null
     private var activeSessionId = 0L
+
+    @Volatile
+    private var cancelRequested = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -81,6 +96,17 @@ class TranscriptionService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_CANCEL) {
+            // Promote to foreground first: this intent may arrive via startForegroundService.
+            startForegroundCompat(buildNotification("Cancelling…", 0, 0))
+            if (!isRunning) {
+                stopSelf()
+                return START_NOT_STICKY
+            }
+            cancelRequested = true
+            job?.cancel()
+            return START_NOT_STICKY
+        }
         if (intent?.action != ACTION_RUN) {
             stopSelf()
             return START_NOT_STICKY
@@ -98,6 +124,7 @@ class TranscriptionService : Service() {
     }
 
     private suspend fun run(sessionId: Long) {
+        cancelRequested = false
         val db = app.container.db
         val settings = app.container.settings
         val transcriptionMode = settings.transcriptionMode
@@ -116,6 +143,7 @@ class TranscriptionService : Service() {
             transcriber = t
             var done = total - pending.size
             for (segment in pending) {
+                if (cancelRequested) break
                 val file = File(segment.filePath)
                 check(file.isFile) { "Audio segment ${segment.index} is missing" }
                 val text = checkNotNull(t).transcribe(file)
@@ -126,38 +154,48 @@ class TranscriptionService : Service() {
                 done++
                 updateNotification("Transcribing…", done, total)
             }
-            db.sessionDao().setStatus(sessionId, STATUS_TRANSCRIBED)
-
-            val segments = db.segmentDao().getBySession(sessionId)
-            val transcript = segments.map { it.transcript.orEmpty() }
-                .filter { it.isNotBlank() }
-                .joinToString("\n\n")
-            val participants = session.participants.lines()
-                .map { it.trim() }
-                .filter { it.isNotEmpty() }
-            if (transcript.isNotBlank()) {
-                db.sessionDao().setStatus(sessionId, STATUS_GENERATING)
-                updateNotification("Generating notes…", 0, 0)
-                val l = makeLlmClient(notesMode)
-                llm = l
-                val pipeline = when (notesMode) {
-                    // Local model window ~4K tokens: reduce input stays at chunk size.
-                    Mode.LOCAL -> NotesPipeline(l, NotesPipeline.CHUNK_CHARS_LOCAL, NotesPipeline.CHUNK_CHARS_LOCAL)
-                    Mode.CLOUD -> NotesPipeline(l, 120_000, NotesPipeline.CHUNK_CHARS_CLOUD)
-                }
-                val result = pipeline.generate(transcript, participants)
-                db.sessionDao().setNotes(sessionId, result.sessionNotes)
-                db.playerNoteDao().deleteBySession(sessionId)
-                for ((name, markdown) in result.playerNotes) {
-                    db.playerNoteDao().insert(
-                        PlayerNoteEntity(sessionId = sessionId, playerName = name, markdown = markdown),
-                    )
-                }
+            if (cancelRequested) {
+                // Clean cancel: transcripts saved so far stay; the session is ready to run again
+                // (untranscribed segments keep transcript = NULL and are picked up next time).
+                db.sessionDao().setStatus(sessionId, STATUS_RECORDED)
             } else {
-                db.sessionDao().setNotes(sessionId, "_No speech was detected in this recording._")
+                db.sessionDao().setStatus(sessionId, STATUS_TRANSCRIBED)
+
+                val segments = db.segmentDao().getBySession(sessionId)
+                val transcript = segments.map { it.transcript.orEmpty() }
+                    .filter { it.isNotBlank() }
+                    .joinToString("\n\n")
+                val participants = session.participants.lines()
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+                if (transcript.isNotBlank()) {
+                    db.sessionDao().setStatus(sessionId, STATUS_GENERATING)
+                    updateNotification("Generating notes…", 0, 0)
+                    val l = makeLlmClient(notesMode)
+                    llm = l
+                    val pipeline = when (notesMode) {
+                        // Local model window ~4K tokens: reduce input stays at chunk size.
+                        Mode.LOCAL -> NotesPipeline(l, NotesPipeline.CHUNK_BYTES_LOCAL, NotesPipeline.CHUNK_BYTES_LOCAL)
+                        Mode.CLOUD -> NotesPipeline(l, 120_000, NotesPipeline.CHUNK_BYTES_CLOUD)
+                    }
+                    val result = pipeline.generate(transcript, participants)
+                    db.sessionDao().setNotes(sessionId, result.sessionNotes)
+                    db.playerNoteDao().deleteBySession(sessionId)
+                    for ((name, markdown) in result.playerNotes) {
+                        db.playerNoteDao().insert(
+                            PlayerNoteEntity(sessionId = sessionId, playerName = name, markdown = markdown),
+                        )
+                    }
+                } else {
+                    db.sessionDao().setNotes(sessionId, "_No speech was detected in this recording._")
+                }
+                db.sessionDao().setStatus(sessionId, STATUS_DONE)
             }
-            db.sessionDao().setStatus(sessionId, STATUS_DONE)
         } catch (e: CancellationException) {
+            // Cancelled mid-run (user cancel or destroy): keep saved transcripts, make it retryable.
+            withContext(NonCancellable) {
+                runCatching { db.sessionDao().setStatus(sessionId, STATUS_RECORDED) }
+            }
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "pipeline failed", e)
@@ -234,6 +272,15 @@ class TranscriptionService : Service() {
         if (total > 0) {
             builder.setProgress(total, done, false)
         }
+        builder.addAction(
+            0,
+            "Cancel",
+            PendingIntent.getService(
+                this, 3,
+                Intent(this, TranscriptionService::class.java).setAction(ACTION_CANCEL),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            ),
+        )
         return builder.build()
     }
 
@@ -267,6 +314,36 @@ class TranscriptionService : Service() {
     }
 
     override fun onTimeout(startId: Int, fgsType: Int) {
+        // Android's dataSync cap (6h/24h) hit: stop cleanly, keep saved transcripts, tell the user.
+        Log.w(TAG, "dataSync time limit reached; stopping the run")
+        cancelRequested = true
+        job?.cancel()
+        val id = activeSessionId
+        if (id > 0) {
+            app.container.appScope.launch {
+                runCatching { app.container.db.sessionDao().setStatus(id, STATUS_RECORDED) }
+            }
+        }
+        stopForegroundCompat()
+        getSystemService(NotificationManager::class.java)
+            .notify(NOTIFICATION_ID, buildTimeoutNotification())
         stopSelf()
     }
+
+    private fun buildTimeoutNotification(): Notification =
+        NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_recording)
+            .setContentTitle(getString(R.string.app_name))
+            .setContentText("Stopped: Android time limit reached — tap Transcribe to continue")
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setAutoCancel(true)
+            .setContentIntent(
+                PendingIntent.getActivity(
+                    this, 0,
+                    Intent(this, MainActivity::class.java),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                ),
+            )
+            .build()
 }

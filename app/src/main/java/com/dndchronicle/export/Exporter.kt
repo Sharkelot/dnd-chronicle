@@ -2,6 +2,7 @@ package com.dndchronicle.export
 
 import android.content.Context
 import android.net.Uri
+import android.provider.DocumentsContract
 import com.dndchronicle.data.ChronicleDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -135,4 +136,9 @@ object Exporter {
 
     private fun sanitize(name: String): String =
         name.replace(Regex("[^A-Za-z0-9._-]+"), "_").take(80).ifBlank { "untitled" }
+
+    /** Best-effort removal of a partial export target; not every SAF provider supports delete. */
+    fun deleteDocument(context: Context, uri: Uri) {
+        runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }
+    }
 }

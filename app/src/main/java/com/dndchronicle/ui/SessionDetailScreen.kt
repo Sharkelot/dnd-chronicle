@@ -3,6 +3,7 @@ package com.dndchronicle.ui
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,6 +24,7 @@ import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -30,6 +32,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
@@ -40,10 +44,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -85,15 +91,32 @@ fun SessionDetailScreen(container: AppContainer, sessionId: Long, nav: NavContro
     var deleteOpen by remember { mutableStateOf(false) }
     var modelBlock by remember { mutableStateOf<String?>(null) }
     var tab by remember { mutableStateOf(0) }
-    var participantsText by remember(sessionId) { mutableStateOf("") }
-    LaunchedEffect(session?.id) { participantsText = session?.participants.orEmpty() }
+    // rememberSaveable keyed by session id: unsaved edits survive activity recreation (F-02).
+    var participantsText by rememberSaveable(sessionId) { mutableStateOf("") }
+    var participantsLoaded by rememberSaveable(sessionId) { mutableStateOf(false) }
+    LaunchedEffect(session?.id) {
+        if (!participantsLoaded && session != null) {
+            participantsText = session.participants
+            participantsLoaded = true
+        }
+    }
 
+    val snackbarHostState = remember { SnackbarHostState() }
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/zip"),
     ) { uri ->
-        uri?.let {
-            scope.launch {
-                Exporter.exportSession(context, container.db, sessionId, it, includeAudio = true)
+        uri?.let { target ->
+            // Application scope: the export survives rotation and leaving the screen (F-04).
+            val appContext = context.applicationContext
+            container.appScope.launch {
+                runCatching {
+                    Exporter.exportSession(appContext, container.db, sessionId, target, includeAudio = true)
+                }.onSuccess {
+                    snackbarHostState.showSnackbar("Export saved")
+                }.onFailure { e ->
+                    Exporter.deleteDocument(appContext, target)
+                    snackbarHostState.showSnackbar("Export failed: ${e.message}")
+                }
             }
         }
     }
@@ -101,6 +124,10 @@ fun SessionDetailScreen(container: AppContainer, sessionId: Long, nav: NavContro
     val current = session
     if (current == null) {
         if (sessionState != null) LaunchedEffect(Unit) { nav.popBackStack() }
+        // Still loading from the DB: show progress instead of a blank frame (D-03).
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
         return
     }
 
@@ -116,6 +143,7 @@ fun SessionDetailScreen(container: AppContainer, sessionId: Long, nav: NavContro
     val transcribedCount = segments.count { it.transcript != null }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopBarWithActions(current.title, nav, onRename = {
                 renameText = current.title
@@ -142,7 +170,14 @@ fun SessionDetailScreen(container: AppContainer, sessionId: Long, nav: NavContro
                 }
             }
             if (busy) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                ) {
+                    LinearProgressIndicator(modifier = Modifier.weight(1f))
+                    Spacer(Modifier.width(8.dp))
+                    TextButton(onClick = { TranscriptionService.cancel(context) }) { Text("Cancel") }
+                }
             }
             if (current.status == STATUS_ERROR && !current.errorMessage.isNullOrBlank()) {
                 Text(
@@ -155,7 +190,7 @@ fun SessionDetailScreen(container: AppContainer, sessionId: Long, nav: NavContro
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
-                    modifier = Modifier.testTag("generate-notes"),
+                    modifier = Modifier.testTag("transcribe"),
                     enabled = !busy,
                     onClick = {
                         if (transcriptionReady) {
@@ -170,7 +205,7 @@ fun SessionDetailScreen(container: AppContainer, sessionId: Long, nav: NavContro
                     },
                 ) { Text("Transcribe") }
                 Button(
-                    modifier = Modifier.testTag("transcribe"),
+                    modifier = Modifier.testTag("generate-notes"),
                     enabled = !busy,
                     onClick = {
                         if (notesReady) {
@@ -314,8 +349,8 @@ private fun TopBarWithActions(
 
 @Composable
 private fun NotesTab(session: SessionEntity, container: AppContainer, scope: CoroutineScope) {
-    var text by remember(session.id) { mutableStateOf(session.notesMarkdown) }
-    var edited by remember(session.id) { mutableStateOf(false) }
+    var text by rememberSaveable(session.id) { mutableStateOf(session.notesMarkdown) }
+    var edited by rememberSaveable(session.id) { mutableStateOf(false) }
     LaunchedEffect(session.notesMarkdown) {
         if (!edited) text = session.notesMarkdown
     }
@@ -369,7 +404,7 @@ private fun PlayerNoteCard(
     container: AppContainer,
     scope: CoroutineScope,
 ) {
-    var text by remember(player.id) { mutableStateOf(player.markdown) }
+    var text by rememberSaveable(player.id) { mutableStateOf(player.markdown) }
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(8.dp)) {
             Text(player.playerName, style = MaterialTheme.typography.titleSmall)
@@ -421,8 +456,8 @@ private fun SegmentCard(
     container: AppContainer,
     scope: CoroutineScope,
 ) {
-    var text by remember(segment.id) { mutableStateOf(segment.transcript.orEmpty()) }
-    var edited by remember(segment.id) { mutableStateOf(false) }
+    var text by rememberSaveable(segment.id) { mutableStateOf(segment.transcript.orEmpty()) }
+    var edited by rememberSaveable(segment.id) { mutableStateOf(false) }
     LaunchedEffect(segment.transcript) {
         if (!edited) text = segment.transcript.orEmpty()
     }
