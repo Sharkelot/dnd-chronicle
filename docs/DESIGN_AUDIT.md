@@ -144,3 +144,31 @@ Standard references: §1 of the standards doc; sources — theming/dynamic color
 4. **F-08:** whether any real (non-ASCII) transcript chunk exceeds the 7000-byte local-LLM cap.
 5. **A-03:** actual contrast ratios and 200%-font-scale layout on a device.
 6. **F-01:** whether a real 4h-session transcription+notes run approaches the 6h dataSync cap on target hardware.
+
+---
+
+## Fix log (Phase 2, 2026-12-06)
+
+All fixes verified with `./gradlew testDebugUnitTest assembleDebug` after each group. One commit per group.
+
+| ID | Status | Commit / reason |
+|---|---|---|
+| F-01 | fixed | `afc594f` — `onTimeout` now cancels the run, restores status to RECORDED and posts "Stopped: Android time limit reached — tap Transcribe to continue" |
+| F-02 | fixed | `1232090` — editable text (notes, transcripts, player notes, participants, search query) uses `rememberSaveable` keyed by entity id |
+| F-03 | fixed | `99f5169` — `clearApplicationUserData()` return checked; in-app wipe fallback (DAO `deleteAll`, `SettingsStore.clear`, `ModelManager.wipe`, sessions+cache dirs) with user-facing result dialog; PRIVACY.md Keystore sentence corrected |
+| F-04 | fixed | `fb57a45` — exports run on `AppContainer.appScope` with application context; failure deletes the partial target via `DocumentsContract.deleteDocument` and shows a Snackbar; success shows a confirmation |
+| F-05 | fixed | `4f2a8c1` — `findOrphanSegmentNames` (pure, JVM-tested) + `reconcileOrphanSegments` run on record/resume open and on app-start crash recovery |
+| F-06 | deferred | needs device verification (background `startService` rejection when the FGS is already dead); not in Phase 2 scope |
+| F-07 | fixed | `53fe409` — reduce is bounded (`MAX_REDUCE_ROUNDS`) and truncates to the budget instead of throwing when output does not shrink |
+| F-08 | fixed | `53fe409` — chunks/batches measured in UTF-8 bytes (`CHUNK_BYTES_LOCAL=3000`), hard splits on code-point boundaries; multi-byte unit test added |
+| F-09 | fixed | `afc594f` — `ACTION_CANCEL` + notification "Cancel" action + Cancel button beside the progress bar; saved transcripts stay, status returns to RECORDED |
+| F-10 | fixed | `d6db2e1` — Record screen offers "Open app settings" after permanent denial; Library FAB shows a Snackbar explaining mic access is needed |
+| F-11 | kept | deliberate deviation (Android 14 background-mic-FGS restriction); documented in this audit and README — no code change |
+| A-01 | fixed | `8342101` — search field has a "Search sessions" label |
+| A-02 | fixed | `8342101` — session rows are clickable M3 `Card(onClick=...)` |
+| A-03 | deferred | needs device verification (contrast ratios, 200% font scale, e2e a11y assertions); not in Phase 2 scope |
+| D-01 | fixed | `23e064f` — `ui/Theme.kt`: dynamic color on API 31+, branded light/dark fallbacks, follows `isSystemInDarkTheme()` |
+| D-02 | fixed | `19bf164` — `NavigationSuiteScaffold` (bar compact / rail medium+): Library / Models / Settings top-level; detail/record stay pushed; labels kept for UI tests |
+| D-03 | fixed | `23e064f` — `CircularProgressIndicator` while the session loads |
+| D-04 | fixed | `23e064f` — `ChronitleTopBar` renamed to `ChronicleTopBar` |
+| D-05 | fixed | `23e064f` — library distinguishes loading (`initial = null`) from empty |

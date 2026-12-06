@@ -8,7 +8,9 @@ local mode your audio, transcripts and notes never leave your device. See [PRIVA
 
 - **Record** multi-hour sessions in a foreground service (works with the screen off). Pause/resume, and an
   automatic pause when a phone call takes the microphone. Audio is AAC, mono, 16 kHz, 32 kbps (~14 MB/hour),
-  saved as 10-minute segments, so a crash or a killed app loses at most the current segment.
+  saved as 10-minute segments, so a crash or a killed app loses at most the current segment. After a crash the
+  session is marked paused — tap Resume to continue; recording never restarts on its own (Android 14 forbids
+  starting a microphone service from the background).
 - **Library:** list, search (title + notes), rename and delete sessions.
 - **Transcribe:**
   - *Local (default):* on-device speech recognition with [Vosk](https://alphacephei.com/vosk/)
