@@ -16,9 +16,9 @@ ViewModel / `rememberSaveable` / `configChanges` / testTag / dynamic-color / win
 |---|---|
 | critical | 0 |
 | high | 1 |
-| medium | 7 |
-| low | 9 |
-| **total** | **17** |
+| medium | 8 |
+| low | 10 |
+| **total** | **19** |
 
 No critical or (other than F-02) high functional defects were found — for a beta the recording,
 transcription-resume, model-download, encryption and backup-exclusion paths are solid (see
@@ -46,6 +46,8 @@ timeouts `.../fgs/timeout`, launch `.../fgs/launch`, architecture `https://devel
 | F-07 | low | §3 error states | `notes/NotesPipeline.kt:23-34`, esp. `:30-32` (`check(... < ...)` "did not shrink"); covered by `test/.../NotesPipelineTest.kt` | The hierarchical reduce **throws** (→ whole run STATUS_ERROR) if the LLM's output is not strictly shorter than its input. A verbose local 1.5B model can trigger this and fail notes generation outright. | Cap reduce iterations / fall back to truncation instead of hard-failing, or retry with a stricter prompt. |
 | F-08 | low | §3 error states | `notes/LocalLlmClient.kt:16-17` (`require(input ≤ 7000 bytes)`); `notes/NotesPipeline.kt:50` (`CHUNK_CHARS_LOCAL = 3000` **chars**), `:145` | Chunks are sized in **characters** but the local client caps **bytes** at 7000. A 3000-char chunk of multi-byte UTF-8 text can exceed 7000 bytes → `IllegalArgumentException` → run ERROR. English/ASCII is safe; non-ASCII **needs verification**. | Size chunks by UTF-8 bytes, or lower `CHUNK_CHARS_LOCAL` to a byte-safe value. |
 | F-09 | medium | §3 (cancel) + FGS notification-with-actions (fgs/launch) | `transcribe/TranscriptionService.kt:83-98` (only `ACTION_RUN`), `:217-237` (notification has **no actions**); `ui/SessionDetailScreen.kt:143-145` (busy progress, no stop control) | There is **no way to cancel/stop an in-progress transcription or notes run.** `onStartCommand` handles only `ACTION_RUN`; the service notification exposes no Pause/Stop; the detail screen shows a progress bar but no stop button. An unwanted long run can only be stopped by killing the app. | Add a stop/cancel action (service `ACTION_STOP` + notification action + a cancel flag in `run()`); on cancel set status back to RECORDED/PAUSED and save partial transcripts. |
+| F-10 | medium | §3 permissions (denied-state flow) | `ui/RecordScreen.kt:83-95` · Record; `ui/LibraryScreen.kt:87-91` · Library FAB | After the user denies the mic permission permanently ("don't ask again"), "Grant permission" re-launches a request the system silently ignores — there is no path to app settings. On the Library FAB a denial does nothing at all (no message). *(added by orchestrator review)* | Track denial; when `shouldShowRequestPermissionRationale` is false after a denial, show "Open app settings" (`ACTION_APPLICATION_DETAILS_SETTINGS`); on the FAB, show a snackbar explaining why. |
+| F-11 | low | §3 recording "START_STICKY" | `record/RecordingService.kt:128-145` (all paths `START_NOT_STICKY`); `ChronicleApp.kt:32-45` | The standard asks for START_STICKY; the service is NOT_STICKY and a fresh process marks RECORDING→PAUSED. This is a **deliberate, correct deviation**: Android 14 forbids starting a `microphone` FGS from the background, so a sticky restart could not record anyway. *(added by orchestrator review)* | Keep; document the deviation in the standards doc and README ("after a crash, the session is paused; tap Resume"). |
 
 ---
 
