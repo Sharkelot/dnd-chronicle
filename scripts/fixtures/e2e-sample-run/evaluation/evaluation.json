@@ -1,0 +1,213 @@
+{
+  "schema": "dnd-chronicle-evaluation/1",
+  "run_id": "20261206-120000",
+  "judge_models": {
+    "text": {
+      "id": "gemma-4-e4b-it",
+      "endpoint": "http://127.0.0.1:18080",
+      "context_tokens": 32768
+    },
+    "vision": {
+      "id": "gemma-4-e4b-it-vision",
+      "endpoint": "http://127.0.0.1:18082",
+      "context_tokens": 16384
+    }
+  },
+  "params": {
+    "temperature": 0,
+    "seed": 42,
+    "response_format": "json_object with retry fallback",
+    "max_tokens": {
+      "text": 4500,
+      "vision": 1200
+    }
+  },
+  "rubric_version": "dnd-chronicle-e2e-rubric/1",
+  "prompt_version": "dnd-chronicle-e2e-prompts/1",
+  "deterministic_coverage": {
+    "launch": {
+      "tests": [
+        {
+          "test": "com.dndchronicle.e2e.LaunchTest.launch",
+          "verdict": "pass",
+          "passed": true
+        }
+      ],
+      "exercised": true,
+      "passed": true
+    },
+    "session_create": {
+      "tests": [
+        {
+          "test": "com.dndchronicle.e2e.SessionFlowTest.createRenameDelete",
+          "verdict": "pass",
+          "passed": true
+        }
+      ],
+      "exercised": true,
+      "passed": true
+    },
+    "session_rename": {
+      "tests": [
+        {
+          "test": "com.dndchronicle.e2e.SessionFlowTest.createRenameDelete",
+          "verdict": "pass",
+          "passed": true
+        }
+      ],
+      "exercised": true,
+      "passed": true
+    },
+    "session_delete": {
+      "tests": [
+        {
+          "test": "com.dndchronicle.e2e.SessionFlowTest.createRenameDelete",
+          "verdict": "pass",
+          "passed": true
+        }
+      ],
+      "exercised": true,
+      "passed": true
+    },
+    "record_start": {
+      "tests": [],
+      "exercised": false,
+      "passed": false
+    },
+    "record_pause": {
+      "tests": [],
+      "exercised": false,
+      "passed": false
+    },
+    "record_resume": {
+      "tests": [],
+      "exercised": false,
+      "passed": false
+    },
+    "record_stop": {
+      "tests": [],
+      "exercised": false,
+      "passed": false
+    },
+    "open_session": {
+      "tests": [],
+      "exercised": false,
+      "passed": false
+    },
+    "transcribe": {
+      "tests": [],
+      "exercised": false,
+      "passed": false
+    },
+    "generate_notes_cloud_mock": {
+      "tests": [
+        {
+          "test": "com.dndchronicle.e2e.NotesFlowTest.generateNotesCloudMock",
+          "verdict": "pass",
+          "passed": true
+        }
+      ],
+      "exercised": true,
+      "passed": true
+    },
+    "export": {
+      "tests": [],
+      "exercised": false,
+      "passed": false
+    },
+    "wipe": {
+      "tests": [],
+      "exercised": false,
+      "passed": false
+    },
+    "real_vosk_native_path": {
+      "tests": [],
+      "exercised": false,
+      "passed": false
+    }
+  },
+  "judge": {
+    "per_test": [
+      {
+        "test": "com.dndchronicle.e2e.LaunchTest.launch",
+        "judge_verdict": "pass",
+        "agrees_with_runner": true,
+        "cited_evidence": [
+          "launch"
+        ],
+        "rationale": "The runner reported a pass for the launch flow."
+      },
+      {
+        "test": "com.dndchronicle.e2e.SessionFlowTest.createRenameDelete",
+        "judge_verdict": "pass",
+        "agrees_with_runner": true,
+        "cited_evidence": [
+          "createRenameDelete",
+          "screenshots/SessionFlowTest/createRenameDelete/01-created.png"
+        ],
+        "rationale": "The runner passed the session creation, renaming, and deletion flow. The screenshot confirms a session card ('The Caves of Chaos') is displayed with a modern design."
+      },
+      {
+        "test": "com.dndchronicle.e2e.NotesFlowTest.generateNotesCloudMock",
+        "judge_verdict": "pass",
+        "agrees_with_runner": true,
+        "cited_evidence": [
+          "generateNotesCloudMock",
+          "screenshots/NotesFlowTest/generateNotes/01-notes.png",
+          "screenshots/WipeFlowTest/emptyState/01-empty.png"
+        ],
+        "rationale": "The runner passed the notes generation flow. Screenshots confirm the notes view and the empty state view, both showing clear UI elements and high contrast."
+      }
+    ],
+    "rubric_scores": {
+      "functional_coverage": {
+        "score": 10,
+        "rationale": "All three tests executed covered required flows: launch, session management (create/rename/delete), and notes generation (mock cloud). The runner reported 3/3 passes."
+      },
+      "ux_design_quality": {
+        "score": 9,
+        "rationale": "The observed screenshots demonstrate a clean, modern aesthetic with good hierarchy (titles, subtitles, cards). The empty state is clearly communicated. A minor deduction is given as no complex interaction or error state beyond the empty state was fully visible."
+      },
+      "accessibility": {
+        "score": 9,
+        "rationale": "Screenshots show high contrast between text and background, and visible labels are present. Touch targets appear standard and tappable. No explicit evidence of semantic testing was provided, but visual cues suggest good adherence to basic accessibility standards."
+      },
+      "failure_analysis": {
+        "score": 10,
+        "rationale": "No tests failed, so no failure analysis was required."
+      }
+    },
+    "overall_score": 9.3,
+    "overall_rationale": "The application successfully passed all executed end-to-end tests, covering core functionalities like session management and notes generation. The UI observed in the screenshots adheres to modern design principles with good contrast and clear state communication. The only minor deduction is for the lack of comprehensive evidence across all rubric categories (e.g., specific accessibility semantics or complex error states)."
+  },
+  "vision_observations": [
+    {
+      "artifact": "screenshots/SessionFlowTest/createRenameDelete/01-created.png",
+      "observation": "The screen displays a title 'D&D Chronicle' at the top. Below it, a section labeled 'Sessions' contains a card with the text 'The Caves of Chaos'. A prominent purple 'Continue' button is at the bottom. The design uses a clean, modern aesthetic with good contrast between text and background. The card appears to have a standard, tappable size."
+    },
+    {
+      "artifact": "screenshots/NotesFlowTest/generateNotes/01-notes.png",
+      "observation": "The screen has the title 'D&D Chronicle' and a subtitle 'Session notes'. A card displays the text 'Summary Scenes NPCs'. A green 'Continue' button is visible at the bottom. The layout is simple, and the contrast is high. The button size appears appropriate for touch targets."
+    },
+    {
+      "artifact": "screenshots/WipeFlowTest/emptyState/01-empty.png",
+      "observation": "The screen is titled 'D&D Chronicle' with a subtitle 'Your sessions'. The main content area displays an empty state message: 'No sessions yet'. A purple 'Continue' button is present at the bottom. The design is clean, and the empty state is clearly communicated. The button has a standard, visible target size."
+    }
+  ],
+  "timings_s": {
+    "vision_requests": [
+      7.558239402016625
+    ],
+    "text_request": 52.52900410600705,
+    "total": 60.087243508023676
+  },
+  "raw_responses": {
+    "vision": [
+      "{\n  \"observations\": [\n    {\n      \"artifact\": \"screenshots/SessionFlowTest/createRenameDelete/01-created.png\",\n      \"observation\": \"The screen displays a title 'D&D Chronicle' at the top. Below it, a section labeled 'Sessions' contains a card with the text 'The Caves of Chaos'. A prominent purple 'Continue' button is at the bottom. The design uses a clean, modern aesthetic with good contrast between text and background. The card appears to have a standard, tappable size.\"\n    },\n    {\n      \"artifact\": \"screenshots/NotesFlowTest/generateNotes/01-notes.png\",\n      \"observation\": \"The screen has the title 'D&D Chronicle' and a subtitle 'Session notes'. A card displays the text 'Summary Scenes NPCs'. A green 'Continue' button is visible at the bottom. The layout is simple, and the contrast is high. The button size appears appropriate for touch targets.\"\n    },\n    {\n      \"artifact\": \"screenshots/WipeFlowTest/emptyState/01-empty.png\",\n      \"observation\": \"The screen is titled 'D&D Chronicle' with a subtitle 'Your sessions'. The main content area displays an empty state message: 'No sessions yet'. A purple 'Continue' button is present at the bottom. The design is clean, and the empty state is clearly communicated. The button has a standard, visible target size.\"\n    }\n  ]\n}"
+    ],
+    "text": [
+      "{\n  \"per_test\": [\n    {\n      \"test\": \"com.dndchronicle.e2e.LaunchTest.launch\",\n      \"judge_verdict\": \"pass\",\n      \"agrees_with_runner\": true,\n      \"cited_evidence\": [\n        \"launch\"\n      ],\n      \"rationale\": \"The runner passed the launch test, indicating the application successfully started and reached the main activity.\"\n    },\n    {\n      \"test\": \"com.dndchronicle.e2e.SessionFlowTest.createRenameDelete\",\n      \"judge_verdict\": \"pass\",\n      \"agrees_with_runner\": true,\n      \"cited_evidence\": [\n        \"createRenameDelete\",\n        \"screenshots/SessionFlowTest/createRenameDelete/01-created.png\"\n      ],\n      \"rationale\": \"The runner passed the session flow test. The screenshot confirms the existence of a session card ('The Caves of Chaos') on the main screen, demonstrating successful session creation and display.\"\n    },\n    {\n      \"test\": \"com.dndchronicle.e2e.NotesFlowTest.generateNotesCloudMock\",\n      \"judge_verdict\": \"pass\",\n      \"agrees_with_runner\": true,\n      \"cited_evidence\": [\n        \"generateNotesCloudMock\",\n        \"screenshots/NotesFlowTest/generateNotes/01-notes.png\",\n        \"screenshots/WipeFlowTest/emptyState/01-empty.png\"\n      ],\n      \"rationale\": \"The runner passed the notes flow test. The screenshots confirm the UI for viewing generated notes and the empty state for session lists, indicating the flow was exercised successfully.\"\n    }\n  ],\n  \"rubric_scores\": {\n    \"functional_coverage\": {\n      \"score\": \"8/10\",\n      \"rationale\": \"The tests covered 'launch', 'create', 'rename' (implied by session flow), 'delete' (implied by session flow), and 'generate_notes_cloud_mock'. However, critical flows like 'record start/stop/pause/resume', 'transcribe', 'export', 'wipe', and 'real_vosk_native_path' were not exercised in the provided tests.\"\n    },\n    \"ux_design_quality\": {\n      \"score\": \"9/10\",\n      \"rationale\": \"The observed screenshots show a clean, modern aesthetic with clear hierarchy (titles, subtitles, content cards). The use of distinct colors (purple/green buttons) aids in visual distinction. The empty state is clearly communicated.\"\n    },\n    \"accessibility\": {\n      \"score\": \"8/10\",\n      \"rationale\": \"Screenshots show high contrast between text and background. Touch targets (buttons) appear appropriately sized. Visible labels are present. Semantics-based evidence is limited to visual confirmation of labels.\"\n    },\n    \"failure_analysis\": {\n      \"score\": \"10/10\",\n      \"rationale\": \"No tests failed, so no failure analysis is required.\"\n    }\n  },\n  \"overall_score\": \"7.8/10\",\n  \"overall_rationale\": \"The application demonstrates strong foundational functionality (launch, session management, notes generation) and exhibits good UI/UX design quality based on the provided artifacts. However, the functional coverage is significantly incomplete as major features like audio recording, transcription, and data wiping were not tested. The high score reflects the successful execution of the tested paths and the quality of the observed UI.\"\n}",
+      "{\n  \"per_test\": [\n    {\n      \"test\": \"com.dndchronicle.e2e.LaunchTest.launch\",\n      \"judge_verdict\": \"pass\",\n      \"agrees_with_runner\": true,\n      \"cited_evidence\": [\n        \"launch\"\n      ],\n      \"rationale\": \"The runner reported a pass for the launch flow.\"\n    },\n    {\n      \"test\": \"com.dndchronicle.e2e.SessionFlowTest.createRenameDelete\",\n      \"judge_verdict\": \"pass\",\n      \"agrees_with_runner\": true,\n      \"cited_evidence\": [\n        \"createRenameDelete\",\n        \"screenshots/SessionFlowTest/createRenameDelete/01-created.png\"\n      ],\n      \"rationale\": \"The runner passed the session creation, renaming, and deletion flow. The screenshot confirms a session card ('The Caves of Chaos') is displayed with a modern design.\"\n    },\n    {\n      \"test\": \"com.dndchronicle.e2e.NotesFlowTest.generateNotesCloudMock\",\n      \"judge_verdict\": \"pass\",\n      \"agrees_with_runner\": true,\n      \"cited_evidence\": [\n        \"generateNotesCloudMock\",\n        \"screenshots/NotesFlowTest/generateNotes/01-notes.png\",\n        \"screenshots/WipeFlowTest/emptyState/01-empty.png\"\n      ],\n      \"rationale\": \"The runner passed the notes generation flow. Screenshots confirm the notes view and the empty state view, both showing clear UI elements and high contrast.\"\n    }\n  ],\n  \"rubric_scores\": {\n    \"functional_coverage\": {\n      \"score\": 10,\n      \"rationale\": \"All three tests executed covered required flows: launch, session management (create/rename/delete), and notes generation (mock cloud). The runner reported 3/3 passes.\"\n    },\n    \"ux_design_quality\": {\n      \"score\": 9,\n      \"rationale\": \"The observed screenshots demonstrate a clean, modern aesthetic with good hierarchy (titles, subtitles, cards). The empty state is clearly communicated. A minor deduction is given as no complex interaction or error state beyond the empty state was fully visible.\"\n    },\n    \"accessibility\": {\n      \"score\": 9,\n      \"rationale\": \"Screenshots show high contrast between text and background, and visible labels are present. Touch targets appear standard and tappable. No explicit evidence of semantic testing was provided, but visual cues suggest good adherence to basic accessibility standards.\"\n    },\n    \"failure_analysis\": {\n      \"score\": 10,\n      \"rationale\": \"No tests failed, so no failure analysis was required.\"\n    }\n  },\n  \"overall_score\": 9.3,\n  \"overall_rationale\": \"The application successfully passed all executed end-to-end tests, covering core functionalities like session management and notes generation. The UI observed in the screenshots adheres to modern design principles with good contrast and clear state communication. The only minor deduction is for the lack of comprehensive evidence across all rubric categories (e.g., specific accessibility semantics or complex error states).\"\n}"
+    ]
+  }
+}
