@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +18,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -57,13 +59,15 @@ fun LibraryScreen(container: AppContainer, nav: NavController) {
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     val recording by RecordingService.state.collectAsState()
-    val sessions by container.db.sessionDao().observeAll().collectAsState(initial = emptyList())
+    // null = the DB flow has not emitted yet: loading, distinct from an empty library (D-05).
+    val sessions by container.db.sessionDao().observeAll().collectAsState(initial = null)
     var query by rememberSaveable { mutableStateOf("") }
     var firstRunChecked by remember { mutableStateOf(false) }
 
     // First launch with nothing set up: point the user at the Models screen.
     LaunchedEffect(sessions, firstRunChecked) {
-        if (!firstRunChecked && sessions.isEmpty() &&
+        val list = sessions
+        if (!firstRunChecked && list != null && list.isEmpty() &&
             !container.models.voskReady && !container.models.llmReady
         ) {
             firstRunChecked = true
@@ -102,7 +106,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController) {
         }
     }
 
-    val filtered = sessions.filter { session ->
+    val filtered = sessions.orEmpty().filter { session ->
         query.isBlank() ||
             session.title.contains(query, ignoreCase = true) ||
             session.notesMarkdown.contains(query, ignoreCase = true)
@@ -111,7 +115,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController) {
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            ChronitleTopBar(
+            ChronicleTopBar(
                 title = "D&D Chronicle",
                 actions = {
                     IconButton(onClick = { nav.navigate("models") }) {
@@ -153,20 +157,27 @@ fun LibraryScreen(container: AppContainer, nav: NavController) {
                 placeholder = { Text("Search title or notes") },
                 singleLine = true,
             )
-            if (filtered.isEmpty()) {
-                Text(
-                    if (sessions.isEmpty()) {
-                        "No sessions yet.\nTap + to start recording your first D&D session."
-                    } else {
-                        "No sessions match \"$query\"."
-                    },
-                    modifier = Modifier.padding(24.dp),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-            }
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
-                items(filtered, key = { it.id }) { session ->
-                    SessionRow(session) { nav.navigate("session/${session.id}") }
+            val loaded = sessions
+            if (loaded == null) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            } else {
+                if (filtered.isEmpty()) {
+                    Text(
+                        if (loaded.isEmpty()) {
+                            "No sessions yet.\nTap + to start recording your first D&D session."
+                        } else {
+                            "No sessions match \"$query\"."
+                        },
+                        modifier = Modifier.padding(24.dp),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
+                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    items(filtered, key = { it.id }) { session ->
+                        SessionRow(session) { nav.navigate("session/${session.id}") }
+                    }
                 }
             }
         }

@@ -70,7 +70,7 @@ fun RecordScreen(container: AppContainer, sessionId: Long, nav: NavController) {
         }
     }
 
-    Scaffold(topBar = { ChronitleTopBar(session?.title ?: "Record", nav) }) { padding ->
+    Scaffold(topBar = { ChronicleTopBar(session?.title ?: "Record", nav) }) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

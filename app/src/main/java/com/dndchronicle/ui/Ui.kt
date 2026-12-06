@@ -33,7 +33,7 @@ fun statusLabel(status: String): String = when (status) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ChronitleTopBar(
+fun ChronicleTopBar(
     title: String,
     nav: NavController? = null,
     actions: @Composable RowScope.() -> Unit = {},

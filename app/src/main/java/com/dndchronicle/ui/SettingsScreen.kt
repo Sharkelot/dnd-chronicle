@@ -84,7 +84,7 @@ fun SettingsScreen(container: AppContainer, nav: NavController) {
         settings.cloudChatModel = chatModel
     }
 
-    Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }, topBar = { ChronitleTopBar("Settings", nav) }) { padding ->
+    Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }, topBar = { ChronicleTopBar("Settings", nav) }) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp)
                 .verticalScroll(rememberScrollState()),
