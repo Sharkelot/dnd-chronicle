@@ -171,6 +171,9 @@ class RecordingService : Service() {
                 stopSelf()
                 return@launch
             }
+            // A previous process may have died between rec.stop() and the DB insert; make
+            // those files transcribable before continuing (F-05).
+            reconcileOrphanSegments(app.container, id)
             // Resume-friendly: continue numbering after existing segments and keep elapsed time.
             val usedIndices = app.container.db.segmentDao().getBySession(id).map { it.index } +
                 (File(filesDir, "sessions/$id").listFiles().orEmpty().mapNotNull {
