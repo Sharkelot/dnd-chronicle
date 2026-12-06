@@ -24,6 +24,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,6 +56,7 @@ import kotlinx.coroutines.launch
 fun LibraryScreen(container: AppContainer, nav: NavController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val snackbarHostState = remember { SnackbarHostState() }
     val recording by RecordingService.state.collectAsState()
     val sessions by container.db.sessionDao().observeAll().collectAsState(initial = emptyList())
     var query by rememberSaveable { mutableStateOf("") }
@@ -88,7 +91,16 @@ fun LibraryScreen(container: AppContainer, nav: NavController) {
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { result ->
-        if (result[Manifest.permission.RECORD_AUDIO] == true) createSession()
+        if (result[Manifest.permission.RECORD_AUDIO] == true) {
+            createSession()
+        } else {
+            scope.launch {
+                snackbarHostState.showSnackbar(
+                    "Microphone access is needed to record. Grant it in the permission " +
+                        "dialog, or in app settings if you denied it permanently.",
+                )
+            }
+        }
     }
 
     val filtered = sessions.filter { session ->
@@ -98,6 +110,7 @@ fun LibraryScreen(container: AppContainer, nav: NavController) {
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             ChronitleTopBar(
                 title = "D&D Chronicle",
