@@ -154,6 +154,7 @@ def vision_observations(run: Path, tests: list[dict], model: str, ctx: int):
         content = [{"type": "text", "text": "Describe only visible evidence for each app screenshot: M3 styling, hierarchy, empty/error states, visible labels, contrast and apparent target sizing. Output JSON {\"observations\":[{\"artifact\":\"relative path\",\"observation\":\"...\"}]}. Screenshots: " + ", ".join(p.relative_to(run).as_posix() for p in batch)}]
         for path in batch:
             img = resize_image(path, run / "evaluation" / ".thumbs")
+            content.append({"type": "text", "text": "Screenshot artifact: " + path.relative_to(run.resolve()).as_posix()})
             content.append({"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(img.read_bytes()).decode()}})
         # Base64 payload length is not a useful image-token estimate; budget each
         # 768px image at 2K tokens and count the surrounding text separately.
