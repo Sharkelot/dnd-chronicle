@@ -66,7 +66,6 @@ Requirements: JDK 17+ (built with 21) and an Android SDK with `platforms;android
 ```sh
 echo "sdk.dir=$HOME/Android/Sdk" > local.properties   # or export ANDROID_HOME
 ./gradlew assembleDebug             # -> app/build/outputs/apk/debug/app-debug.apk
-./gradlew testDebugUnitTest         # JVM unit tests (transcript chunking / notes pipeline)
 ```
 
 ### Release signing (keystore is never committed)
@@ -87,21 +86,43 @@ CHRONICLE_KEY_PASSWORD=...
 Run `./gradlew assembleRelease`. Without these properties the release build is signed with the debug key, which
 is fine for beta sideloading but not for Play. `*.jks` and `*.keystore` are git-ignored.
 
-### On-device test (emulator)
+## Testing
 
-`app/src/androidTest/.../VoskOnDeviceTest` runs the real decode → resample → Vosk path on two m4a clips.
-MediaPipe ships arm64 only, and Vosk's arm64 code crashes under the emulator's ARM translation, so build the
-emulator variant with x86_64 libraries added:
+One command each (run them one at a time: the e2e script builds the emulator variant, and a parallel
+`./gradlew assembleDebug` would overwrite it with the arm64-only APK):
 
 ```sh
-./gradlew assembleDebug assembleDebugAndroidTest -Pabis=arm64-v8a,x86_64
-adb install -r -g app/build/outputs/apk/debug/app-debug.apk
-adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-# stage the unzipped Vosk model at files/models/vosk-small-en and the clips clip16k.m4a and clip44st.m4a at files/testclips/ (via adb push + run-as cp)
-adb shell am instrument -w -e class com.dndchronicle.VoskOnDeviceTest com.dndchronicle.test/androidx.test.runner.AndroidJUnitRunner
+./gradlew testDebugUnitTest           # JVM unit tests (chunking, notes reduce, orphan segments)
+./scripts/run_e2e.sh                  # instrumented e2e suite on the AVD `chronicle34`
+python3 scripts/evaluate_e2e.py       # Gemma 4 judge over build/e2e-artifacts/latest
 ```
 
-Local notes (MediaPipe) can only be tested on a real arm64 phone.
+**E2E suite** (`app/src/androidTest/`, `scripts/run_e2e.sh`). It boots the headless API 34 x86_64 AVD `chronicle34`
+if no emulator is online, starts a mock OpenAI-compatible server on the host (`scripts/mock_openai.py`, reached
+from the emulator at `10.0.2.2`), downloads the pinned Vosk model once to `~/.cache/dnd-chronicle/` (SHA-256 checked),
+generates the spoken test clips, and runs `connectedDebugAndroidTest -Pabis=arm64-v8a,x86_64`. It covers:
+- launch
+- session create, rename and delete
+- recording start/pause/resume/stop, with the saved segment checked in the DB and on screen
+- transcription through a test-double `Transcriber`
+- cloud notes against the mock server
+- export: the picker launch and the zip contents
+- wipe
+- the real Vosk native path (`VoskOnDeviceTest`)
+
+Output goes to `build/e2e-artifacts/<timestamp>/` (`latest` symlink): JUnit XML, screenshots, logcat, gradle and mock
+logs, and `manifest.json` (per-test verdict, duration, artifact paths). The exit code is the test result. Vosk's arm64
+code crashes under the emulator's ARM translation, hence the x86_64 libs in the test build. MediaPipe local notes are
+arm64-only and are **not** tested on the emulator; test them on a phone.
+
+**Gemma evaluation** (`scripts/evaluate_e2e.py`). It reads a run's manifest and artifacts. The local vision judge
+(`gemma-4-e4b-it-vision`, `127.0.0.1:18082`) describes the downscaled screenshots. The text judge (`gemma-4-e4b-it`,
+`127.0.0.1:18080`) then gets the rubric, the app description, the per-test evidence and those observations, and returns
+per-test verdicts with cited artifacts, rubric scores and an overall score. Settings: temperature 0, sequential
+requests, and the rubric/prompt version is recorded.
+It also computes a deterministic flow-coverage table (test → flow map); treat that table as ground truth, since the
+4B judge's prose can be repetitive. Output: `<run>/evaluation/evaluation.{json,md}`. A sample from a real run is in
+[docs/e2e-eval-sample.md](docs/e2e-eval-sample.md). The judge services are shared, so do not run the evaluator in a loop.
 
 ### Real-audio QA test
 
@@ -125,6 +146,8 @@ Then run and evaluate:
 
 The run artifacts are written under `build/real-audio/<timestamp>/`. This focused class is excluded from
 `scripts/run_e2e.sh` by the `RealAudioOnly` instrumentation annotation filter; it is not a skipped default test.
+
+Design and audit docs: [standards](docs/DESIGN_AND_TESTING_STANDARDS.md), [audit + fix log](docs/DESIGN_AUDIT.md), [real-audio QA results](docs/real-audio-test.md).
 
 ## Project layout
 
