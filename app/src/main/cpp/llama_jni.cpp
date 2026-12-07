@@ -79,7 +79,6 @@ Java_com_scribegoblin_notes_NativeLlama_generate(JNIEnv * env, jobject, jlong ha
         jstring system, jstring prompt, jint max_tokens) {
     auto * engine = reinterpret_cast<Engine *>(handle);
     if (!engine || max_tokens <= 0) return nullptr;
-    engine->aborted.store(false, std::memory_order_relaxed);
     const std::string input = "<|im_start|>system\n" + from_java(env, system) +
         "<|im_end|>\n<|im_start|>user\n" + from_java(env, prompt) +
         "<|im_end|>\n<|im_start|>assistant\n";
@@ -88,7 +87,7 @@ Java_com_scribegoblin_notes_NativeLlama_generate(JNIEnv * env, jobject, jlong ha
     if (count >= 0) return nullptr;
     std::vector<llama_token> tokens(static_cast<size_t>(-count));
     if (llama_tokenize(vocab, input.data(), static_cast<int32_t>(input.size()), tokens.data(),
-            static_cast<int32_t>(tokens.size()), true, true) < 0 || tokens.empty() || tokens.size() >= 4096) return nullptr;
+            static_cast<int32_t>(tokens.size()), true, true) < 0 || tokens.empty() || tokens.size() + static_cast<size_t>(max_tokens) > 4096) return nullptr;
 
     auto context_params = llama_context_default_params();
     context_params.n_ctx = 4096;
