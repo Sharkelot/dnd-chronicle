@@ -13,7 +13,7 @@ Pod::Spec.new do |s|
   s.frameworks = 'AVFoundation', 'Accelerate', 'Metal', 'MetalKit'
   s.pod_target_xcconfig = {
     'HEADER_SEARCH_PATHS' => '$(inherited) "$(DERIVED_FILE_DIR)/sg_whisper_src/include" "$(DERIVED_FILE_DIR)/sg_whisper_src/ggml/include"',
-    'OTHER_LDFLAGS' => '$(inherited) -force_load "$(PODS_CONFIGURATION_BUILD_DIR)/libsg_whisper.a"'
+    'OTHER_LDFLAGS' => '$(inherited) -force_load "$(BUILT_PRODUCTS_DIR)/libsg_whisper.a"'
   }
   s.script_phase = {
     :name => 'Build pinned whisper.cpp',
@@ -22,7 +22,7 @@ Pod::Spec.new do |s|
 set -eu
 SRC="$DERIVED_FILE_DIR/sg_whisper_src"
 BUILD="$DERIVED_FILE_DIR/sg_whisper_build"
-ARCHIVE="$PODS_CONFIGURATION_BUILD_DIR/libsg_whisper.a"
+ARCHIVE="$BUILT_PRODUCTS_DIR/libsg_whisper.a"
 REV=d1be6fde11ac6e0407606b4e42fe72d34add8037
 if [ ! -d "$SRC/.git" ]; then git clone --filter=blob:none https://github.com/ggml-org/whisper.cpp.git "$SRC"; fi
 git -C "$SRC" fetch --depth 1 origin "$REV"
