@@ -28,7 +28,7 @@ class NotesPipelineTest {
             }
         }
         val glossary = DndGlossary(listOf(
-            GlossaryTerm("initiative", listOf("initiative roll"), "mechanic"),
+            GlossaryTerm("initiative", listOf("initiative roll"), "mechanic", "the order that determines who acts first"),
             GlossaryTerm("fireball", emptyList(), "spell"),
         ))
         NotesPipeline(llm, maxInputBytes = 7000, chunkBytes = 3000, glossary = glossary)
@@ -36,6 +36,6 @@ class NotesPipelineTest {
         assertTrue(prompts.isNotEmpty())
         assertTrue("prompt exceeds local cap", prompts.all { it.toByteArray(Charsets.UTF_8).size <= 7000 })
         assertTrue(prompts.first().contains("D&D glossary hints (vocabulary only):"))
-        assertTrue(prompts.first().contains("initiative (mechanic)"))
+        assertTrue(prompts.first().contains("initiative: the order that determines who acts first"))
     }
 }

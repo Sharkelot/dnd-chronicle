@@ -7,22 +7,36 @@ import org.junit.Test
 
 class DndGlossaryTest {
     private val glossary = DndGlossary(listOf(
-        GlossaryTerm("initiative", listOf("initiative roll"), "mechanic"),
+        GlossaryTerm("initiative", listOf("initiative roll"), "mechanic", "the order that determines when participants act"),
         GlossaryTerm("fireball", emptyList(), "spell"),
-        GlossaryTerm("long rest", emptyList(), "mechanic"),
+        GlossaryTerm("long rest", emptyList(), "mechanic", "an extended period of rest"),
     ))
 
     @Test
     fun digestPrioritizesTranscriptMatchesAndAliases() {
         val digest = glossary.digest("The initiate of combat starts, then fireball", 200)
-        assertTrue(digest.startsWith("initiative (mechanic)"))
-        assertTrue(digest.contains("fireball (spell)"))
+        assertTrue(digest.startsWith("initiative: the order that determines when participants act"))
+        assertTrue(digest.contains("fireball"))
         assertTrue(digest.toByteArray().size <= 200)
     }
 
     @Test
     fun tightBudgetDropsDigestWithoutFailing() {
         assertEquals("", glossary.digest("initiative fireball", 0))
+        assertEquals("", glossary.digest("initiative fireball", 5))
+    }
+
+    @Test
+    fun presentDefinitionsPrecedeBareTermsAndGeneralDefinitions() {
+        val ordered = DndGlossary(listOf(
+            GlossaryTerm("spell name", emptyList(), "spell"),
+            GlossaryTerm("healing", emptyList(), "mechanic", "restoring lost health"),
+            GlossaryTerm("campaign", emptyList(), "other", "a linked series of sessions"),
+            GlossaryTerm("blinded", emptyList(), "condition", "unable to see"),
+            GlossaryTerm("initiative", emptyList(), "mechanic", "turn order"),
+        )).digest("blinded, initiative, campaign, spell name", 500)
+        assertTrue(ordered.startsWith("blinded: unable to see, initiative: turn order, campaign: a linked series of sessions, spell name"))
+        assertTrue(ordered.endsWith("healing: restoring lost health"))
     }
 
     @Test

@@ -7,7 +7,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.InputStream
 
-data class GlossaryTerm(val term: String, val aliases: List<String>, val category: String)
+data class GlossaryTerm(val term: String, val aliases: List<String>, val category: String, val shortDef: String = "")
 data class CorrectionSuggestion(val recognized: String, val term: String)
 
 /** Selects a small, transcript-relevant vocabulary hint; glossary text never replaces transcript text. */
@@ -39,12 +39,20 @@ class DndGlossary(private val entries: List<GlossaryTerm>) {
 
     fun digest(text: String, maxBytes: Int): String {
         if (maxBytes <= 0) return ""
-        val present = entries.filter { matches(text, it) }
-        val presentTerms = present.toHashSet()
-        val ordered = present + entries.filterNot { it in presentTerms }
+        val ordered = entries.sortedBy { entry ->
+            val matched = matches(text, entry)
+            when {
+                matched && entry.shortDef.isNotEmpty() && entry.category in setOf("condition", "mechanic") -> 0
+                matched && entry.shortDef.isNotEmpty() -> 1
+                matched -> 2
+                entry.shortDef.isNotEmpty() && entry.category in setOf("condition", "mechanic") -> 3
+                entry.shortDef.isNotEmpty() -> 4
+                else -> 5
+            }
+        }
         val lines = mutableListOf<String>()
         for (entry in ordered) {
-            val line = "${entry.term} (${entry.category.replace('_', ' ')})"
+            val line = if (entry.shortDef.isNotEmpty()) "${entry.term}: ${entry.shortDef}" else entry.term
             val candidate = (lines + line).joinToString(", ")
             if (candidate.toByteArray(Charsets.UTF_8).size <= maxBytes) lines += line
         }
@@ -81,7 +89,8 @@ class DndGlossary(private val entries: List<GlossaryTerm>) {
                     val value = element.jsonObject
                     GlossaryTerm(value.getValue("term").jsonPrimitive.content,
                         value.getValue("aliases").jsonArray.map { it.jsonPrimitive.content },
-                        value.getValue("category").jsonPrimitive.content)
+                        value.getValue("category").jsonPrimitive.content,
+                        value["short_def"]?.jsonPrimitive?.content.orEmpty())
                 }
             return DndGlossary(entries)
         }
