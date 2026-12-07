@@ -54,6 +54,14 @@ class FakeModelManager implements ModelManager {
   ModelState get currentState => _state;
   @override
   bool get modelFileExists => _modelFileExists;
+  @override
+  bool get whisperModelFileExists => false;
+  @override
+  Future<String> get whisperPath async => 'fake-whisper-model';
+  @override
+  Future<String> get notesPath async => 'fake-notes-model';
+  @override
+  Future<void> downloadWhisper() async {}
 
   void _publish(ModelState state) {
     _state = state;

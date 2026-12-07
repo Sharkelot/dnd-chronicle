@@ -37,6 +37,7 @@ class AppModelManager implements ModelManager {
       '${(await getApplicationSupportDirectory()).path}/models';
   String? _lastModelPath;
   String get _notesPath => _lastModelPath ?? '';
+  @override
   Future<String> get notesPath async {
     final path = '${await _directory}/$localNotesModelName';
     _lastModelPath = path;
@@ -54,11 +55,14 @@ class AppModelManager implements ModelManager {
     if (await File(path).exists()) await retry();
   }
 
+  @override
   Future<String> get whisperPath async =>
       '${await _directory}/ggml-base.en-q8_0.bin';
+  @override
   bool get whisperModelFileExists =>
       File(_whisperPathCached ?? '').existsSync();
   String? _whisperPathCached;
+  @override
   Future<void> downloadWhisper() async {
     if (whisperModelFileExists) return;
     final path = await whisperPath;

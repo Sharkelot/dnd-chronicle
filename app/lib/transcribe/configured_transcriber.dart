@@ -5,7 +5,6 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
 import '../core/services.dart';
-import '../models/model_manager.dart';
 import '../notes/glossary.dart';
 import '../settings/settings_store.dart';
 import 'whisper_transcriber.dart';
@@ -14,7 +13,7 @@ class ConfiguredTranscriber implements Transcriber {
   ConfiguredTranscriber(this.models, this.glossary)
     : _settings = SettingsStore(const FlutterSecureStorage());
 
-  final AppModelManager models;
+  final ModelManager models;
   final Future<DndGlossary> glossary;
   final SettingsStore _settings;
   final http.Client _client = http.Client();

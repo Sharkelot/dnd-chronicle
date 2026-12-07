@@ -25,7 +25,7 @@ final recorderProvider = Provider<RecorderController>((ref) {
   ref.onDispose(() => unawaited(controller.dispose()));
   return controller;
 });
-final modelManagerProvider = Provider<AppModelManager>(
+final modelManagerProvider = Provider<ModelManager>(
   (ref) => AppModelManager(),
 );
 final _glossaryProvider = FutureProvider<DndGlossary>(

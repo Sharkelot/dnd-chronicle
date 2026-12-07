@@ -3,7 +3,6 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
 import '../core/services.dart';
-import '../models/model_manager.dart';
 import '../settings/settings_store.dart';
 import 'glossary.dart';
 import 'llm_client.dart';
@@ -12,7 +11,7 @@ import 'notes_pipeline.dart';
 class LocalLlmClient implements LlmClient {
   LocalLlmClient(this.models);
   static const _channel = MethodChannel('sg_llama/methods');
-  final AppModelManager models;
+  final ModelManager models;
 
   @override
   Future<String> complete(String system, String prompt) async {
@@ -33,7 +32,7 @@ class ConfiguredNotesEngine implements NotesEngine {
   ConfiguredNotesEngine(this.models, {FlutterSecureStorage? storage})
     : _settings = SettingsStore(storage ?? const FlutterSecureStorage());
 
-  final AppModelManager models;
+  final ModelManager models;
   final SettingsStore _settings;
   final http.Client _http = http.Client();
   Future<DndGlossary>? _glossary;
