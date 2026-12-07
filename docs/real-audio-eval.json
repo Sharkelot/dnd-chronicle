@@ -1,0 +1,59 @@
+{
+  "schema": "dnd-chronicle-real-audio-evaluation/1",
+  "run_id": "20261207-010256",
+  "source": {
+    "title": "D&D Forgotten Realms Official One Shot - Adventures in Faerûn w/ Dungeon Master Aabria Iyengar",
+    "url": "https://www.youtube.com/watch?v=jL1xWl7udUk",
+    "section": "00:10:00-00:20:00"
+  },
+  "path": "file-based Room segment -> TranscriptionService -> local Vosk -> cloud NotesPipeline/Gemma",
+  "audio_duration_seconds": 600,
+  "timings_seconds": {
+    "transcription": 35.043,
+    "notes": 41.039,
+    "pipeline": 76.082,
+    "transcription_rtf": 0.0584,
+    "judge": 20.309
+  },
+  "deterministic": {
+    "reference": "YouTube auto-captions, final 10 ms snapshot cues only",
+    "wer": {
+      "reference_words": 1594,
+      "hypothesis_words": 1519,
+      "edit_distance": 408,
+      "rate": 0.25596
+    },
+    "dnd_term_hits": {
+      "initiative": true,
+      "spell": true,
+      "bard": true
+    }
+  },
+  "judge": {
+    "model": "gemma-4-e4b-it",
+    "temperature": 0,
+    "context_tokens": 32768,
+    "prompt_estimated_tokens": 7290,
+    "truncated": false,
+    "scores": {
+      "transcript_accuracy": {
+        "score": 8,
+        "rationale": "The transcript captures key events and dialogue, with name and phrase errors such as Labradorite rendered as lake labrador."
+      },
+      "speaker_separation_plausibility": {
+        "score": 4,
+        "rationale": "Action attribution is plausible from context, but the audio transcript has no speaker labels, so attribution cannot be verified."
+      },
+      "notes_usefulness_structure": {
+        "score": 9,
+        "rationale": "The notes are structured, readable, and useful for tracking session events and character actions."
+      },
+      "overall": {
+        "score": 7,
+        "rationale": "Strong note structure and event capture; speaker attribution remains uncertain without diarization."
+      }
+    }
+  },
+  "committed_transcript_content": "excerpt only; full transcript remains in ignored build artifacts",
+  "internal_audio": true
+}

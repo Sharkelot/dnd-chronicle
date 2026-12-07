@@ -103,6 +103,29 @@ adb shell am instrument -w -e class com.dndchronicle.VoskOnDeviceTest com.dndchr
 
 Local notes (MediaPipe) can only be tested on a real arm64 phone.
 
+### Real-audio QA test
+
+This internal-only test uses a 10-minute D&D actual-play clip to exercise AAC decode, local Vosk transcription,
+and cloud notes through the app's real `TranscriptionService`. The audio and full captions stay in ignored
+`qa-audio/`; do not commit or redistribute them. For the documented clip, download the 10–20 minute section
+and its English captions with `yt-dlp`:
+
+```sh
+mkdir -p qa-audio
+yt-dlp --no-update -f bestaudio --download-sections '*00:10:00-00:20:00' --extract-audio --audio-format m4a -o 'qa-audio/real-dnd.%(ext)s' 'https://www.youtube.com/watch?v=jL1xWl7udUk'
+yt-dlp --no-update --skip-download --write-auto-subs --sub-langs en-orig --sub-format vtt -o 'qa-audio/%(id)s.%(ext)s' 'https://www.youtube.com/watch?v=jL1xWl7udUk'
+```
+
+Then run and evaluate:
+
+```sh
+./scripts/run_real_audio.sh
+./scripts/evaluate_real_audio.py build/real-audio/latest --captions qa-audio/jL1xWl7udUk.en-orig.vtt --start 600 --end 1200
+```
+
+The run artifacts are written under `build/real-audio/<timestamp>/`. This focused class is excluded from
+`scripts/run_e2e.sh` by the `RealAudioOnly` instrumentation annotation filter; it is not a skipped default test.
+
 ## Project layout
 
 `app/src/main/java/com/dndchronicle/`: `record/` (recording service), `transcribe/` (Vosk, OpenAI, transcription
