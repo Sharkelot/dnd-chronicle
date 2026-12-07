@@ -54,7 +54,7 @@ class RealAudioTest {
             if (session?.status == STATUS_DONE) break
             kotlinx.coroutines.delay(1_000)
         }
-        error("Pipeline timed out after 30 minutes; last status: $lastStatus")
+        check(lastStatus == STATUS_DONE) { "Pipeline timed out after 30 minutes; last status: $lastStatus" }
         val finished = System.nanoTime()
         val session = checkNotNull(app.container.db.sessionDao().getById(sessionId))
         val transcript = app.container.db.segmentDao().getBySession(sessionId).joinToString("\n\n") { it.transcript.orEmpty() }
