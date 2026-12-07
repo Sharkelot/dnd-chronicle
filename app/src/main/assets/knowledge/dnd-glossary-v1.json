@@ -1,0 +1,4358 @@
+{
+  "pack_version": "1.0.0",
+  "license_notice": "This work includes material from the System Reference Document 5.2 (“SRD 5.2”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+  "entries": [
+    {
+      "term": "aberration",
+      "aliases": [],
+      "category": "creature_type",
+      "subtype": null,
+      "short_def": "creature type term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "ability check",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "ability score",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "aboleth",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Abyss",
+      "aliases": [],
+      "category": "plane",
+      "subtype": null,
+      "short_def": "plane term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Acererak",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "character",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "action",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "advantage",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "aid",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "alarm",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "alignment",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "ammunition",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "angel",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "animal friendship",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "animal messenger",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "animal shapes",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "animate dead",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "animate objects",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "animated armor",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "ankheg",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "ant",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "antilife shell",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "antimagic field",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Ao",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "ape",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Arborea",
+      "aliases": [],
+      "category": "plane",
+      "subtype": null,
+      "short_def": "plane term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "arcane eye",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "arcane focus",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "arcane gate",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "arcane lock",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "arcane sword",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "archmage",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "area of effect",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "armor",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "armor class",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "armor proficiency",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Artemis Entreri",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "character",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Asmodeus",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "assassin",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Astral Plane",
+      "aliases": [],
+      "category": "plane",
+      "subtype": null,
+      "short_def": "plane term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "astral projection",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Athkatla",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "attack roll",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "attunement",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "augury",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "awaken",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "awakened shrub",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "awakened tree",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "axe beak",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "baboon",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "badger",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "bag of holding",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Bahamut",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Baldur's Gate",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "balor",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "bandit",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "bandit captain",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Bane",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "banishment",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "barbarian",
+      "aliases": [],
+      "category": "class",
+      "subtype": null,
+      "short_def": "class term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "bard",
+      "aliases": [],
+      "category": "class",
+      "subtype": null,
+      "short_def": "class term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "barkskin",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Barovia",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "basilisk",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "bat",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "beacon of hope",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "bead of nourishment",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "bear",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "beast",
+      "aliases": [],
+      "category": "creature_type",
+      "subtype": null,
+      "short_def": "creature type term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Beastlands",
+      "aliases": [],
+      "category": "plane",
+      "subtype": null,
+      "short_def": "plane term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "beholder",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "berserker",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "bestow curse",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "black bear",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "black dragon",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "black pudding",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "black tentacles",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "blade barrier",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "bless",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "blight",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "blinded",
+      "aliases": [],
+      "category": "condition",
+      "subtype": null,
+      "short_def": "condition term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "blindness deafness",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "blink dog",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "blood hawk",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "blue dragon",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "blur",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "boar",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "bone devil",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "bonus action",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "brand",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "brass dragon",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "bronze dragon",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "brown bear",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "bugbear",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "bulette",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "burning hands",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Calimshan",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "call lightning",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "calm emotions",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "camel",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "campaign",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Candlekeep",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "cantrip",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "casting time",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "cat",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "celestial",
+      "aliases": [],
+      "category": "creature_type",
+      "subtype": null,
+      "short_def": "creature type term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "centaur",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "chain devil",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "chain lightning",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "challenge rating",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "character",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "character sheet",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "charm monster",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "charm person",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "charmed",
+      "aliases": [],
+      "category": "condition",
+      "subtype": null,
+      "short_def": "condition term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "chimera",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "chromatic orb",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Chult",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "chuul",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "circle of death",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "clairvoyance",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "class feature",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "clay golem",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "cleric",
+      "aliases": [],
+      "category": "class",
+      "subtype": null,
+      "short_def": "class term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "cloak of invisibility",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "cloaker",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "clone",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "cloudkill",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "cockatrice",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "color spray",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "command",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "commoner",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "commune",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "commune with nature",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "component",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "concentration",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "cone of cold",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "confusion",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "conjure animals",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "conjure celestial",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "conjure elemental",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "conjure fey",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "conjure minor elementals",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "conjure woodland beings",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "construct",
+      "aliases": [],
+      "category": "creature_type",
+      "subtype": null,
+      "short_def": "creature type term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "contact other plane",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "contagion",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "continual flame",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "control water",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "control weather",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "copper dragon",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Corellon",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Cormyr",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "couatl",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "counterspell",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "cover",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "create food and water",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "create undead",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "creation",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "creature",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "critical hit",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "crossbow",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Cult of the Dragon",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "faction",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "cultist",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "cure wounds",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "currency",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Cyric",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "damage",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "damage roll",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "damage type",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "dancing lights",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Dark Sun",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "setting",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "darkmantle",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "darkness",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "darkvision",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "daylight",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "deafened",
+      "aliases": [],
+      "category": "condition",
+      "subtype": null,
+      "short_def": "condition term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "death knight",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "death saving throw",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "deck of many things",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "demiplane",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "detect evil and good",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "detect magic",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "detect poison and disease",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "detect thoughts",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "deva",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "difficult terrain",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "difficulty class",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "dimension door",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "dire wolf",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "disguise self",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "disintegrate",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "dispel evil and good",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "dispel magic",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "divination",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "divine favor",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "divine smite",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "djinni",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "dominate beast",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "dominate monster",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "dominate person",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "doppelganger",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "dracolich",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "draft horse",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "dragon",
+      "aliases": [],
+      "category": "creature_type",
+      "subtype": null,
+      "short_def": "creature type term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "dragon turtle",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Dragonlance",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "setting",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "dream",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "dretch",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "drider",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Drizzt Do'Urden",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "character",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "drow",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "druid",
+      "aliases": [],
+      "category": "class",
+      "subtype": null,
+      "short_def": "class term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "druidic focus",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "dryad",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "duergar",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "dungeon",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "eagle",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "earth elemental",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "earthquake",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Eberron",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "setting",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "efreeti",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Eilistraee",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "elemental",
+      "aliases": [],
+      "category": "creature_type",
+      "subtype": null,
+      "short_def": "creature type term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Elemental Plane of Air",
+      "aliases": [],
+      "category": "plane",
+      "subtype": null,
+      "short_def": "plane term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Elemental Plane of Earth",
+      "aliases": [],
+      "category": "plane",
+      "subtype": null,
+      "short_def": "plane term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Elemental Plane of Fire",
+      "aliases": [],
+      "category": "plane",
+      "subtype": null,
+      "short_def": "plane term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Elemental Plane of Water",
+      "aliases": [],
+      "category": "plane",
+      "subtype": null,
+      "short_def": "plane term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "elementalism",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "elephant",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "elixir of health",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Elminster",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "character",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Elysium",
+      "aliases": [],
+      "category": "plane",
+      "subtype": null,
+      "short_def": "plane term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Emerald Enclave",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "faction",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "encounter",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "encumbrance",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "energy bow",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "enhance ability",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "enlarge reduce",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "ensnaring strike",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "enthrall",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "equipment",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Ethereal Plane",
+      "aliases": [],
+      "category": "plane",
+      "subtype": null,
+      "short_def": "plane term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "etherealness",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "ettin",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "exhaustion",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "expeditious retreat",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "experience points",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "fabricate",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "faerie fire",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Faerun",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "fall damage",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "false life",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "fear",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "feat",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "feather fall",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "feeblemind",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "fey",
+      "aliases": [],
+      "category": "creature_type",
+      "subtype": null,
+      "short_def": "creature type term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Feywild",
+      "aliases": [],
+      "category": "plane",
+      "subtype": null,
+      "short_def": "plane term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "fiend",
+      "aliases": [],
+      "category": "creature_type",
+      "subtype": null,
+      "short_def": "creature type term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "fighter",
+      "aliases": [],
+      "category": "class",
+      "subtype": null,
+      "short_def": "class term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "find familiar",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "find steed",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "find the path",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "find traps",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "finesse",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "finger of death",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "fire bolt",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "fire elemental",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "fire shield",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "fire storm",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "fireball",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "flame strike",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Flaming Fist",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "faction",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "flaming sphere",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "flesh golem",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "flesh to stone",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "fly",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "flying snake",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "fog cloud",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "forbiddance",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "forcecage",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "foresight",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Forgotten Realms",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "setting",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "freedom of movement",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "friends",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "frightened",
+      "aliases": [],
+      "category": "condition",
+      "subtype": null,
+      "short_def": "condition term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "frost giant",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "game master",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "gargoyle",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Garl Glittergold",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "gaseous form",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "gate",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "geas",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "gelatinous cube",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "gentle repose",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "ghast",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "ghost",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "ghoul",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "giant",
+      "aliases": [],
+      "category": "creature_type",
+      "subtype": null,
+      "short_def": "creature type term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "giant eagle",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "giant elk",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "giant fire beetle",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "giant frog",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "giant goat",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "giant hyena",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "giant insect",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "giant lizard",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "giant octopus",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "giant owl",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "giant rat",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "giant scorpion",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "giant spider",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "giant toad",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "giant vulture",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "giant wasp",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "giant wolf spider",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "gibbering mouther",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "gladiator",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "glibness",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "globe of invulnerability",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "gloves of thievery",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "glyph of warding",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "gnoll",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "goat",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "goblin",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "goblin boss",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "goblin minion",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "golem",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "goodberry",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "grapple",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "grappled",
+      "aliases": [],
+      "category": "condition",
+      "subtype": null,
+      "short_def": "condition term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "grease",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "greater invisibility",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "greater restoration",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "green dragon",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Greyhawk",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "setting",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "griffon",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "grimlock",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Gruumsh",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "guard",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "guard captain",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "guardian naga",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "guardian of faith",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "guards and wards",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "guidance",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "guiding bolt",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "gust of wind",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "half-ogre",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "hallow",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "hallucinatory terrain",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "harm",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Harpers",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "faction",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "harpy",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "haste",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "hat of many spells",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "hawk",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "heal",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "healing",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "healing potion",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "healing word",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "hell hound",
+      "aliases": [],
+      "category": "monster",
+      "subtype": null,
+      "short_def": "monster term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "heroes feast",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "heroism",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "hideous laughter",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "hiding",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "hit dice",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "hit points",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "hold monster",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "hold person",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "holy aura",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "holy symbol",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "House Cannith",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "faction",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "House Deneith",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "faction",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "House Jorasco",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "faction",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "House Kundarak",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "faction",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "House Lyrandar",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "faction",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "House Medani",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "faction",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "House Orien",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "faction",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "House Phiarlan",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "faction",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "House Sivis",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "faction",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "House Tharashk",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "faction",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "House Thuranni",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "faction",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "House Vadalis",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "faction",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "humanoid",
+      "aliases": [],
+      "category": "creature_type",
+      "subtype": null,
+      "short_def": "creature type term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "hunters mark",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "hypnotic pattern",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "ice knife",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Icewind Dale",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "identify",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "illusory script",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "immolation",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "imprisonment",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "incapacitated",
+      "aliases": [],
+      "category": "condition",
+      "subtype": null,
+      "short_def": "condition term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "incendiary cloud",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "inflict wounds",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "initiative",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Inner Planes",
+      "aliases": [],
+      "category": "plane",
+      "subtype": null,
+      "short_def": "plane term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "insect plague",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "inspiration",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "invisibility",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "invisible",
+      "aliases": [],
+      "category": "condition",
+      "subtype": null,
+      "short_def": "condition term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "irresistible dance",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Istus",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Jarlaxle",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "character",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "jump",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Karsus",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "character",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Kelemvor",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Knights of Solamnia",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "faction",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "knock",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Krynn",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "legend lore",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "lesser restoration",
+      "aliases": [],
+      "category": "spell",
+      "subtype": null,
+      "short_def": "spell term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "level",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "light armor",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Limbo",
+      "aliases": [],
+      "category": "plane",
+      "subtype": null,
+      "short_def": "plane term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Lolth",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "long jump",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "long rest",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "longsword",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Lords' Alliance",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "faction",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Loviatar",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Luskan",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "magic item",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Material Plane",
+      "aliases": [],
+      "category": "plane",
+      "subtype": null,
+      "short_def": "plane term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Mechanus",
+      "aliases": [],
+      "category": "plane",
+      "subtype": null,
+      "short_def": "plane term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "melee attack",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Menzoberranzan",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Mielikki",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "monk",
+      "aliases": [],
+      "category": "class",
+      "subtype": null,
+      "short_def": "class term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "monster stat block",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "monstrosity",
+      "aliases": [],
+      "category": "creature_type",
+      "subtype": null,
+      "short_def": "creature type term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Moradin",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Mordenkainen",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "character",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "mount",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Mount Celestia",
+      "aliases": [],
+      "category": "plane",
+      "subtype": null,
+      "short_def": "plane term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Mount Waterdeep",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "movement",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Mystara",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "setting",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Mystra",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Myth Drannor",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Neverwinter",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Nine Hells",
+      "aliases": [],
+      "category": "plane",
+      "subtype": null,
+      "short_def": "plane term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "nonplayer character",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "npc",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Oghma",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "ooze",
+      "aliases": [],
+      "category": "creature_type",
+      "subtype": null,
+      "short_def": "creature type term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "opportunity attack",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "orb of dragonkind",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Orcus",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "character",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Order of the Gauntlet",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "faction",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Outer Planes",
+      "aliases": [],
+      "category": "plane",
+      "subtype": null,
+      "short_def": "plane term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "paladin",
+      "aliases": [],
+      "category": "class",
+      "subtype": null,
+      "short_def": "class term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "paralyzed",
+      "aliases": [],
+      "category": "condition",
+      "subtype": null,
+      "short_def": "condition term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "passive check",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Pelor",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "petrified",
+      "aliases": [],
+      "category": "condition",
+      "subtype": null,
+      "short_def": "condition term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Phandalin",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Planescape",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "setting",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "plant",
+      "aliases": [],
+      "category": "creature_type",
+      "subtype": null,
+      "short_def": "creature type term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "player character",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "poisoned",
+      "aliases": [],
+      "category": "condition",
+      "subtype": null,
+      "short_def": "condition term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "potion of healing",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "potion of invulnerability",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "potion of longevity",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "potion of vitality",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "proficiency",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "proficiency bonus",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "prone",
+      "aliases": [],
+      "category": "condition",
+      "subtype": null,
+      "short_def": "condition term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "quarterstaff of the acrobat",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Raistlin",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "character",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "ranged attack",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "ranger",
+      "aliases": [],
+      "category": "class",
+      "subtype": null,
+      "short_def": "class term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Raven Queen",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Ravenloft",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "reaction",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Red Wizards",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "faction",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "restrained",
+      "aliases": [],
+      "category": "condition",
+      "subtype": null,
+      "short_def": "condition term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "ritual",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "rod of resurrection",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "rogue",
+      "aliases": [],
+      "category": "class",
+      "subtype": null,
+      "short_def": "class term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "round",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "saving throw",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Sehanine",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "sending stones",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "sentinel shield",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Shadowdale",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Shadowfell",
+      "aliases": [],
+      "category": "plane",
+      "subtype": null,
+      "short_def": "plane term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Shar",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "shield",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "shield of the cavalier",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "short rest",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "shortbow",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Sigil",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Silvanus",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Silverymoon",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "skill check",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "sorcerer",
+      "aliases": [],
+      "category": "class",
+      "subtype": null,
+      "short_def": "class term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "species",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "speed",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "spell attack",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "spell scroll",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "spell slot",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "spellcasting",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Spelljammer",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "setting",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "stealth",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Strahd von Zarovich",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "character",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "stunned",
+      "aliases": [],
+      "category": "condition",
+      "subtype": null,
+      "short_def": "condition term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Sune",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "surprise",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Sword Coast",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Talos",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "target",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Tasha",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "character",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "temporary hit points",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Thay",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "thunderous greatclub",
+      "aliases": [],
+      "category": "item",
+      "subtype": null,
+      "short_def": "item term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Tiamat",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "tool proficiency",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Toril",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "travel pace",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "turn",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Tyr",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "unconscious",
+      "aliases": [],
+      "category": "condition",
+      "subtype": null,
+      "short_def": "condition term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "undead",
+      "aliases": [],
+      "category": "creature_type",
+      "subtype": null,
+      "short_def": "creature type term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Underdark",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Vecna",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "vision",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Vlaakith",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "character",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Volo",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "character",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "warlock",
+      "aliases": [],
+      "category": "class",
+      "subtype": null,
+      "short_def": "class term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Waterdeep",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "place",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Waukeen",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "weapon",
+      "aliases": [],
+      "category": "other",
+      "subtype": null,
+      "short_def": "other term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "weapon mastery",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "wilderness exploration",
+      "aliases": [],
+      "category": "mechanic",
+      "subtype": null,
+      "short_def": "mechanic term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "wizard",
+      "aliases": [],
+      "category": "class",
+      "subtype": null,
+      "short_def": "class term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Xanathar",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "character",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Xanathar's Guild",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "faction",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Yeenoghu",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Yondalla",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "deity",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Ysgard",
+      "aliases": [],
+      "category": "plane",
+      "subtype": null,
+      "short_def": "plane term",
+      "source": "SRD 5.2"
+    },
+    {
+      "term": "Zariel",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "character",
+      "short_def": "",
+      "source": "original"
+    },
+    {
+      "term": "Zhentarim",
+      "aliases": [],
+      "category": "proper_noun",
+      "subtype": "faction",
+      "short_def": "",
+      "source": "original"
+    }
+  ]
+}
