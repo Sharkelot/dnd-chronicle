@@ -469,6 +469,7 @@ private fun SegmentCard(
     var text by rememberSaveable(segment.id) { mutableStateOf(segment.transcript.orEmpty()) }
     var edited by rememberSaveable(segment.id) { mutableStateOf(false) }
     var suggestions by remember { mutableStateOf(emptyList<com.scribegoblin.notes.CorrectionSuggestion>()) }
+    var suggestionUndo by rememberSaveable(segment.id) { mutableStateOf<String?>(null) }
     LaunchedEffect(segment.transcript) {
         if (!edited) text = segment.transcript.orEmpty()
     }
@@ -484,6 +485,7 @@ private fun SegmentCard(
                 onValueChange = {
                     text = it
                     edited = true
+                    suggestionUndo = null
                     suggestions = emptyList()
                 },
                 modifier = Modifier.fillMaxWidth(),
@@ -494,6 +496,7 @@ private fun SegmentCard(
             suggestions.forEach { suggestion ->
                 TextButton(onClick = {
                     DndGlossary.applySuggestion(text, suggestion)?.let {
+                        suggestionUndo = text
                         text = it
                         edited = true
                     }
@@ -502,10 +505,18 @@ private fun SegmentCard(
                     Text("Replace ‘${suggestion.recognized}’ with ‘${suggestion.term}’")
                 }
             }
+            suggestionUndo?.let { previous ->
+                TextButton(onClick = {
+                    text = previous
+                    edited = text != segment.transcript
+                    suggestionUndo = null
+                }) { Text("Undo suggestion") }
+            }
             segment.originalTranscript?.let { original ->
                 TextButton(onClick = {
                     text = original
                     edited = true
+                    suggestionUndo = null
                     suggestions = emptyList()
                 }) { Text("Restore original transcript") }
             }

@@ -166,6 +166,21 @@ class ScribeGoblinE2ETest {
         compose.waitForIdle()
     }
 
+    @Test fun test95SuggestionChangesOnlyMatchedTokenAndCanUndo() = runBlocking {
+        val id = app.container.db.sessionDao().insert(SessionEntity(title = "Suggestion", createdAt = System.currentTimeMillis()))
+        app.container.db.segmentDao().insert(SegmentEntity(
+            sessionId = id, index = 0, filePath = "", startOffsetMs = 0, durationMs = 0, transcript = "init initial",
+        ))
+        compose.onNodeWithText("Suggestion").performClick()
+        compose.onNodeWithText("Transcript").performClick()
+        compose.onNodeWithText("Find D&D term suggestions").performClick()
+        compose.onNodeWithText("Replace ‘init’ with ‘initiative’").performClick()
+        compose.onNodeWithText("initiative initial").assertIsDisplayed()
+        compose.onNodeWithText("Undo suggestion").performClick()
+        compose.onNodeWithText("init initial").assertIsDisplayed()
+        Unit
+    }
+
     @Test fun test96SettingsShowsSrdAttribution() {
         compose.onNodeWithContentDescription("Settings").performClick()
         compose.onNodeWithTag("srd-license-notice").performScrollTo().assertIsDisplayed()
