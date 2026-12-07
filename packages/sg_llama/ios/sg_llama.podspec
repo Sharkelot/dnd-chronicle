@@ -12,9 +12,9 @@ Pod::Spec.new do |s|
   s.platform = :ios, '17.0'
   s.frameworks = 'Accelerate', 'Metal', 'MetalKit'
   s.pod_target_xcconfig = {
-    'HEADER_SEARCH_PATHS' => '$(inherited) "$(DERIVED_FILE_DIR)/sg_llama_src/include" "$(DERIVED_FILE_DIR)/sg_llama_src/ggml/include"'
+    'HEADER_SEARCH_PATHS' => '$(inherited) "$(DERIVED_FILE_DIR)/sg_llama_src/include" "$(DERIVED_FILE_DIR)/sg_llama_src/ggml/include"',
+    'OTHER_LDFLAGS' => '$(inherited) -force_load "$(PODS_CONFIGURATION_BUILD_DIR)/libsg_llama.a"'
   }
-  s.user_target_xcconfig = { 'OTHER_LDFLAGS' => '$(inherited) -force_load "$(PODS_CONFIGURATION_BUILD_DIR)/libsg_llama.a"' }
   s.script_phase = {
     :name => 'Build pinned llama.cpp',
     :execution_position => :before_compile,
