@@ -103,6 +103,10 @@ TERMS = {
     "ritual, round, spellcasting, species, stealth, target, tool proficiency, turn, vision, weapon",
 }
 CATEGORY_LIMITS = {"spell": 160, "monster": 110}
+ALIASES = {
+    "initiative": ["init"], "armor class": ["AC"], "hit points": ["HP"],
+    "game master": ["DM"], "nonplayer character": ["NPC"],
+}
 
 PROPER = {
     "deity": "Ao, Asmodeus, Bahamut, Bane, Corellon, Cyric, Eilistraee, Gruumsh, Istus, Kelemvor, Lolth, Loviatar, "
@@ -127,7 +131,7 @@ def entries():
         terms = list(dict.fromkeys(x.strip() for x in text.split(",")))
         for term in terms[:CATEGORY_LIMITS.get(category, len(terms))]:
             if term:
-                result.append({"term": term, "aliases": [], "category": category, "subtype": None,
+                result.append({"term": term, "aliases": ALIASES.get(term.casefold(), []), "category": category, "subtype": None,
                                "short_def": f"{category.replace('_', ' ')} term", "source": "SRD 5.2"})
     for subtype, text in PROPER.items():
         for term in dict.fromkeys(x.strip() for x in text.split(",")):

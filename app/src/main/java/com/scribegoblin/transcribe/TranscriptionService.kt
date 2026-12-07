@@ -24,6 +24,7 @@ import com.scribegoblin.data.STATUS_TRANSCRIBED
 import com.scribegoblin.data.STATUS_TRANSCRIBING
 import com.scribegoblin.data.PlayerNoteEntity
 import com.scribegoblin.notes.LocalLlmClient
+import com.scribegoblin.notes.DndGlossary
 import com.scribegoblin.notes.LlmClient
 import com.scribegoblin.notes.NotesPipeline
 import com.scribegoblin.notes.OpenAiChatClient
@@ -188,8 +189,8 @@ class TranscriptionService : Service() {
                     llm = l
                     val pipeline = when (notesMode) {
                         // Local model window ~4K tokens: reduce input stays at chunk size.
-                        Mode.LOCAL -> NotesPipeline(l, 7000, NotesPipeline.CHUNK_BYTES_LOCAL)
-                        Mode.CLOUD -> NotesPipeline(l, 120_000, NotesPipeline.CHUNK_BYTES_CLOUD)
+                        Mode.LOCAL -> NotesPipeline(l, 7000, NotesPipeline.CHUNK_BYTES_LOCAL, DndGlossary.load(assets))
+                        Mode.CLOUD -> NotesPipeline(l, 120_000, NotesPipeline.CHUNK_BYTES_CLOUD, DndGlossary.load(assets))
                     }
                     val result = pipeline.generate(transcript, participants)
                     db.sessionDao().setNotes(sessionId, result.sessionNotes)

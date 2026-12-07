@@ -27,9 +27,15 @@ class NotesPipelineTest {
                 return if (prompt.contains("Session excerpt:")) oversized else "- summarized"
             }
         }
-        NotesPipeline(llm, maxInputBytes = 7000, chunkBytes = 3000)
+        val glossary = DndGlossary(listOf(
+            GlossaryTerm("initiative", listOf("initiative roll"), "mechanic"),
+            GlossaryTerm("fireball", emptyList(), "spell"),
+        ))
+        NotesPipeline(llm, maxInputBytes = 7000, chunkBytes = 3000, glossary = glossary)
             .generate("A short session.", participants)
         assertTrue(prompts.isNotEmpty())
         assertTrue("prompt exceeds local cap", prompts.all { it.toByteArray(Charsets.UTF_8).size <= 7000 })
+        assertTrue(prompts.first().contains("D&D glossary hints (vocabulary only):"))
+        assertTrue(prompts.first().contains("initiative (mechanic)"))
     }
 }

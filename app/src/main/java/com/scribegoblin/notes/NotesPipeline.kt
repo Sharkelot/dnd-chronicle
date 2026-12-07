@@ -10,14 +10,17 @@ class NotesPipeline(
     private val llm: LlmClient,
     private val maxInputBytes: Int,
     private val chunkBytes: Int = CHUNK_BYTES_LOCAL,
+    private val glossary: DndGlossary? = null,
 ) {
 
     data class Result(val sessionNotes: String, val playerNotes: Map<String, String>)
 
     suspend fun generate(transcript: String, participants: List<String>): Result {
-        val mapBytes = maxInputBytes - renderedBytes(MAP_SYSTEM, mapPrompt("", participants))
+        val mapBytes = maxInputBytes - renderedBytes(MAP_SYSTEM, mapPrompt("", participants, ""))
         require(mapBytes > 0) { "Participants exceed the notes input budget" }
-        val chunks = chunkTranscript(transcript, minOf(chunkBytes, mapBytes))
+        val digestShare = minOf(maxInputBytes * MAX_GLOSSARY_SHARE / 100,
+            if (maxInputBytes <= LOCAL_INPUT_BYTES) MAX_GLOSSARY_BYTES_LOCAL else MAX_GLOSSARY_BYTES_CLOUD)
+        val chunks = chunkTranscript(transcript, minOf(chunkBytes, (mapBytes - digestShare).coerceAtLeast(1)))
         var bullets = mutableListOf<String>()
         for (chunk in chunks) {
             bullets += bulletize(chunk, participants)
@@ -26,7 +29,7 @@ class NotesPipeline(
         // A verbose model can fail to shrink; instead of failing the run, stop after a
         // bounded number of rounds (or as soon as a round does not shrink) and truncate.
         var rounds = 0
-        val batchBytes = maxInputBytes - renderedBytes(MAP_SYSTEM, mapPrompt("", participants))
+        val batchBytes = maxInputBytes - renderedBytes(MAP_SYSTEM, mapPrompt("", participants, ""))
         val reduceBytes = maxInputBytes - renderedBytes(REDUCE_SYSTEM, reducePrompt("", participants))
         require(batchBytes > 0 && reduceBytes > 0) { "Participants exceed the notes input budget" }
         bullets = bullets.flatMap { chunkTranscript(it, batchBytes) }.toMutableList()
@@ -59,7 +62,12 @@ class NotesPipeline(
     }
 
     private suspend fun bulletize(text: String, participants: List<String>): List<String> {
-        val raw = llm.complete(MAP_SYSTEM, mapPrompt(text, participants))
+        val baseBytes = renderedBytes(MAP_SYSTEM, mapPrompt(text, participants, ""))
+        val available = (maxInputBytes - baseBytes).coerceAtLeast(0)
+        val digestLimit = minOf(available, maxInputBytes * MAX_GLOSSARY_SHARE / 100,
+            if (maxInputBytes <= LOCAL_INPUT_BYTES) MAX_GLOSSARY_BYTES_LOCAL else MAX_GLOSSARY_BYTES_CLOUD)
+        val digest = glossary?.digest(text, digestLimit).orEmpty()
+        val raw = llm.complete(MAP_SYSTEM, mapPrompt(text, participants, digest))
         return raw.lines().map { it.trim() }.filter { it.isNotEmpty() && it != "-" }
     }
 
@@ -68,6 +76,10 @@ class NotesPipeline(
         const val CHUNK_BYTES_LOCAL = 3000
         const val CHUNK_BYTES_CLOUD = 60000
         private const val MAX_REDUCE_ROUNDS = 4
+        private const val LOCAL_INPUT_BYTES = 7000
+        private const val MAX_GLOSSARY_SHARE = 15
+        private const val MAX_GLOSSARY_BYTES_LOCAL = 1050
+        private const val MAX_GLOSSARY_BYTES_CLOUD = 2400
 
         private const val MAP_SYSTEM =
             "You are a meticulous note-taker for live-action D&D sessions. " +
@@ -85,8 +97,9 @@ class NotesPipeline(
         private fun participantsBlock(participants: List<String>): String =
             if (participants.isEmpty()) "(none given)" else participants.joinToString("\n")
 
-        private fun mapPrompt(text: String, participants: List<String>) =
+        private fun mapPrompt(text: String, participants: List<String>, digest: String) =
             "Participants (Player: Character):\n${participantsBlock(participants)}\n\n" +
+                "D&D glossary hints (vocabulary only):\n$digest\n\n" +
                 "Session excerpt:\n$text\n\nExtract bullet facts from this excerpt."
 
         private fun reducePrompt(facts: String, participants: List<String>) =

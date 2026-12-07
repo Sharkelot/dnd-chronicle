@@ -276,7 +276,9 @@
     },
     {
       "term": "armor class",
-      "aliases": [],
+      "aliases": [
+        "AC"
+      ],
       "category": "mechanic",
       "subtype": null,
       "short_def": "mechanic term",
@@ -2308,7 +2310,9 @@
     },
     {
       "term": "game master",
-      "aliases": [],
+      "aliases": [
+        "DM"
+      ],
       "category": "other",
       "subtype": null,
       "short_def": "other term",
@@ -2940,7 +2944,9 @@
     },
     {
       "term": "hit points",
-      "aliases": [],
+      "aliases": [
+        "HP"
+      ],
       "category": "mechanic",
       "subtype": null,
       "short_def": "mechanic term",
@@ -3172,7 +3178,9 @@
     },
     {
       "term": "initiative",
-      "aliases": [],
+      "aliases": [
+        "init"
+      ],
       "category": "mechanic",
       "subtype": null,
       "short_def": "mechanic term",
@@ -3548,7 +3556,9 @@
     },
     {
       "term": "nonplayer character",
-      "aliases": [],
+      "aliases": [
+        "NPC"
+      ],
       "category": "other",
       "subtype": null,
       "short_def": "other term",
