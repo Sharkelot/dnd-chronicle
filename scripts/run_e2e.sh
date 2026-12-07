@@ -13,12 +13,12 @@ STARTED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 MOCK_PID=""
 EMULATOR_PID=""
 EXIT_CODE=1
-COMMAND="./gradlew connectedDebugAndroidTest -Pabis=arm64-v8a,x86_64 -Pandroid.testInstrumentationRunnerArguments.mockPort=<port>"
+COMMAND="cd legacy-android && ./gradlew connectedDebugAndroidTest -Pabis=arm64-v8a,x86_64 -Pandroid.testInstrumentationRunnerArguments.mockPort=<port>"
 
 mkdir -p build/e2e-artifacts
-rm -rf app/build/outputs/androidTest-results/connected
+rm -rf legacy-android/app/build/outputs/androidTest-results/connected
 PORT="$(python3 -c 'import socket;s=socket.socket();s.bind(("",0));print(s.getsockname()[1]);s.close()')"
-COMMAND="./gradlew connectedDebugAndroidTest -Pabis=arm64-v8a,x86_64 -Pandroid.testInstrumentationRunnerArguments.mockPort=$PORT"
+COMMAND="cd legacy-android && ./gradlew connectedDebugAndroidTest -Pabis=arm64-v8a,x86_64 -Pandroid.testInstrumentationRunnerArguments.mockPort=$PORT"
 if [[ -n "${E2E_CLASS:-}" ]]; then COMMAND+=" -Pandroid.testInstrumentationRunnerArguments.class=$E2E_CLASS"; fi
 python3 scripts/mock_openai.py "$PORT" "$RUN/screenshots" >"$RUN/mock_openai.log" 2>&1 & MOCK_PID=$!
 
@@ -61,10 +61,10 @@ else
   "$ADB" shell settings put global window_animation_scale 0
   "$ADB" shell settings put global transition_animation_scale 0
   "$ADB" shell settings put global animator_duration_scale 0
-  if ./gradlew assembleDebug assembleDebugAndroidTest -Pabis=arm64-v8a,x86_64 >"$RUN/gradle.log" 2>&1; then EXIT_CODE=0; else EXIT_CODE=$?; fi
+  if (cd legacy-android && ./gradlew assembleDebug assembleDebugAndroidTest -Pabis=arm64-v8a,x86_64) >"$RUN/gradle.log" 2>&1; then EXIT_CODE=0; else EXIT_CODE=$?; fi
   if [[ "$EXIT_CODE" -eq 0 ]]; then
-    "$ADB" install -r app/build/outputs/apk/debug/app-debug.apk >>"$RUN/gradle.log" 2>&1
-    "$ADB" install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk >>"$RUN/gradle.log" 2>&1
+    "$ADB" install -r legacy-android/app/build/outputs/apk/debug/app-debug.apk >>"$RUN/gradle.log" 2>&1
+    "$ADB" install -r legacy-android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk >>"$RUN/gradle.log" 2>&1
     "$ADB" shell pm grant com.scribegoblin android.permission.RECORD_AUDIO
     "$ADB" shell pm grant com.scribegoblin android.permission.POST_NOTIFICATIONS
     "$ADB" shell run-as com.scribegoblin mkdir -p files/models
@@ -136,14 +136,14 @@ PY
         "$ADB" shell rm -f /data/local/tmp/scribe-goblin-smoke.txt
       fi
     fi
-    rm -rf app/build/outputs/androidTest-results/connected
+    rm -rf legacy-android/app/build/outputs/androidTest-results/connected
   fi
   set +e
   if [[ "$EXIT_CODE" -eq 0 ]]; then timeout 45m env ANDROID_SERIAL="$SERIAL" bash -c "$COMMAND" 2>&1 | tee -a "$RUN/gradle.log"; EXIT_CODE=${PIPESTATUS[0]}; fi
   set -e
 fi
 
-RESULTS=app/build/outputs/androidTest-results/connected
+RESULTS=legacy-android/app/build/outputs/androidTest-results/connected
 if [[ -d "$RESULTS" ]]; then cp -R "$RESULTS"/. "$RUN/junit/"; fi
 mkdir -p "$RUN/screenshots"
 timeout 10 "$ADB" logcat -d -v threadtime > "$RUN/logcat.txt" 2>&1 || true

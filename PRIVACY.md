@@ -1,5 +1,7 @@
 # Scribe Goblin — Privacy
 
+> The details below describe the legacy Android implementation in `legacy-android/`. The Flutter app is under development and may not yet provide every listed feature. Review this notice as Flutter capabilities are added.
+
 Short version: **everything stays on your phone.** In the default local mode your audio, transcripts and notes
 **never leave the device**. There is no account, no server of ours, and no analytics, telemetry, advertising or
 crash reporting of any kind.

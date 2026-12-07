@@ -1,0 +1,14 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : [],
+		"nodes" : []
+	},
+	"installers" : [],
+	"paths" : 
+	{
+		"build" : "_deps/llama_cpp-build/vendor/sheredom",
+		"source" : "/home/coreys/.gradle/caches/scribe-goblin/llama_cpp-src/vendor/sheredom"
+	}
+}

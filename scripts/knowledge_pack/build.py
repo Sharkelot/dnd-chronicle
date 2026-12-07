@@ -9,7 +9,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFINITIONS = json.loads((Path(__file__).with_name("definitions.json")).read_text())
+DEFINITIONS = json.loads((ROOT / "shared/knowledge-pack/definitions.json").read_text())
 SOURCE_URL = "https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.pdf"
 SOURCE_SHA256 = "cf18e1f88a360646940b6fada63fd1bd04c1c02581ca668a9115c2f4577bf8aa"
 NOTICE = ('This work includes material from the System Reference Document 5.2 (“SRD 5.2”) by Wizards of the Coast '
@@ -167,11 +167,12 @@ def main():
             subprocess.run(["pdftotext", "-layout", source.name, text.name], check=True)
             source_text = Path(text.name).read_text(errors="replace")
     vocabulary = entries(source_text)
-    output = ROOT / "app/src/main/assets/knowledge/dnd-glossary-v1.json"
+    output = ROOT / "shared/knowledge-pack/dnd-glossary-v1.json"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps({"pack_version": "1.1.0", "license_notice": NOTICE,
                                   "entries": vocabulary}, ensure_ascii=False, indent=2) + "\n")
     subprocess.run(["python3", str(ROOT / "scripts/knowledge_pack/check_pack.py"), str(output)], check=True)
+    subprocess.run([str(ROOT / "scripts/sync_knowledge_pack.sh")], check=True)
     print(f"Wrote {output} ({len(vocabulary)} entries)")
 
 

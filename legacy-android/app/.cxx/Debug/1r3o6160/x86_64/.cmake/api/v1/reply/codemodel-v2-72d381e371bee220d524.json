@@ -1,0 +1,304 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-Debug-f5ebdc15457944623624.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.10.0"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						4
+					]
+				},
+				{
+					"build" : "_deps/llama_cpp-build",
+					"childIndexes" : 
+					[
+						2,
+						5,
+						6
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-_deps.llama_cpp-build-Debug-98137f29c533f0981ad4.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.14"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 1,
+					"source" : "/home/coreys/.gradle/caches/scribe-goblin/llama_cpp-src"
+				},
+				{
+					"build" : "_deps/llama_cpp-build/ggml",
+					"childIndexes" : 
+					[
+						3
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-_deps.llama_cpp-build.ggml-Debug-c5dc26a3403e18f06208.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.14"
+					},
+					"parentIndex" : 1,
+					"projectIndex" : 2,
+					"source" : "/home/coreys/.gradle/caches/scribe-goblin/llama_cpp-src/ggml"
+				},
+				{
+					"build" : "_deps/llama_cpp-build/ggml/src",
+					"childIndexes" : 
+					[
+						4
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-_deps.llama_cpp-build.ggml.src-Debug-18e347cbbd1ae6da91ad.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.14"
+					},
+					"parentIndex" : 2,
+					"projectIndex" : 2,
+					"source" : "/home/coreys/.gradle/caches/scribe-goblin/llama_cpp-src/ggml/src",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2
+					]
+				},
+				{
+					"build" : "_deps/llama_cpp-build/ggml/src/ggml-cpu",
+					"jsonFile" : "directory-_deps.llama_cpp-build.ggml.src.ggml-cpu-Debug-f8bd119bbda137863375.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.14"
+					},
+					"parentIndex" : 3,
+					"projectIndex" : 2,
+					"source" : "/home/coreys/.gradle/caches/scribe-goblin/llama_cpp-src/ggml/src/ggml-cpu"
+				},
+				{
+					"build" : "_deps/llama_cpp-build/src",
+					"jsonFile" : "directory-_deps.llama_cpp-build.src-Debug-fc157ca7f827667b8708.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.14"
+					},
+					"parentIndex" : 1,
+					"projectIndex" : 1,
+					"source" : "/home/coreys/.gradle/caches/scribe-goblin/llama_cpp-src/src",
+					"targetIndexes" : 
+					[
+						3
+					]
+				},
+				{
+					"build" : "_deps/llama_cpp-build/vendor",
+					"childIndexes" : 
+					[
+						7,
+						8,
+						9,
+						10,
+						11
+					],
+					"jsonFile" : "directory-_deps.llama_cpp-build.vendor-Debug-cc44fdcedccefb0a2523.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.14"
+					},
+					"parentIndex" : 1,
+					"projectIndex" : 1,
+					"source" : "/home/coreys/.gradle/caches/scribe-goblin/llama_cpp-src/vendor"
+				},
+				{
+					"build" : "_deps/llama_cpp-build/vendor/hash",
+					"jsonFile" : "directory-_deps.llama_cpp-build.vendor.hash-Debug-257fd8c71526d5f1ba7c.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.14"
+					},
+					"parentIndex" : 6,
+					"projectIndex" : 1,
+					"source" : "/home/coreys/.gradle/caches/scribe-goblin/llama_cpp-src/vendor/hash",
+					"targetIndexes" : 
+					[
+						5
+					]
+				},
+				{
+					"build" : "_deps/llama_cpp-build/vendor/miniaudio",
+					"jsonFile" : "directory-_deps.llama_cpp-build.vendor.miniaudio-Debug-4126852fea457ba20ebd.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.14"
+					},
+					"parentIndex" : 6,
+					"projectIndex" : 1,
+					"source" : "/home/coreys/.gradle/caches/scribe-goblin/llama_cpp-src/vendor/miniaudio"
+				},
+				{
+					"build" : "_deps/llama_cpp-build/vendor/nlohmann",
+					"jsonFile" : "directory-_deps.llama_cpp-build.vendor.nlohmann-Debug-2711043a5b7ccd7b9705.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.14"
+					},
+					"parentIndex" : 6,
+					"projectIndex" : 1,
+					"source" : "/home/coreys/.gradle/caches/scribe-goblin/llama_cpp-src/vendor/nlohmann"
+				},
+				{
+					"build" : "_deps/llama_cpp-build/vendor/sheredom",
+					"jsonFile" : "directory-_deps.llama_cpp-build.vendor.sheredom-Debug-fa9dfe6ddb69c1435635.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.14"
+					},
+					"parentIndex" : 6,
+					"projectIndex" : 1,
+					"source" : "/home/coreys/.gradle/caches/scribe-goblin/llama_cpp-src/vendor/sheredom"
+				},
+				{
+					"build" : "_deps/llama_cpp-build/vendor/stb",
+					"jsonFile" : "directory-_deps.llama_cpp-build.vendor.stb-Debug-e5ea2a9dc440dbe163c8.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.14"
+					},
+					"parentIndex" : 6,
+					"projectIndex" : 1,
+					"source" : "/home/coreys/.gradle/caches/scribe-goblin/llama_cpp-src/vendor/stb"
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"childIndexes" : 
+					[
+						1
+					],
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "scribegoblin_llama",
+					"targetIndexes" : 
+					[
+						4
+					]
+				},
+				{
+					"childIndexes" : 
+					[
+						2
+					],
+					"directoryIndexes" : 
+					[
+						1,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11
+					],
+					"name" : "llama.cpp",
+					"parentIndex" : 0,
+					"targetIndexes" : 
+					[
+						3,
+						5
+					]
+				},
+				{
+					"directoryIndexes" : 
+					[
+						2,
+						3,
+						4
+					],
+					"name" : "ggml",
+					"parentIndex" : 1,
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 3,
+					"id" : "ggml::@8962117a6a1c5621966e",
+					"jsonFile" : "target-ggml-Debug-ec82ac99a914e6b2fc1e.json",
+					"name" : "ggml",
+					"projectIndex" : 2
+				},
+				{
+					"directoryIndex" : 3,
+					"id" : "ggml-base::@8962117a6a1c5621966e",
+					"jsonFile" : "target-ggml-base-Debug-ff544cbe870ff18d23d7.json",
+					"name" : "ggml-base",
+					"projectIndex" : 2
+				},
+				{
+					"directoryIndex" : 3,
+					"id" : "ggml-cpu::@8962117a6a1c5621966e",
+					"jsonFile" : "target-ggml-cpu-Debug-c103150cda97a6f15d36.json",
+					"name" : "ggml-cpu",
+					"projectIndex" : 2
+				},
+				{
+					"directoryIndex" : 5,
+					"id" : "llama::@5f746804226f86188607",
+					"jsonFile" : "target-llama-Debug-cf44c718d9d3a421f0f4.json",
+					"name" : "llama",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "scribegoblin_llama::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-scribegoblin_llama-Debug-62ebac0174fcd5a533c9.json",
+					"name" : "scribegoblin_llama",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 7,
+					"id" : "vendor-hash::@606da0c2e3c4a1387d89",
+					"jsonFile" : "target-vendor-hash-Debug-9e3d3c0f3a2109624d66.json",
+					"name" : "vendor-hash",
+					"projectIndex" : 1
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/coreys/Projects/dnd-chronicle/legacy-android/app/.cxx/Debug/1r3o6160/x86_64",
+		"source" : "/home/coreys/Projects/dnd-chronicle/legacy-android/app/src/main/cpp"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 7
+	}
+}
