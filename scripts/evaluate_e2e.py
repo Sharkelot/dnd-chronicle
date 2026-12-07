@@ -12,8 +12,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-RUBRIC_VERSION = "dnd-chronicle-e2e-rubric/1"
-PROMPT_VERSION = "dnd-chronicle-e2e-prompts/2"
+RUBRIC_VERSION = "dnd-chronicle-e2e-rubric/2"
+PROMPT_VERSION = "dnd-chronicle-e2e-prompts/3"
 TEXT_URL = "http://127.0.0.1:18080"
 VISION_URL = "http://127.0.0.1:18082"
 APP_DESCRIPTION = "Scribe Goblin is a local-first Android tabletop session recorder for D&D 5e/5.5 sessions. It records segmented audio, manages sessions, transcribes locally with Vosk or optionally through a configured cloud endpoint, generates structured session/player notes locally or through cloud, exports chosen data, and supports deleting sessions or wiping all app data. No telemetry."
@@ -48,10 +48,64 @@ RUBRIC = {
     "ux_design_quality": "Material 3 look, hierarchy, and designed empty/error states, using screenshots.",
     "accessibility": "Contrast, touch target size, visible labels in screenshots, and semantics-based test evidence.",
     "failure_analysis": "Evidence-based root-cause hypotheses for failures using failure text and relevant logcat excerpts.",
+    "dnd_terminology_accuracy": "Accuracy of D&D terms and names in transcript and notes, using only relevant glossary entries as reference.",
 }
 MAX_IMAGE_SIDE = 768
 VISION_CONTEXT = 16384
 TEXT_CONTEXT = 32768
+GLOSSARY_PATH = Path(__file__).resolve().parents[1] / "app/src/main/assets/knowledge/dnd-glossary-v1.json"
+GLOSSARY_TOKEN_BUDGET = 2048
+
+
+def load_glossary(path: Path = GLOSSARY_PATH) -> list[dict]:
+    if not path.is_file():
+        return []
+    value = json.loads(path.read_text())
+    if not isinstance(value.get("entries"), list):
+        raise ValueError("glossary must contain an entries array")
+    return value["entries"]
+
+
+def _normalized(text: str) -> str:
+    return " ".join(re.findall(r"[a-z0-9]+", text.casefold()))
+
+
+def _occurs(phrase: str, text: str) -> bool:
+    needle, haystack = _normalized(phrase), _normalized(text)
+    if not needle or not haystack:
+        return False
+    if re.search(rf"(?<![a-z0-9]){re.escape(needle)}(?![a-z0-9])", haystack):
+        return True
+    target, tokens = needle.split(), haystack.split()
+    if len(target) == 1 and len(target[0]) < 5:
+        return False
+    for width in {len(target) - 1, len(target), len(target) + 1}:
+        for i in range(max(0, len(tokens) - width + 1)) if width > 0 else ():
+            candidate = " ".join(tokens[i:i + width])
+            if len(candidate.replace(" ", "")) >= 5 and _edit_distance(needle, candidate) / max(len(needle), len(candidate)) <= .2:
+                return True
+    return False
+
+
+def _edit_distance(left: str, right: str) -> int:
+    previous = list(range(len(right) + 1))
+    for i, a in enumerate(left, 1):
+        current = [i]
+        for j, b in enumerate(right, 1):
+            current.append(min(current[-1] + 1, previous[j] + 1, previous[j - 1] + (a != b)))
+        previous = current
+    return previous[-1]
+
+
+def select_glossary_entries(entries: list[dict], evidence: str, token_budget: int = GLOSSARY_TOKEN_BUDGET) -> dict:
+    matches = [entry for entry in entries if any(_occurs(name, evidence) for name in [entry.get("term", ""), *entry.get("aliases", [])])]
+    included, used = [], 0
+    for entry in matches:
+        cost = estimate_tokens(json.dumps(entry, ensure_ascii=False))
+        if used + cost <= token_budget:
+            included.append(entry)
+            used += cost
+    return {"entries": included, "included_count": len(included), "truncated_count": len(matches) - len(included)}
 
 
 def extract_json(text: str):
@@ -116,7 +170,7 @@ def chat(base: str, model: str, messages: list, max_tokens: int):
             raise
 
 
-def ask_json(base, model, messages, max_tokens, validate):
+def ask_json(base, model, messages, max_tokens, validate, names=None):
     raw = []
     for attempt in range(2):
         content = chat(base, model, messages, max_tokens)
@@ -129,7 +183,7 @@ def ask_json(base, model, messages, max_tokens, validate):
             if attempt:
                 raise ValueError(f"judge returned invalid JSON/schema after retry: {exc}; response starts {content[:800]!r}") from exc
             test_ids = [f"{t.get('class', '')}.{t.get('name', '')}" for t in names] if names else []
-            missing = "required fields per_test, rubric_scores, and overall_score; provide all rubric categories with score and rationale"
+            missing = "required fields per_test, rubric_scores, and overall_score; provide all rubric categories with score and rationale, including dnd_terminology_accuracy"
             if test_ids:
                 missing += "; per_test exactly once for: " + ", ".join(test_ids)
             if "per_test" in str(exc):
@@ -244,14 +298,15 @@ def run_evaluation(run: Path, out: Path | None = None):
     vision_model, vision_ctx = model_info(VISION_URL)
     vision, vision_raw, vision_times = vision_observations(run, manifest["tests"], vision_model, vision_ctx or VISION_CONTEXT)
     evidence = evidence_for(run, manifest)
-    prompt = {"rubric_version": RUBRIC_VERSION, "prompt_version": PROMPT_VERSION, "app_description": APP_DESCRIPTION, "required_flows": REQUIRED_FLOWS, "rubric": RUBRIC, "runner_totals": manifest.get("totals"), "deterministic_coverage": {k: {"exercised": v["exercised"], "passed": v["passed"], "tests": [t["test"] for t in v["tests"]]} for k, v in coverage.items()}, "limitations": manifest.get("limitations", []), "tests": evidence, "vision_observations": vision, "output_schema": {"per_test": [{"test": "Class.name from manifest", "judge_verdict": "pass|fail|skip", "agrees_with_runner": True, "cited_evidence": ["test name and artifact path"], "rationale": "..."}], "rubric_scores": {"functional_coverage": {"score": "0-10", "rationale": "..."}, "ux_design_quality": {}, "accessibility": {}, "failure_analysis": {}}, "overall_score": "0-10", "overall_rationale": "..."}, "instruction": "There are " + str(len(REQUIRED_FLOWS)) + " required flows; use deterministic_coverage as ground truth for which flows each test exercised and call out any flow not exercised. Judge only tests present in the manifest. Cite test names and artifact paths. Use screenshot observations for visual claims; do not infer invisible UI properties."}
+    glossary = select_glossary_entries(load_glossary(), json.dumps({"tests": evidence, "screenshots": vision}, ensure_ascii=False))
+    prompt = {"rubric_version": RUBRIC_VERSION, "prompt_version": PROMPT_VERSION, "app_description": APP_DESCRIPTION, "required_flows": REQUIRED_FLOWS, "rubric": RUBRIC, "dnd_glossary_relevant_entries": glossary["entries"], "dnd_glossary_budget": {"included": glossary["included_count"], "truncated": glossary["truncated_count"]}, "runner_totals": manifest.get("totals"), "deterministic_coverage": {k: {"exercised": v["exercised"], "passed": v["passed"], "tests": [t["test"] for t in v["tests"]]} for k, v in coverage.items()}, "limitations": manifest.get("limitations", []), "tests": evidence, "vision_observations": vision, "output_schema": {"per_test": [{"test": "Class.name from manifest", "judge_verdict": "pass|fail|skip", "agrees_with_runner": True, "cited_evidence": ["test name and artifact path"], "rationale": "..."}], "rubric_scores": {"functional_coverage": {"score": "0-10", "rationale": "..."}, "ux_design_quality": {}, "accessibility": {}, "failure_analysis": {}, "dnd_terminology_accuracy": {}}, "overall_score": "0-10", "overall_rationale": "..."}, "instruction": "There are " + str(len(REQUIRED_FLOWS)) + " required flows; use deterministic_coverage as ground truth for which flows each test exercised and call out any flow not exercised. Judge only tests present in the manifest. Cite test names and artifact paths. Use screenshot observations for visual claims; do not infer invisible UI properties. Glossary contains only entries whose terms or aliases occur in evidence; proper nouns are bare names."}
     prompt_text = json.dumps(prompt, ensure_ascii=False)
     if estimate_tokens(prompt_text) > (text_ctx or TEXT_CONTEXT) * .80:
         raise ValueError("text evidence exceeds conservative judge context budget; shorten source artifacts")
     started = time.monotonic()
-    final, final_raw = ask_json(TEXT_URL, text_model, [{"role": "user", "content": prompt_text}], 4500, lambda v: validate_final(v, manifest["tests"]))
+    final, final_raw = ask_json(TEXT_URL, text_model, [{"role": "user", "content": prompt_text}], 4500, lambda v: validate_final(v, manifest["tests"]), manifest["tests"])
     text_seconds = time.monotonic() - started
-    result = {"schema": "dnd-chronicle-evaluation/1", "run_id": manifest.get("run_id"), "judge_models": {"text": {"id": text_model, "endpoint": TEXT_URL, "context_tokens": text_ctx or TEXT_CONTEXT}, "vision": {"id": vision_model, "endpoint": VISION_URL, "context_tokens": vision_ctx or VISION_CONTEXT}}, "params": {"temperature": 0, "seed": 42, "response_format": "json_object with retry fallback", "max_tokens": {"text": 4500, "vision": 1200}}, "rubric_version": RUBRIC_VERSION, "prompt_version": PROMPT_VERSION, "deterministic_coverage": coverage, "judge": final, "vision_observations": vision, "timings_s": {"vision_requests": vision_times, "text_request": text_seconds, "total": sum(vision_times) + text_seconds}, "raw_responses": {"vision": vision_raw, "text": final_raw}}
+    result = {"schema": "dnd-chronicle-evaluation/1", "run_id": manifest.get("run_id"), "judge_models": {"text": {"id": text_model, "endpoint": TEXT_URL, "context_tokens": text_ctx or TEXT_CONTEXT}, "vision": {"id": vision_model, "endpoint": VISION_URL, "context_tokens": vision_ctx or VISION_CONTEXT}}, "params": {"temperature": 0, "seed": 42, "response_format": "json_object with retry fallback", "max_tokens": {"text": 4500, "vision": 1200}}, "rubric_version": RUBRIC_VERSION, "prompt_version": PROMPT_VERSION, "dnd_glossary_budget": {"included": glossary["included_count"], "truncated": glossary["truncated_count"]}, "deterministic_coverage": coverage, "judge": final, "vision_observations": vision, "timings_s": {"vision_requests": vision_times, "text_request": text_seconds, "total": sum(vision_times) + text_seconds}, "raw_responses": {"vision": vision_raw, "text": final_raw}}
     dest = run / "evaluation"
     dest.mkdir(parents=True, exist_ok=True)
     (dest / "evaluation.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
