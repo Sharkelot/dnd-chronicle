@@ -1,0 +1,57 @@
+{
+  "schema": "dnd-chronicle-real-audio-evaluation/2",
+  "source": {
+    "title": "D&D Forgotten Realms Official One Shot - Adventures in Faerûn w/ Dungeon Master Aabria Iyengar",
+    "url": "https://www.youtube.com/watch?v=jL1xWl7udUk",
+    "section_start": "00:10:00",
+    "section_end": "00:20:00"
+  },
+  "runtime": {
+    "platform": "Android emulator chronicle34, API 34, x86_64",
+    "audio_duration_seconds": 600,
+    "transcription_engine": "whisper.cpp base.en-q8_0, pinned",
+    "notes_engine": "qwen2.5-0.5b-q4_k_m (fallback after incomplete 1.5B attempt)",
+    "timings_seconds": {
+      "transcription_seconds": null,
+      "notes_seconds": null,
+      "notes_status": "incomplete; fallback was stopped after approximately 50 minutes of generation without notes artifacts",
+      "initial_1_5b_status": "incomplete after approximately 47 minutes of observed generation"
+    }
+  },
+  "deterministic": {
+    "wer_vs_captions": {
+      "reference_words": 1594,
+      "hypothesis_words": 559,
+      "edit_distance": 1495,
+      "wer": 0.93789
+    },
+    "dnd_term_comparison": null,
+    "host_control_same_staged_audio": {
+      "hypothesis_words": 1513,
+      "wer": 0.12233,
+      "transcription_seconds": null
+    }
+  },
+  "judge": {
+    "status": "not run; no completed notes artifacts to judge",
+    "service_policy": "Gemma endpoint used only as a judge; no cloud notes generation was attempted",
+    "rubric_version": "dnd-chronicle-real-audio-rubric/2",
+    "prompt_version": "dnd-chronicle-real-audio-prompts/2"
+  },
+  "judge_result": null,
+  "legacy_0_2_x": {
+    "wer": 0.25282308657465496,
+    "edit_distance": 403,
+    "reference_words": 1594,
+    "hypothesis_words": 1519,
+    "transcription_seconds": 34.043,
+    "notes_seconds": 116.115,
+    "gemma_scores": {
+      "transcript_accuracy": 8,
+      "speaker_separation_plausibility": 3,
+      "notes_usefulness_structure": 9,
+      "dnd_terminology_accuracy": 7,
+      "overall": 6
+    }
+  }
+}
