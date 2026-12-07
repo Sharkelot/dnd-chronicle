@@ -47,6 +47,8 @@ class ModelManager(
     private val scope: CoroutineScope,
     private val llmPreflight: (suspend () -> Boolean)? = null,
     private val preflightDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val llmUrl: String = LLM_URL,
+    private val llmSha256: String = LLM_SHA256,
 ) {
     val modelsDir = File(context.filesDir, "models")
     val voskDir = File(modelsDir, "vosk-small-en")
@@ -97,11 +99,14 @@ class ModelManager(
         llmJob?.cancel()
         llmJob = null
         if (!llmReady) llmFile.delete()
-        llmJob = scope.launch {
-            download(LLM_URL, File(modelsDir, "llm.gguf.part"), _llmState) {
-                check(runLlmPreflight()) { LLM_ERROR }
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            val owner = currentCoroutineContext()[Job] ?: return@launch
+            download(llmUrl, File(modelsDir, "llm.gguf.part"), _llmState, llmSha256) {
+                check(runLlmPreflight(owner)) { LLM_ERROR }
             }
         }
+        llmJob = job
+        job.start()
     }
 
     fun retryLlmPreflight() {
@@ -118,8 +123,8 @@ class ModelManager(
         job.start()
     }
 
-    private suspend fun runLlmPreflight(): Boolean {
-        val job = currentCoroutineContext()[Job] ?: return false
+    private suspend fun runLlmPreflight(owner: Job? = null): Boolean {
+        val job = owner ?: currentCoroutineContext()[Job] ?: return false
         if (job !== llmJob || !job.isActive) return false
         _llmState.value = _llmState.value.checking()
         val ready = llmPreflight?.invoke() ?: preflightLlm()
@@ -153,6 +158,7 @@ class ModelManager(
         url: String,
         part: File,
         state: MutableStateFlow<DownloadState>,
+        expectedHash: String = if (state === _llmState) LLM_SHA256 else VOSK_SHA256,
         postProcess: suspend (File) -> Unit,
     ) = withContext(Dispatchers.IO) {
         modelsDir.mkdirs()
@@ -189,13 +195,12 @@ class ModelManager(
                 }
             }
             if (!coroutineContext.isActive) return@withContext
-            val expected = if (url == LLM_URL) LLM_SHA256 else VOSK_SHA256
-            if (sha256(part) != expected) {
+            if (sha256(part) != expectedHash) {
                 part.delete()
                 error("checksum mismatch, download discarded — please retry")
             }
             val target = when {
-                url == LLM_URL -> llmFile
+                state === _llmState -> llmFile
                 else -> File(modelsDir, "vosk-model.zip")
             }
             if (!part.renameTo(target)) error("could not finalize download")

@@ -8,11 +8,15 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.delay
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.net.ServerSocket
+import java.security.MessageDigest
 
 class ModelManagerPreflightTest {
     private class TestContext(dir: File) : ContextWrapper(null) {
@@ -59,5 +63,32 @@ class ModelManagerPreflightTest {
             assertTrue(manager.llmState.value.done)
             assertFalse(manager.llmState.value.checking)
         } finally { root.deleteRecursively() }
+    }
+
+    @Test fun downloadedModelRunsPreflightInOwningJobAndBecomesReady() = runBlocking {
+        val root = kotlin.io.path.createTempDirectory().toFile()
+        val bytes = "valid test model".toByteArray()
+        val hash = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+        ServerSocket(0).use { server ->
+            try {
+                val serving = Thread {
+                    server.accept().use { socket ->
+                        val reader = socket.getInputStream().bufferedReader()
+                        while (reader.readLine()?.isNotEmpty() == true) { }
+                        socket.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n".toByteArray())
+                        socket.getOutputStream().write(bytes)
+                    }
+                }.apply { start() }
+                val manager = ModelManager(
+                    TestContext(root), OkHttpClient(), CoroutineScope(SupervisorJob() + Dispatchers.IO),
+                    llmPreflight = { true }, llmUrl = "http://127.0.0.1:${server.localPort}/model", llmSha256 = hash,
+                )
+                manager.startLlmDownload()
+                withTimeout(5_000) { while (!manager.llmState.value.done && manager.llmState.value.error == null) delay(10) }
+                serving.join()
+                assertTrue(manager.llmState.value.done)
+                assertTrue(manager.llmReady)
+            } finally { root.deleteRecursively() }
+        }
     }
 }
