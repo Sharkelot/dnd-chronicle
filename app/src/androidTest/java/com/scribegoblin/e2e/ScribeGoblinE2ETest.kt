@@ -166,6 +166,16 @@ class ScribeGoblinE2ETest {
         compose.waitForIdle()
     }
 
+    @Test fun test96SettingsShowsSrdAttribution() {
+        compose.onNodeWithContentDescription("Settings").performClick()
+        compose.onNodeWithTag("srd-license-notice").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("This work includes material from the System Reference Document 5.2", substring = true)
+            .performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("https://creativecommons.org/licenses/by/4.0/legalcode.", substring = true)
+            .performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("PolyForm Noncommercial 1.0.0", substring = true).performScrollTo().assertIsDisplayed()
+    }
+
     @Test fun test97ExportContent() = runBlocking {
         val c = app.container
         val sessionId = c.db.sessionDao().insert(

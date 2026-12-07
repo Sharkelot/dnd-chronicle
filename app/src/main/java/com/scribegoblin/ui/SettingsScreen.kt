@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.scribegoblin.AppContainer
 import com.scribegoblin.export.Exporter
+import com.scribegoblin.notes.DndGlossary
 import com.scribegoblin.settings.Mode
 import com.scribegoblin.settings.SettingsStore
 import kotlinx.coroutines.launch
@@ -52,6 +53,7 @@ fun SettingsScreen(container: AppContainer, nav: NavController) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val settings = container.settings
+    val licenseNotice = remember { DndGlossary.load(context.assets).licenseNotice }
 
     var transcriptionMode by remember { mutableStateOf(settings.transcriptionMode) }
     var notesMode by remember { mutableStateOf(settings.notesMode) }
@@ -167,6 +169,12 @@ fun SettingsScreen(container: AppContainer, nav: NavController) {
             }
             Spacer(Modifier.height(8.dp))
             Button(modifier = Modifier.testTag("wipe-all-data"), onClick = { wipeOpen = true }) { Text("Wipe all data") }
+
+            Spacer(Modifier.height(16.dp))
+            Text("About / licenses", style = MaterialTheme.typography.titleMedium)
+            Text(licenseNotice, modifier = Modifier.testTag("srd-license-notice"), style = MaterialTheme.typography.bodySmall)
+            Spacer(Modifier.height(8.dp))
+            Text("Scribe Goblin source is licensed under PolyForm Noncommercial 1.0.0. Build your own, do not copy ours.", style = MaterialTheme.typography.bodySmall)
         }
     }
 
