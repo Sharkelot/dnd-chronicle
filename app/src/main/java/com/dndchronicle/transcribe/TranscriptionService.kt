@@ -54,6 +54,7 @@ class TranscriptionService : Service() {
         const val ACTION_CANCEL = "com.dndchronicle.transcribe.CANCEL"
         const val EXTRA_SESSION_ID = "session_id"
         private const val NOTIFICATION_ID = 102
+        private const val TIMEOUT_NOTIFICATION_ID = 103
         private const val CHANNEL_ID = "pipeline"
 
         @Volatile
@@ -82,6 +83,7 @@ class TranscriptionService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var job: Job? = null
     private var activeSessionId = 0L
+    @Volatile private var timeoutNoticePending = false
 
     @Volatile
     private var cancelRequested = false
@@ -100,6 +102,7 @@ class TranscriptionService : Service() {
             // Promote to foreground first: this intent may arrive via startForegroundService.
             startForegroundCompat(buildNotification("Cancelling…", 0, 0))
             if (!isRunning) {
+                stopForegroundCompat()
                 stopSelf()
                 return START_NOT_STICKY
             }
@@ -118,13 +121,23 @@ class TranscriptionService : Service() {
         }
         val sessionId = intent.getLongExtra(EXTRA_SESSION_ID, 0)
         activeSessionId = sessionId
+        cancelRequested = false
         isRunning = true
-        job = scope.launch { run(sessionId) }
+        job = scope.launch { run(sessionId) }.also { runningJob ->
+            runningJob.invokeOnCompletion {
+                isRunning = false
+                stopForegroundCompat()
+                if (timeoutNoticePending) {
+                    timeoutNoticePending = false
+                    getSystemService(NotificationManager::class.java).notify(TIMEOUT_NOTIFICATION_ID, buildTimeoutNotification())
+                }
+                stopSelf()
+            }
+        }
         return START_NOT_STICKY
     }
 
     private suspend fun run(sessionId: Long) {
-        cancelRequested = false
         val db = app.container.db
         val settings = app.container.settings
         val transcriptionMode = settings.transcriptionMode
@@ -157,7 +170,7 @@ class TranscriptionService : Service() {
             if (cancelRequested) {
                 // Clean cancel: transcripts saved so far stay; the session is ready to run again
                 // (untranscribed segments keep transcript = NULL and are picked up next time).
-                db.sessionDao().setStatus(sessionId, STATUS_RECORDED)
+                setRecordedIfProcessing(sessionId)
             } else {
                 db.sessionDao().setStatus(sessionId, STATUS_TRANSCRIBED)
 
@@ -175,7 +188,7 @@ class TranscriptionService : Service() {
                     llm = l
                     val pipeline = when (notesMode) {
                         // Local model window ~4K tokens: reduce input stays at chunk size.
-                        Mode.LOCAL -> NotesPipeline(l, NotesPipeline.CHUNK_BYTES_LOCAL, NotesPipeline.CHUNK_BYTES_LOCAL)
+                        Mode.LOCAL -> NotesPipeline(l, 7000, NotesPipeline.CHUNK_BYTES_LOCAL)
                         Mode.CLOUD -> NotesPipeline(l, 120_000, NotesPipeline.CHUNK_BYTES_CLOUD)
                     }
                     val result = pipeline.generate(transcript, participants)
@@ -194,7 +207,7 @@ class TranscriptionService : Service() {
         } catch (e: CancellationException) {
             // Cancelled mid-run (user cancel or destroy): keep saved transcripts, make it retryable.
             withContext(NonCancellable) {
-                runCatching { db.sessionDao().setStatus(sessionId, STATUS_RECORDED) }
+                runCatching { setRecordedIfProcessing(sessionId) }
             }
             throw e
         } catch (e: Exception) {
@@ -203,9 +216,13 @@ class TranscriptionService : Service() {
         } finally {
             (transcriber as? VoskTranscriber)?.close()
             (llm as? LocalLlmClient)?.close()
-            isRunning = false
-            stopForegroundCompat()
-            stopSelf()
+        }
+    }
+
+    private suspend fun setRecordedIfProcessing(sessionId: Long) {
+        val dao = app.container.db.sessionDao()
+        if (dao.getById(sessionId)?.status in setOf(STATUS_TRANSCRIBING, STATUS_GENERATING)) {
+            dao.setStatus(sessionId, STATUS_RECORDED)
         }
     }
 
@@ -304,7 +321,7 @@ class TranscriptionService : Service() {
         if (isRunning && activeSessionId > 0) {
             val id = activeSessionId
             app.container.appScope.launch {
-                app.container.db.sessionDao().setStatus(id, com.dndchronicle.data.STATUS_RECORDED)
+                runCatching { setRecordedIfProcessing(id) }
             }
         }
         job?.cancel()
@@ -317,16 +334,15 @@ class TranscriptionService : Service() {
         // Android's dataSync cap (6h/24h) hit: stop cleanly, keep saved transcripts, tell the user.
         Log.w(TAG, "dataSync time limit reached; stopping the run")
         cancelRequested = true
+        timeoutNoticePending = true
         job?.cancel()
         val id = activeSessionId
-        if (id > 0) {
-            app.container.appScope.launch {
-                runCatching { app.container.db.sessionDao().setStatus(id, STATUS_RECORDED) }
-            }
-        }
+        if (id > 0) app.container.appScope.launch { runCatching { setRecordedIfProcessing(id) } }
         stopForegroundCompat()
-        getSystemService(NotificationManager::class.java)
-            .notify(NOTIFICATION_ID, buildTimeoutNotification())
+        if (job == null) {
+            timeoutNoticePending = false
+            getSystemService(NotificationManager::class.java).notify(TIMEOUT_NOTIFICATION_ID, buildTimeoutNotification())
+        }
         stopSelf()
     }
 
