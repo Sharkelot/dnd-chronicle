@@ -44,13 +44,17 @@ class RealAudioTest {
         )
         TranscriptionService.start(context, sessionId)
         var transcribedAt = 0L
-        while (true) {
+        val deadline = System.nanoTime() + java.util.concurrent.TimeUnit.MINUTES.toNanos(30)
+        var lastStatus: String? = null
+        while (System.nanoTime() < deadline) {
             val session = app.container.db.sessionDao().getById(sessionId)
+            lastStatus = session?.status
             if (session?.status == "GENERATING" && transcribedAt == 0L) transcribedAt = System.nanoTime()
             check(session?.status != "ERROR") { "Pipeline error: ${session?.errorMessage}" }
             if (session?.status == STATUS_DONE) break
             kotlinx.coroutines.delay(1_000)
         }
+        error("Pipeline timed out after 30 minutes; last status: $lastStatus")
         val finished = System.nanoTime()
         val session = checkNotNull(app.container.db.sessionDao().getById(sessionId))
         val transcript = app.container.db.segmentDao().getBySession(sessionId).joinToString("\n\n") { it.transcript.orEmpty() }

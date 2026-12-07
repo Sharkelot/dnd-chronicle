@@ -26,15 +26,25 @@ if [[ ! -f "$MODEL_ZIP" ]] || [[ "$(sha256sum "$MODEL_ZIP" | cut -d' ' -f1)" != 
 fi
 [[ -f "$MODEL_DIR/am/final.mdl" ]] || unzip -q -o "$MODEL_ZIP" -d "$MODEL_CACHE"
 EMULATOR_PID=""
-if ! "$ADB" devices | awk 'NR>1 && $2=="device" {found=1} END {exit !found}'; then
-  "$EMULATOR" -avd chronicle34 -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 3072 >"$RUN/emulator.log" 2>&1 &
-  EMULATOR_PID=$!
-fi
-cleanup() { if [[ -n "$EMULATOR_PID" ]]; then "$ADB" emu kill >/dev/null 2>&1 || true; wait "$EMULATOR_PID" 2>/dev/null || true; fi; }
+SERIAL=""
+cleanup() { if [[ -n "$EMULATOR_PID" ]]; then "$ADB" -s "$SERIAL" emu kill >/dev/null 2>&1 || true; wait "$EMULATOR_PID" 2>/dev/null || true; fi; }
 trap cleanup EXIT
-"$ADB" wait-for-device
-for _ in $(seq 1 240); do [[ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]] && break; sleep 1; done
-[[ "$("$ADB" shell getprop sys.boot_completed | tr -d '\r')" == 1 ]] || { echo "chronicle34 did not boot" >&2; exit 1; }
+while read -r candidate state; do
+  [[ "$candidate" == emulator-* && "$state" == device ]] || continue
+  if [[ "$("$ADB" -s "$candidate" shell getprop ro.boot.qemu.avd_name 2>/dev/null | tr -d '\r')" == chronicle34 ]]; then SERIAL="$candidate"; break; fi
+done < <("$ADB" devices | tail -n +2)
+if [[ -z "$SERIAL" ]]; then
+  port=5554
+  while "$ADB" devices | awk -v serial="emulator-$port" '$1==serial {found=1} END {exit !found}'; do port=$((port + 2)); done
+  "$EMULATOR" -avd chronicle34 -port "$port" -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 3072 >"$RUN/emulator.log" 2>&1 &
+  EMULATOR_PID=$!
+  SERIAL="emulator-$port"
+fi
+export ANDROID_SERIAL="$SERIAL"
+timeout 60 "$ADB" -s "$SERIAL" wait-for-device
+BOOT_DEADLINE=$((SECONDS + 240))
+while (( SECONDS < BOOT_DEADLINE )) && [[ "$("$ADB" -s "$SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" != 1 ]]; do sleep 1; done
+[[ "$("$ADB" -s "$SERIAL" shell getprop ro.boot.qemu.avd_name | tr -d '\r')" == chronicle34 && "$("$ADB" -s "$SERIAL" shell getprop sys.boot_completed | tr -d '\r')" == 1 ]] || { echo "chronicle34 did not boot within 240s" >&2; exit 1; }
 ./gradlew assembleDebug assembleDebugAndroidTest -Pabis=arm64-v8a,x86_64 >"$RUN/gradle.log" 2>&1
 "$ADB" install -r app/build/outputs/apk/debug/app-debug.apk >>"$RUN/gradle.log"
 "$ADB" install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk >>"$RUN/gradle.log"
@@ -48,7 +58,7 @@ for _ in $(seq 1 240); do [[ "$("$ADB" shell getprop sys.boot_completed 2>/dev/n
 "$ADB" shell run-as com.dndchronicle rm -rf files/real-audio/output
 DURATION_MS="$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$RUN/input.m4a" | awk '{printf "%d",$1*1000}')"
 "$ADB" logcat -c
-if ! "$ADB" shell am instrument -w \
+if ! timeout 30m "$ADB" -s "$SERIAL" shell am instrument -w \
   -e class com.dndchronicle.e2e.RealAudioTest \
   -e durationMs "$DURATION_MS" \
   -e participants Player1:Aria%0APlayer2:Bram \

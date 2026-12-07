@@ -25,18 +25,29 @@ python3 scripts/mock_openai.py "$PORT" "$RUN/screenshots" >"$RUN/mock_openai.log
 
 cleanup() {
   if [[ -n "$MOCK_PID" ]]; then kill "$MOCK_PID" 2>/dev/null || true; wait "$MOCK_PID" 2>/dev/null || true; fi
-  if [[ -n "$EMULATOR_PID" && "${E2E_KEEP_EMULATOR:-0}" != 1 ]]; then "$ADB" emu kill >/dev/null 2>&1 || true; wait "$EMULATOR_PID" 2>/dev/null || true; fi
+  if [[ -n "$EMULATOR_PID" && "${E2E_KEEP_EMULATOR:-0}" != 1 ]]; then "$ADB" -s "$SERIAL" emu kill >/dev/null 2>&1 || true; wait "$EMULATOR_PID" 2>/dev/null || true; fi
 }
 trap cleanup EXIT
 
-if ! "$ADB" devices | awk 'NR>1 && $2=="device" {found=1} END {exit !found}'; then
-  "$EMULATOR" -avd chronicle34 -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 3072 >"$RUN/emulator.log" 2>&1 &
+SERIAL=""
+while read -r candidate state; do
+  [[ "$candidate" == emulator-* && "$state" == device ]] || continue
+  if [[ "$("$ADB" -s "$candidate" shell getprop ro.boot.qemu.avd_name 2>/dev/null | tr -d '\r')" == chronicle34 ]]; then SERIAL="$candidate"; break; fi
+done < <("$ADB" devices | tail -n +2)
+if [[ -z "$SERIAL" ]]; then
+  port=5554
+  while "$ADB" devices | awk -v serial="emulator-$port" '$1==serial {found=1} END {exit !found}'; do port=$((port + 2)); done
+  "$EMULATOR" -avd chronicle34 -port "$port" -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 3072 >"$RUN/emulator.log" 2>&1 &
   EMULATOR_PID=$!
+  SERIAL="emulator-$port"
 fi
+export ANDROID_SERIAL="$SERIAL"
+if ! timeout 60 "$ADB" -s "$SERIAL" wait-for-device; then echo "device $SERIAL did not appear within 60s" >&2; exit 1; fi
 BOOTED=0
-for _ in $(seq 1 240); do
-  if "$ADB" devices | awk 'NR>1 && $2=="device" {found=1} END {exit !found}' &&
-      [[ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == "1" ]]; then
+BOOT_DEADLINE=$((SECONDS + 240))
+while (( SECONDS < BOOT_DEADLINE )); do
+  if [[ "$("$ADB" -s "$SERIAL" shell getprop ro.boot.qemu.avd_name 2>/dev/null | tr -d '\r')" == chronicle34 &&
+        "$("$ADB" -s "$SERIAL" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == "1" ]]; then
     BOOTED=1
     break
   fi
@@ -91,7 +102,7 @@ else
     rm -rf app/build/outputs/androidTest-results/connected
   fi
   set +e
-  if [[ "$EXIT_CODE" -eq 0 ]]; then $COMMAND 2>&1 | tee -a "$RUN/gradle.log"; EXIT_CODE=${PIPESTATUS[0]}; fi
+  if [[ "$EXIT_CODE" -eq 0 ]]; then timeout 30m env ANDROID_SERIAL="$SERIAL" bash -c "$COMMAND" 2>&1 | tee -a "$RUN/gradle.log"; EXIT_CODE=${PIPESTATUS[0]}; fi
   set -e
 fi
 

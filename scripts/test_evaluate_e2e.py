@@ -9,6 +9,23 @@ spec.loader.exec_module(evaluate)
 
 
 class EvaluateE2ETests(unittest.TestCase):
+    def valid_judgment(self, per_test):
+        return {
+            "per_test": per_test,
+            "rubric_scores": {key: {"score": 8, "rationale": "evidence"} for key in evaluate.RUBRIC},
+            "overall_score": 8,
+        }
+
+    def test_requires_exactly_one_result_per_manifest_test(self):
+        names = [{"class": "e2e.C", "name": name} for name in ("one", "two")]
+        row = {"test": "e2e.C.one", "judge_verdict": "pass", "cited_evidence": ["e2e.C.one"], "rationale": "ok"}
+        with self.assertRaisesRegex(ValueError, "missing=.*e2e.C.two"):
+            evaluate.validate_final(self.valid_judgment([row]), names)
+        with self.assertRaisesRegex(ValueError, "duplicate=.*e2e.C.one"):
+            evaluate.validate_final(self.valid_judgment([row, dict(row), {**row, "test": "e2e.C.two"}]), names)
+        with self.assertRaisesRegex(ValueError, "unexpected=.*extra"):
+            evaluate.validate_final(self.valid_judgment([row, {**row, "test": "e2e.C.two"}, {**row, "test": "extra"}]), names)
+
     def test_extracts_fenced_or_prefixed_json(self):
         self.assertEqual(evaluate.extract_json('Here you go:\n```json\n{"ok": true}\n```'), {"ok": True})
         self.assertEqual(evaluate.extract_json('[{"x": 1}]'), [{"x": 1}])

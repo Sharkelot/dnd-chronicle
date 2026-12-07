@@ -128,7 +128,12 @@ def ask_json(base, model, messages, max_tokens, validate):
         except (ValueError, TypeError, KeyError) as exc:
             if attempt:
                 raise ValueError(f"judge returned invalid JSON/schema after retry: {exc}; response starts {content[:800]!r}") from exc
+            test_ids = [f"{t.get('class', '')}.{t.get('name', '')}" for t in names] if names else []
             missing = "required fields per_test, rubric_scores, and overall_score; provide all rubric categories with score and rationale"
+            if test_ids:
+                missing += "; per_test exactly once for: " + ", ".join(test_ids)
+            if "per_test" in str(exc):
+                missing += f"; validation details: {exc}"
             messages = messages + [{"role": "user", "content": f"Your last response was invalid ({exc}). Return only valid JSON matching the requested schema. Include {missing}."}]
     raise AssertionError("unreachable")
 
@@ -215,14 +220,18 @@ def validate_final(value, names):
         score = value["rubric_scores"][category]
         if not isinstance(score, dict) or not isinstance(score.get("score"), (int, float)) or not 0 <= score["score"] <= 10 or not isinstance(score.get("rationale"), str):
             raise ValueError(f"invalid rubric score: {category}")
-    allowed = {f"{t.get('class', '')}.{t.get('name', '')}" for t in names}
+    expected = [f"{t.get('class', '')}.{t.get('name', '')}" for t in names]
+    allowed = set(expected)
+    actual = [result.get("test") if isinstance(result, dict) else None for result in value["per_test"]]
+    missing = sorted(allowed - set(actual))
+    duplicates = sorted({ident for ident in actual if actual.count(ident) > 1})
+    unexpected = sorted({ident for ident in actual if ident not in allowed})
+    if missing or duplicates or unexpected or len(actual) != len(expected):
+        raise ValueError(f"per_test must contain each manifest test exactly once; missing={missing}, duplicate={duplicates}, unexpected={unexpected}")
     for result in value["per_test"]:
         ident = result.get("test")
-        if ident not in allowed:
-            result["flag"] = "not_in_manifest"
-        elif result.get("judge_verdict") not in {"pass", "fail", "skip"} or not isinstance(result.get("cited_evidence"), list) or not isinstance(result.get("rationale"), str):
+        if result.get("judge_verdict") not in {"pass", "fail", "skip"} or not isinstance(result.get("cited_evidence"), list) or not result.get("cited_evidence") or not isinstance(result.get("rationale"), str) or not result.get("rationale").strip():
             raise ValueError(f"invalid per-test verdict schema for {ident}")
-    value["per_test"] = [item for item in value["per_test"] if item.get("test") in allowed]
 
 
 def run_evaluation(run: Path, out: Path | None = None):
