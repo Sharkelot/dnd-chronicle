@@ -91,4 +91,24 @@ class ModelManagerPreflightTest {
             } finally { root.deleteRecursively() }
         }
     }
+
+    @Test fun wipeWaitsForPreflightBeforeDeletingModel() = runBlocking {
+        val root = kotlin.io.path.createTempDirectory().toFile()
+        try {
+            val entered = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val manager = ModelManager(
+                TestContext(root), OkHttpClient(), CoroutineScope(SupervisorJob() + Dispatchers.IO),
+                llmPreflight = { entered.complete(Unit); withContext(NonCancellable) { release.await() }; true },
+            )
+            val file = File(root, "models/llm.gguf").apply { parentFile!!.mkdirs(); writeText("model") }
+            manager.retryLlmPreflight()
+            entered.await()
+            manager.wipe()
+            assertTrue(file.exists())
+            release.complete(Unit)
+            withTimeout(5_000) { while (file.exists()) delay(10) }
+            assertFalse(file.exists())
+        } finally { root.deleteRecursively() }
+    }
 }

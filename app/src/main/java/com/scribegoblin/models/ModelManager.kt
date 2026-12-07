@@ -5,6 +5,8 @@ import android.util.Log
 import com.scribegoblin.notes.LocalLlmClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -96,25 +98,32 @@ class ModelManager(
 
     fun startLlmDownload() {
         if (llmJob?.isActive == true) return
-        llmJob?.cancel()
-        llmJob = null
-        if (!llmReady) llmFile.delete()
+        val old = llmJob
         val job = scope.launch(start = CoroutineStart.LAZY) {
-            val owner = currentCoroutineContext()[Job] ?: return@launch
+            old?.cancelAndJoin()
+            if (llmJob !== coroutineContext[Job]) return@launch
+            if (!llmReady) llmFile.delete()
+            val owner = coroutineContext[Job] ?: return@launch
             download(llmUrl, File(modelsDir, "llm.gguf.part"), _llmState, llmSha256) {
                 check(runLlmPreflight(owner)) { LLM_ERROR }
             }
         }
         llmJob = job
+        old?.cancel()
         job.start()
     }
 
     fun retryLlmPreflight() {
         if (llmJob?.isActive == true || !llmFile.isFile) return
-        llmJob?.cancel()
-        llmJob = null
+        val old = llmJob
         _llmState.value = DownloadState(bytesDownloaded = llmFile.length(), totalBytes = llmFile.length()).checking()
-        startLlmPreflight()
+        val job = scope.launch(preflightDispatcher, start = CoroutineStart.LAZY) {
+            old?.cancelAndJoin()
+            if (llmJob === coroutineContext[Job]) runLlmPreflight()
+        }
+        llmJob = job
+        old?.cancel()
+        job.start()
     }
 
     private fun startLlmPreflight() {
@@ -140,18 +149,28 @@ class ModelManager(
     }
 
     fun cancelLlmDownload() {
-        llmJob?.cancel()
-        llmJob = null
-        File(modelsDir, "llm.gguf.part").delete()
+        val old = llmJob
         _llmState.value = DownloadState()
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            old?.cancelAndJoin()
+            File(modelsDir, "llm.gguf.part").delete()
+        }
+        llmJob = job
+        old?.cancel()
+        job.start()
     }
 
     fun wipe() {
-        llmJob?.cancel()
-        llmJob = null
-        modelsDir.deleteRecursively()
+        val old = llmJob
         _voskState.value = DownloadState()
         _llmState.value = DownloadState()
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            old?.cancelAndJoin()
+            modelsDir.deleteRecursively()
+        }
+        llmJob = job
+        old?.cancel()
+        job.start()
     }
 
     private suspend fun download(
@@ -219,7 +238,7 @@ class ModelManager(
     private suspend fun preflightLlm(): Boolean {
         try {
             val client = LocalLlmClient(context, llmFile.absolutePath)
-            try { client.preflight() } finally { client.close() }
+            try { client.preflight() } finally { withContext(NonCancellable) { client.closeAndAwait() } }
             return true
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e

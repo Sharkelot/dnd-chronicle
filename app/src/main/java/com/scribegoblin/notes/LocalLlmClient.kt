@@ -4,6 +4,7 @@ import android.content.Context
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -64,6 +65,11 @@ class LocalLlmClient(private val context: Context, private val modelPath: String
         closed = true
         runCatching { queue.execute { if (handle != 0L) NativeLlama.close(handle); handle = 0L } }
         queue.shutdown()
+    }
+
+    fun closeAndAwait() {
+        close()
+        while (!queue.awaitTermination(30, TimeUnit.SECONDS)) { }
     }
 
     companion object {
