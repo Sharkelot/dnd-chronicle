@@ -28,6 +28,7 @@ if [ ! -d "$SRC/.git" ]; then git clone --filter=blob:none https://github.com/gg
 git -C "$SRC" fetch --depth 1 origin "$REV"
 git -C "$SRC" checkout --detach "$REV"
 test "$(git -C "$SRC" rev-parse HEAD)" = "$REV"
+git -C "$SRC" submodule update --init --recursive
 cmake -S "$SRC" -B "$BUILD" -G Xcode -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT="$SDKROOT" -DCMAKE_OSX_ARCHITECTURES="$ARCHS" -DCMAKE_OSX_DEPLOYMENT_TARGET="$IPHONEOS_DEPLOYMENT_TARGET" -DCMAKE_C_FLAGS=-fvisibility=hidden -DCMAKE_CXX_FLAGS=-fvisibility=hidden -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_TOOLS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_BUILD_APP=OFF -DLLAMA_BUILD_COMMON=OFF -DGGML_NATIVE=OFF -DGGML_METAL=ON -DGGML_OPENMP=OFF -DGGML_LLAMAFILE=OFF -DBUILD_SHARED_LIBS=OFF
 cmake --build "$BUILD" --config Release --target llama
 mkdir -p "$(dirname "$ARCHIVE")"
