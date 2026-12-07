@@ -15,8 +15,8 @@ android {
         applicationId = "com.scribegoblin"
         minSdk = 28
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0-beta"
+        versionCode = 3
+        versionName = "0.2.1-beta"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // MediaPipe LLM Inference ships arm64 only; also keeps the APK small.
         // Emulator testing: -Pabis=arm64-v8a,x86_64 (Vosk has x86_64 libs; local notes stay arm64-only).
