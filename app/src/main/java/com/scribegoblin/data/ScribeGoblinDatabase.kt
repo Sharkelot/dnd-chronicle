@@ -10,7 +10,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 @Database(
     entities = [SessionEntity::class, SegmentEntity::class, PlayerNoteEntity::class],
     version = 2,
-    exportSchema = false,
+    exportSchema = true,
 )
 abstract class ScribeGoblinDatabase : RoomDatabase() {
     abstract fun sessionDao(): SessionDao
@@ -18,7 +18,7 @@ abstract class ScribeGoblinDatabase : RoomDatabase() {
     abstract fun playerNoteDao(): PlayerNoteDao
 
     companion object {
-        private val MIGRATION_1_2 = object : Migration(1, 2) {
+        internal val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE segments ADD COLUMN originalTranscript TEXT")
             }
