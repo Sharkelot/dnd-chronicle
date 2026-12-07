@@ -41,9 +41,11 @@ In local mode (the default for both steps) the app makes no network requests apa
 - **Export:** a session exports as a zip (`session.json`, `transcript.md`, `notes.md`, `players/*.md`, and the audio
   segments); the whole library exports as JSON and markdown. You choose where the file is saved.
 - **Delete a session:** removes its database rows (transcript, notes, player notes) and its audio folder.
-- **Wipe all data (Settings):** clears all the app's data: database, audio, models, settings and API key. This is the
-  same as Android's "Clear storage" and can't be undone. Android deletes an app's Keystore entries when its data is
-  cleared, so the settings' encryption keys are removed by that system data clear too.
+- **Wipe all data (Settings):** first asks Android to clear app storage. If Android refuses, the app closes and deletes
+  the Room database (including its WAL/SHM files), encrypted settings, their Android Keystore master key, and the
+  files, cache and no-backup directories. It reports any deletion failures and restarts after you acknowledge the
+  result. A successful Android clear is performed by the OS; fallback deletion cannot guarantee removal of storage
+  blocks managed by flash storage hardware.
 - **Uninstall:** Android deletes all of the above.
 
 ## Permissions

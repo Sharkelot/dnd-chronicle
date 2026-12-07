@@ -279,8 +279,8 @@ class ChronicleE2ETest {
         compose.onNodeWithText("Wipe", useUnmergedTree = true).performClick()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         compose.waitUntil(20_000) {
-            runBlocking { c.db.sessionDao().count() == 0 } &&
-                !c.settings.cloudConfigured() &&
+            !File(context.getDatabasePath("chronicle.db").path).exists() &&
+                !File(context.applicationInfo.dataDir, "shared_prefs/chronicle-settings.xml").exists() &&
                 !File(context.filesDir, "models").exists() &&
                 !File(context.filesDir, "sessions").exists()
         }

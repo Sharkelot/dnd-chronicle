@@ -19,6 +19,11 @@ abstract class ChronicleDatabase : RoomDatabase() {
         @Volatile
         private var instance: ChronicleDatabase? = null
 
+        fun closeForWipe() = synchronized(this) {
+            instance?.close()
+            instance = null
+        }
+
         fun get(context: Context): ChronicleDatabase = instance ?: synchronized(this) {
             instance ?: Room.databaseBuilder(
                 context.applicationContext,

@@ -42,6 +42,10 @@ import com.dndchronicle.settings.Mode
 import com.dndchronicle.settings.SettingsStore
 import kotlinx.coroutines.launch
 import android.app.ActivityManager
+import android.app.Activity
+import android.content.Intent
+import java.security.KeyStore
+import androidx.security.crypto.MasterKey
 
 @Composable
 fun SettingsScreen(container: AppContainer, nav: NavController) {
@@ -57,6 +61,7 @@ fun SettingsScreen(container: AppContainer, nav: NavController) {
     var chatModel by remember { mutableStateOf(settings.cloudChatModel) }
     var wipeOpen by remember { mutableStateOf(false) }
     var wipeResult by remember { mutableStateOf<String?>(null) }
+    var restartAfterWipe by remember { mutableStateOf(false) }
 
     val snackbarHostState = remember { SnackbarHostState() }
     val exportLauncher = rememberLauncherForActivityResult(
@@ -184,19 +189,22 @@ fun SettingsScreen(container: AppContainer, nav: NavController) {
                                 ?: context.getSystemService(ActivityManager::class.java).clearApplicationUserData()
                         }.getOrDefault(false)
                         if (!cleared) {
-                            // System data clear refused: wipe in-app with the same pieces it would remove.
-                            wipeResult = runCatching {
-                                container.db.sessionDao().deleteAll()
-                                container.db.segmentDao().deleteAll()
-                                container.db.playerNoteDao().deleteAll()
-                                container.settings.clear()
-                                container.models.wipe()
-                                java.io.File(context.filesDir, "sessions").deleteRecursively()
-                                context.cacheDir.deleteRecursively()
-                                "Android's system data clear was unavailable, so every session, " +
-                                    "transcript, note, model, setting and API key was deleted in-app " +
-                                    "instead. Restart the app for a clean start."
-                            }.getOrElse { "Wipe failed: ${it.message}. No data was removed." }
+                            val failures = mutableListOf<String>()
+                            fun wipe(label: String, action: () -> Unit) {
+                                runCatching(action).onFailure { failures += "$label (${it.javaClass.simpleName})" }
+                            }
+                            wipe("database close") { com.dndchronicle.data.ChronicleDatabase.closeForWipe() }
+                            wipe("database files") { check(context.deleteDatabase("chronicle.db")) }
+                            wipe("encrypted settings") { check(context.deleteSharedPreferences("chronicle-settings")) }
+                            wipe("Keystore key") {
+                                KeyStore.getInstance("AndroidKeyStore").apply { load(null); deleteEntry(MasterKey.DEFAULT_MASTER_KEY_ALIAS) }
+                            }
+                            wipe("files") { check(context.filesDir.deleteRecursively()) }
+                            wipe("cache") { check(context.cacheDir.deleteRecursively()) }
+                            wipe("no-backup files") { check(context.noBackupFilesDir.deleteRecursively()) }
+                            restartAfterWipe = true
+                            wipeResult = if (failures.isEmpty()) "Wiped. Restarting the app will finish clearing its state."
+                                else "Partially wiped: ${failures.joinToString(", ")}. Restart the app to continue."
                         }
                     }
                 }) { Text("Wipe") }
@@ -213,7 +221,17 @@ fun SettingsScreen(container: AppContainer, nav: NavController) {
             title = { Text("Wipe all data") },
             text = { Text(message) },
             confirmButton = {
-                TextButton(onClick = { wipeResult = null }) { Text("OK") }
+                TextButton(onClick = {
+                    wipeResult = null
+                    if (restartAfterWipe) {
+                        val activity = context as? Activity
+                        activity?.packageManager?.getLaunchIntentForPackage(activity.packageName)?.let { launch ->
+                            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                            activity.finishAffinity()
+                            activity.startActivity(launch)
+                        }
+                    }
+                }) { Text("OK") }
             },
         )
     }
