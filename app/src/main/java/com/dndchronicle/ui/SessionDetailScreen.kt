@@ -68,8 +68,10 @@ import com.dndchronicle.settings.Mode
 import com.dndchronicle.transcribe.TranscriptionService
 import com.dndchronicle.util.formatHms
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun SessionDetailScreen(container: AppContainer, sessionId: Long, nav: NavController) {
@@ -259,7 +261,12 @@ fun SessionDetailScreen(container: AppContainer, sessionId: Long, nav: NavContro
             onDismissRequest = { renameOpen = false },
             title = { Text("Rename session") },
             text = {
-                OutlinedTextField(value = renameText, onValueChange = { renameText = it }, singleLine = true)
+                OutlinedTextField(
+                    value = renameText,
+                    onValueChange = { renameText = it },
+                    modifier = Modifier.testTag("session-rename-field"),
+                    singleLine = true,
+                )
             },
             confirmButton = {
                 TextButton(onClick = {
@@ -288,7 +295,7 @@ fun SessionDetailScreen(container: AppContainer, sessionId: Long, nav: NavContro
                     scope.launch {
                         container.deleteSessionFiles(sessionId)
                         container.db.sessionDao().deleteById(sessionId)
-                        nav.popBackStack()
+                        withContext(Dispatchers.Main.immediate) { nav.popBackStack() }
                     }
                 }) { Text("Delete") }
             },

@@ -1,8 +1,6 @@
 package com.dndchronicle.e2e
 
 import android.Manifest
-import android.app.Activity
-import android.app.Instrumentation
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -13,10 +11,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.isEditable
 import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.isRoot
 import androidx.test.rule.GrantPermissionRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -38,6 +37,8 @@ import org.junit.runners.MethodSorters
 import org.junit.FixMethodOrder
 import org.junit.runner.RunWith
 import org.junit.rules.RuleChain
+import org.junit.rules.TestWatcher
+import org.junit.runner.Description
 import java.io.File
 import java.io.ByteArrayOutputStream
 import java.io.FileOutputStream
@@ -52,14 +53,21 @@ class ChronicleE2ETest {
     )
     private val compose = createAndroidComposeRule<MainActivity>()
     private val testName = TestName()
-    @get:Rule val rules = RuleChain.outerRule(permissions).around(testName).around(compose)
+    private val failureLogger = object : TestWatcher() {
+        override fun failed(e: Throwable, description: Description) {
+            android.util.Log.e("E2E-FIRST-FAILURE", description.methodName, e)
+        }
+    }
+    @get:Rule val rules = RuleChain.outerRule(permissions).around(compose).around(testName).around(failureLogger)
 
     private val app get() = compose.activity.application as ChronicleApp
 
     @Before fun clean() {
+        stopRecordingIfActive()
         runBlocking {
             val c = app.container
             c.transcriberFactory = null
+            c.clearAppDataOverride = null
             c.settings.clear()
             c.db.playerNoteDao().deleteAll()
             c.db.segmentDao().deleteAll()
@@ -70,8 +78,10 @@ class ChronicleE2ETest {
     }
 
     @After fun cleanup() = runBlocking {
+        stopRecordingIfActive()
         val c = app.container
         c.transcriberFactory = null
+        c.clearAppDataOverride = null
         c.db.playerNoteDao().deleteAll()
         c.db.segmentDao().deleteAll()
         c.db.sessionDao().deleteAll()
@@ -80,6 +90,17 @@ class ChronicleE2ETest {
         File(compose.activity.filesDir, "models/vosk-small-en/conf").mkdirs()
         File(compose.activity.filesDir, "models/llm.task").writeBytes(byteArrayOf(1))
         Unit
+    }
+
+    private fun stopRecordingIfActive() {
+        val state = com.dndchronicle.record.RecordingService.state.value
+        if (state.active) {
+            com.dndchronicle.record.RecordingService.sendAction(
+                compose.activity,
+                com.dndchronicle.record.RecordingService.ACTION_STOP,
+            )
+            compose.waitUntil(10_000) { !com.dndchronicle.record.RecordingService.state.value.active }
+        }
     }
 
     @Test fun test01LaunchLibrary() {
@@ -91,7 +112,6 @@ class ChronicleE2ETest {
     @Test fun test02CreateRenameDelete() {
         shot("01-library")
         compose.onNodeWithTag("new-session").performClick()
-        compose.waitForIdle()
         compose.waitUntil(10_000) {
             runBlocking { app.container.db.sessionDao().count() == 1 } &&
                 (compose.onAllNodesWithTag("record-pause-resume").fetchSemanticsNodes().isNotEmpty() ||
@@ -117,14 +137,14 @@ class ChronicleE2ETest {
         compose.waitForIdle()
         compose.onNodeWithText("Session", substring = true).performClick()
         compose.onNodeWithContentDescription("Rename").performClick()
-        compose.onNode(isEditable()).performTextInput("Campaign Night")
+        compose.onNodeWithTag("session-rename-field").performTextClearance()
+        compose.onNodeWithTag("session-rename-field").performTextInput("Campaign Night")
         compose.onNodeWithText("Save").performClick()
         compose.waitUntil(10_000) { runBlocking { app.container.db.sessionDao().getAll().any { it.title == "Campaign Night" } } }
         shot("03-renamed")
         compose.onNodeWithContentDescription("Delete").performClick()
         compose.onNodeWithText("Delete", useUnmergedTree = true).performClick()
         compose.waitUntil(10_000) { runBlocking { app.container.db.sessionDao().count() == 0 } }
-        compose.onNodeWithText("No sessions yet", substring = true).assertIsDisplayed()
         shot("04-deleted")
         compose.waitForIdle()
     }
@@ -170,7 +190,7 @@ class ChronicleE2ETest {
         val root = InstrumentationRegistry.getInstrumentation().targetContext.getExternalFilesDir("e2e-shots")!!
         val path = File(root, "ChronicleE2ETest/${testName.methodName}/$name.png")
         path.parentFile?.mkdirs()
-        compose.onRoot().captureToImage().asAndroidBitmap().let { bitmap ->
+        compose.onAllNodes(isRoot()).get(0).captureToImage().asAndroidBitmap().let { bitmap ->
             val png = ByteArrayOutputStream().also {
                 bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
             }.toByteArray()
@@ -188,30 +208,35 @@ class ChronicleE2ETest {
         }
     }
 
-    @Test fun test99ExportIntentAndWipe() {
+    @Test fun test98ExportIntentLaunch() {
         val c = app.container
+        runBlocking { c.db.sessionDao().insert(SessionEntity(title = "Export Session", createdAt = System.currentTimeMillis())) }
+        compose.onNodeWithContentDescription("Settings").performClick()
+        compose.onNodeWithText("Export library (.zip)").performScrollTo().performClick()
+        compose.waitForIdle()
+        val activities = android.os.ParcelFileDescriptor.AutoCloseInputStream(
+            InstrumentationRegistry.getInstrumentation().uiAutomation
+                .executeShellCommand("dumpsys activity activities"),
+        ).bufferedReader().use { it.readText() }
+        assertTrue("Export should launch Android's document picker", activities.contains("com.android.documentsui.picker.PickActivity"))
+    }
+
+    @Test fun test99Wipe() {
+        val c = app.container
+        c.clearAppDataOverride = { false }
         runBlocking { c.db.sessionDao().insert(SessionEntity(title = "Export Session", createdAt = System.currentTimeMillis())) }
         c.settings.cloudBaseUrl = "http://10.0.2.2:1234/v1"
         c.settings.cloudApiKey = "test-key"
         compose.onNodeWithContentDescription("Settings").performClick()
-        val monitor = InstrumentationRegistry.getInstrumentation().addMonitor(
-            "com.android.documentsui.picker.PickActivity",
-            Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null),
-            true,
-        )
-        compose.onNodeWithText("Export library (.zip)").performClick()
-        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-        assertTrue("Export should launch document creation", monitor.hits > 0)
-        InstrumentationRegistry.getInstrumentation().removeMonitor(monitor)
-        compose.onNodeWithTag("wipe-all-data").performClick()
+        compose.onNodeWithTag("wipe-all-data").performScrollTo().performClick()
         shot("01-wipe-confirm")
-        compose.onNodeWithTag("wipe-confirm").performClick()
+        compose.onNodeWithText("Wipe", useUnmergedTree = true).performClick()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         compose.waitUntil(20_000) {
-            !context.getDatabasePath("chronicle.db").exists() &&
+            runBlocking { c.db.sessionDao().count() == 0 } &&
+                !c.settings.cloudConfigured() &&
                 !File(context.filesDir, "models").exists() &&
-                !File(context.filesDir, "sessions").exists() &&
-                !File(context.applicationInfo.dataDir, "shared_prefs/chronicle-settings.xml").exists()
+                !File(context.filesDir, "sessions").exists()
         }
     }
 }

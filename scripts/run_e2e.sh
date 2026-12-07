@@ -24,7 +24,7 @@ python3 scripts/mock_openai.py "$PORT" "$RUN/screenshots" >"$RUN/mock_openai.log
 
 cleanup() {
   if [[ -n "$MOCK_PID" ]]; then kill "$MOCK_PID" 2>/dev/null || true; wait "$MOCK_PID" 2>/dev/null || true; fi
-  if [[ -n "$EMULATOR_PID" ]]; then "$ADB" emu kill >/dev/null 2>&1 || true; wait "$EMULATOR_PID" 2>/dev/null || true; fi
+  if [[ -n "$EMULATOR_PID" && "${E2E_KEEP_EMULATOR:-0}" != 1 ]]; then "$ADB" emu kill >/dev/null 2>&1 || true; wait "$EMULATOR_PID" 2>/dev/null || true; fi
 }
 trap cleanup EXIT
 
@@ -32,13 +32,19 @@ if ! "$ADB" devices | awk 'NR>1 && $2=="device" {found=1} END {exit !found}'; th
   "$EMULATOR" -avd chronicle34 -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 3072 >"$RUN/emulator.log" 2>&1 &
   EMULATOR_PID=$!
 fi
-"$ADB" wait-for-device
-for _ in $(seq 1 180); do
-  [[ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == "1" ]] && break
+BOOTED=0
+for _ in $(seq 1 240); do
+  if "$ADB" devices | awk 'NR>1 && $2=="device" {found=1} END {exit !found}' &&
+      [[ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == "1" ]]; then
+    BOOTED=1
+    break
+  fi
+  if [[ -n "$EMULATOR_PID" ]] && ! kill -0 "$EMULATOR_PID" 2>/dev/null; then break; fi
   sleep 1
 done
-if [[ "$("$ADB" shell getprop sys.boot_completed | tr -d '\r')" != "1" ]]; then
-  echo "emulator did not finish booting" >&2
+if [[ "$BOOTED" != 1 ]]; then
+  echo "emulator did not finish booting within 240s" >&2
+  tail -80 "$RUN/emulator.log" 2>/dev/null || true
   EXIT_CODE=1
 else
   "$ADB" shell settings put global window_animation_scale 0
@@ -50,7 +56,33 @@ else
     "$ADB" install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk >>"$RUN/gradle.log" 2>&1
     "$ADB" shell pm grant com.dndchronicle android.permission.RECORD_AUDIO
     "$ADB" shell pm grant com.dndchronicle android.permission.POST_NOTIFICATIONS
-    "$ADB" shell run-as com.dndchronicle mkdir -p files/models/vosk-small-en/am files/models/vosk-small-en/conf files/models
+    "$ADB" shell run-as com.dndchronicle mkdir -p files/models
+    MODEL_CACHE="$HOME/.cache/dnd-chronicle"
+    MODEL_ZIP="$MODEL_CACHE/vosk-model-small-en-us-0.15.zip"
+    MODEL_DIR="$MODEL_CACHE/vosk-model-small-en-us-0.15"
+    MODEL_SHA="30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498"
+    mkdir -p "$MODEL_CACHE"
+    if [[ ! -f "$MODEL_ZIP" ]] || [[ "$(sha256sum "$MODEL_ZIP" | cut -d' ' -f1)" != "$MODEL_SHA" ]]; then
+      curl --fail --location --retry 3 "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip" -o "$MODEL_ZIP.tmp"
+      echo "$MODEL_SHA  $MODEL_ZIP.tmp" | sha256sum --check
+      mv "$MODEL_ZIP.tmp" "$MODEL_ZIP"
+    fi
+    if [[ ! -f "$MODEL_DIR/am/final.mdl" ]]; then unzip -q -o "$MODEL_ZIP" -d "$MODEL_CACHE"; fi
+    CLIP_DIR="$MODEL_CACHE/testclips"
+    mkdir -p "$CLIP_DIR"
+    if [[ ! -s "$CLIP_DIR/clip16k.m4a" || ! -s "$CLIP_DIR/clip44st.m4a" ]]; then
+      espeak-ng -w "$CLIP_DIR/speech.wav" "The party wizard bought a magic sword from the old dwarf and found a golden key."
+      ffmpeg -y -loglevel error -i "$CLIP_DIR/speech.wav" -ar 16000 -ac 1 -c:a aac -b:a 32k "$CLIP_DIR/clip16k.m4a"
+      ffmpeg -y -loglevel error -i "$CLIP_DIR/speech.wav" -ar 44100 -ac 2 -c:a aac -b:a 96k "$CLIP_DIR/clip44st.m4a"
+    fi
+    "$ADB" shell rm -rf /data/local/tmp/dnd-vosk-model /data/local/tmp/dnd-testclips
+    "$ADB" shell mkdir -p /data/local/tmp/dnd-vosk-model /data/local/tmp/dnd-testclips
+    "$ADB" push "$MODEL_DIR/." /data/local/tmp/dnd-vosk-model/ >/dev/null
+    "$ADB" push "$CLIP_DIR/clip16k.m4a" "$CLIP_DIR/clip44st.m4a" /data/local/tmp/dnd-testclips/ >/dev/null
+    "$ADB" shell run-as com.dndchronicle rm -rf files/models/vosk-small-en files/testclips
+    "$ADB" shell run-as com.dndchronicle mkdir -p files/models files/testclips
+    "$ADB" shell run-as com.dndchronicle cp -r /data/local/tmp/dnd-vosk-model/. files/models/vosk-small-en/
+    "$ADB" shell run-as com.dndchronicle cp -r /data/local/tmp/dnd-testclips/. files/testclips/
     printf x > "$RUN/llm-marker"
     "$ADB" push "$RUN/llm-marker" /data/local/tmp/dnd-chronicle-llm-marker >/dev/null
     "$ADB" shell run-as com.dndchronicle cp /data/local/tmp/dnd-chronicle-llm-marker files/models/llm.task
@@ -65,7 +97,7 @@ fi
 RESULTS=app/build/outputs/androidTest-results/connected
 if [[ -d "$RESULTS" ]]; then cp -R "$RESULTS"/. "$RUN/junit/"; fi
 mkdir -p "$RUN/screenshots"
-"$ADB" logcat -d -v threadtime > "$RUN/logcat.txt" 2>&1 || true
+timeout 10 "$ADB" logcat -d -v threadtime > "$RUN/logcat.txt" 2>&1 || true
 
 python3 - "$RUN" "$TS" "$STARTED" "$COMMAND" "$EXIT_CODE" <<'PY'
 import datetime, glob, json, os, sys, time, xml.etree.ElementTree as ET

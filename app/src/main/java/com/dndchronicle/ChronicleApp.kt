@@ -55,6 +55,8 @@ class ChronicleApp : Application() {
 class AppContainer(private val context: Context) {
     @androidx.annotation.VisibleForTesting
     var transcriberFactory: (() -> com.dndchronicle.transcribe.Transcriber)? = null
+    @androidx.annotation.VisibleForTesting
+    var clearAppDataOverride: (() -> Boolean)? = null
     val db: ChronicleDatabase = ChronicleDatabase.get(context)
     val settings: SettingsStore = SettingsStore(context)
 

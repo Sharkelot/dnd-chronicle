@@ -180,7 +180,8 @@ fun SettingsScreen(container: AppContainer, nav: NavController) {
                     wipeOpen = false
                     scope.launch {
                         val cleared = runCatching {
-                            context.getSystemService(ActivityManager::class.java).clearApplicationUserData()
+                            container.clearAppDataOverride?.invoke()
+                                ?: context.getSystemService(ActivityManager::class.java).clearApplicationUserData()
                         }.getOrDefault(false)
                         if (!cleared) {
                             // System data clear refused: wipe in-app with the same pieces it would remove.

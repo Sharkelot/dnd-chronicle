@@ -53,6 +53,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun LibraryScreen(container: AppContainer, nav: NavController) {
@@ -87,8 +89,10 @@ fun LibraryScreen(container: AppContainer, nav: NavController) {
                     status = STATUS_RECORDING,
                 ),
             )
-            RecordingService.start(context, id)
-            nav.navigate("record/$id")
+            withContext(Dispatchers.Main.immediate) {
+                RecordingService.start(context, id)
+                nav.navigate("record/$id")
+            }
         }
     }
 
