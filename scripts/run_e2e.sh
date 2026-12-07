@@ -94,14 +94,52 @@ else
     "$ADB" shell run-as com.scribegoblin mkdir -p files/models files/testclips
     "$ADB" shell run-as com.scribegoblin cp -r /data/local/tmp/dnd-vosk-model/. files/models/vosk-small-en/
     "$ADB" shell run-as com.scribegoblin cp -r /data/local/tmp/dnd-testclips/. files/testclips/
-    printf x > "$RUN/llm-marker"
-    "$ADB" push "$RUN/llm-marker" /data/local/tmp/dnd-chronicle-llm-marker >/dev/null
-    "$ADB" shell run-as com.scribegoblin cp /data/local/tmp/dnd-chronicle-llm-marker files/models/llm.task
-    rm -f "$RUN/llm-marker"
+    TEST_LLM="$HOME/.cache/scribe-goblin-test-models/qwen2.5-0.5b-instruct-q4_k_m.gguf"
+    TEST_LLM_SHA="74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+    if [[ -f "$TEST_LLM" ]] && [[ "$(sha256sum "$TEST_LLM" | cut -d' ' -f1)" == "$TEST_LLM_SHA" ]]; then
+      "$ADB" push "$TEST_LLM" /data/local/tmp/scribe-goblin-test.gguf >/dev/null
+      "$ADB" shell run-as com.scribegoblin cp /data/local/tmp/scribe-goblin-test.gguf files/models/llm.gguf
+      "$ADB" shell rm -f /data/local/tmp/scribe-goblin-test.gguf
+    else
+      echo "Real-engine tests will skip: verified test GGUF missing at $TEST_LLM"
+      "$ADB" shell run-as com.scribegoblin rm -f files/models/llm.gguf
+    fi
+    AUDIO_VTT="$PWD/qa-audio/jL1xWl7udUk.en-orig.vtt"
+    if [[ -f "$AUDIO_VTT" ]]; then
+      python3 - "$AUDIO_VTT" "$RUN/local-llm-smoke.txt" <<'PY'
+import html, re, sys
+def seconds(value):
+    h, m, s = value.split(":")
+    return int(h) * 3600 + int(m) * 60 + float(s.replace(",", "."))
+vtt, output = sys.argv[1:]
+lines = []
+for block in open(vtt, encoding="utf-8").read().split("\n\n"):
+    cue = block.splitlines()
+    timing = next((line for line in cue if "-->" in line), None)
+    if not timing:
+        continue
+    start, end = (part.strip().split()[0] for part in timing.split("-->"))
+    if seconds(start) < 600 or seconds(end) > 720 or not 0 < seconds(end) - seconds(start) <= 0.011:
+        continue
+    text = " ".join(cue[cue.index(timing) + 1:])
+    text = html.unescape(re.sub(r"<[^>]*>", "", text))
+    text = re.sub(r"\s+", " ", text).strip()
+    if text:
+        lines.append(text)
+with open(output, "w", encoding="utf-8") as f:
+    f.write("\n".join(lines))
+print(f"Prepared reduced real-audio smoke transcript: {len(' '.join(lines).split())} words")
+PY
+      if [[ -s "$RUN/local-llm-smoke.txt" ]]; then
+        "$ADB" push "$RUN/local-llm-smoke.txt" /data/local/tmp/scribe-goblin-smoke.txt >/dev/null
+        "$ADB" shell run-as com.scribegoblin cp /data/local/tmp/scribe-goblin-smoke.txt files/local-llm-smoke.txt
+        "$ADB" shell rm -f /data/local/tmp/scribe-goblin-smoke.txt
+      fi
+    fi
     rm -rf app/build/outputs/androidTest-results/connected
   fi
   set +e
-  if [[ "$EXIT_CODE" -eq 0 ]]; then timeout 30m env ANDROID_SERIAL="$SERIAL" bash -c "$COMMAND" 2>&1 | tee -a "$RUN/gradle.log"; EXIT_CODE=${PIPESTATUS[0]}; fi
+  if [[ "$EXIT_CODE" -eq 0 ]]; then timeout 45m env ANDROID_SERIAL="$SERIAL" bash -c "$COMMAND" 2>&1 | tee -a "$RUN/gradle.log"; EXIT_CODE=${PIPESTATUS[0]}; fi
   set -e
 fi
 
@@ -135,7 +173,7 @@ totals={"tests":len(tests),"passed":sum(t["verdict"]=="pass" for t in tests),"fa
 manifest={"schema":"dnd-chronicle-e2e/1","run_id":ts,"started_utc":started,"finished_utc":datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
  "git_commit":os.popen("git rev-parse HEAD").read().strip(),"app_version":"0.2.0-beta","device":{"avd":"chronicle34","api":34,"abi":"x86_64"},
  "command":command,"exit_code":code,"totals":totals,"tests":tests,"artifacts":{"logcat":"logcat.txt","gradle_log":"gradle.log","mock_server_log":"mock_openai.log"},
- "limitations":["MediaPipe local notes are arm64-only; not exercised on x86_64 emulator"]}
+ "limitations":["Real local-engine tests skip when the external tiny GGUF is absent or has a mismatched SHA-256"]}
 with open(os.path.join(run,"manifest.json"),"w") as f: json.dump(manifest,f,indent=2)
 print("E2E totals: tests={tests} passed={passed} failed={failed} skipped={skipped} duration_s={duration_s:.2f}".format(**totals))
 PY

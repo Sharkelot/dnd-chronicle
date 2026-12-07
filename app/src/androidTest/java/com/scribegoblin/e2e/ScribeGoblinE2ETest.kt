@@ -93,7 +93,6 @@ class ScribeGoblinE2ETest {
         File(compose.activity.filesDir, "sessions").deleteRecursively()
         File(compose.activity.filesDir, "models/vosk-small-en/am").mkdirs()
         File(compose.activity.filesDir, "models/vosk-small-en/conf").mkdirs()
-        File(compose.activity.filesDir, "models/llm.task").writeBytes(byteArrayOf(1))
         Unit
     }
 
