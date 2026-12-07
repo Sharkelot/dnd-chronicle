@@ -1,5 +1,6 @@
 .gradle/
 app/.cxx/
+legacy-android/app/.cxx/
 build/
 local.properties
 *.jks

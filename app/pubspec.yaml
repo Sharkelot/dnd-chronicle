@@ -1,0 +1,30 @@
+name: scribegoblin_flutter
+description: Local-first session recorder and notes for tabletop RPGs.
+publish_to: none
+version: 0.4.0+5
+
+environment:
+  sdk: ^3.14.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.12.0
+  crypto: ^3.0.8
+  drift: ^2.32.0
+  drift_flutter: ^0.3.0
+  flutter_riverpod: ^3.1.0
+  flutter_secure_storage: ^10.0.0
+  http: ^1.6.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  build_runner: ^2.10.4
+  drift_dev: ^2.32.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/knowledge/dnd-glossary-v1.json

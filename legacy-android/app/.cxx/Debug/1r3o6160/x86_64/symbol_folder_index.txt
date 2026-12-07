@@ -1,1 +1,0 @@
-/home/coreys/Projects/dnd-chronicle/legacy-android/app/build/intermediates/cxx/Debug/1r3o6160/obj/x86_64

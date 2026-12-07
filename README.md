@@ -16,6 +16,8 @@ flutter build apk --debug
 
 See [docs/dev-setup.md](docs/dev-setup.md) for toolchain setup. The legacy Android build is `cd legacy-android && ./gradlew assembleDebug`. The glossary source is in `shared/knowledge-pack/`; run `scripts/sync_knowledge_pack.sh` after updating its generated JSON.
 
+The one-command Flutter check is `cd app && flutter analyze && flutter test`.
+
 ## License and privacy
 
 The project is licensed under PolyForm Noncommercial 1.1.0; see [LICENSE](LICENSE). See [PRIVACY.md](PRIVACY.md) for storage, networking, export, and deletion details. No Wizards of the Coast branding is used; D&D references are nominative.
