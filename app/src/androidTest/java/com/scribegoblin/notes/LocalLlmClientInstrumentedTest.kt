@@ -9,6 +9,7 @@ import com.scribegoblin.notes.chunkTranscript
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
@@ -41,6 +42,21 @@ class LocalLlmClientInstrumentedTest {
             request.cancelAndJoin()
             assertTrue(request.isCancelled)
             assertTrue(client.complete("Reply briefly.", "Say hello.").isNotBlank())
+        } finally { client.close() }
+    }
+
+    @Test(timeout = 300_000) fun cancelledQueuedRequestNeverStartsAndCloseReturns() = runBlocking {
+        val client = LocalLlmClient(InstrumentationRegistry.getInstrumentation().targetContext, model().absolutePath)
+        try {
+            val first = async(Dispatchers.Default) {
+                client.complete("Write a long story.", "Describe a vast fantasy world in detail. ".repeat(40))
+            }
+            delay(250)
+            val second = async(Dispatchers.Default) { client.complete("Reply briefly.", "Say hello.") }
+            second.cancelAndJoin()
+            try { second.await(); throw AssertionError("cancelled queued request completed") }
+            catch (_: CancellationException) { }
+            first.cancelAndJoin()
         } finally { client.close() }
     }
 

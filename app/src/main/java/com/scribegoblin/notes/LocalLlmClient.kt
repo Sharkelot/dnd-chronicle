@@ -2,17 +2,15 @@ package com.scribegoblin.notes
 
 import android.content.Context
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withContext
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /** On-device llama.cpp notes generation. Model weights stay loaded across independent completions. */
 class LocalLlmClient(private val context: Context, private val modelPath: String) : LlmClient {
     private val queue = Executors.newSingleThreadExecutor()
-    private val dispatcher = queue.asCoroutineDispatcher()
     private var handle = 0L
     @Volatile private var closed = false
 
@@ -36,41 +34,39 @@ class LocalLlmClient(private val context: Context, private val modelPath: String
     }
 
     private suspend fun generate(system: String, prompt: String, maxTokens: Int): String {
-        check(!closed) { "Local model is closed" }
-        withContext(dispatcher) {
-            if (handle == 0L) handle = NativeLlama.create(modelPath, THREADS)
-            check(handle != 0L) { "Could not load local model" }
-            NativeLlama.reset(handle)
-        }
         return suspendCancellableCoroutine { continuation ->
-            val model = handle
-            continuation.invokeOnCancellation { if (model != 0L) NativeLlama.cancel(model) }
-            queue.execute {
+            val running = AtomicBoolean(false)
+            continuation.invokeOnCancellation { if (running.get() && handle != 0L) NativeLlama.cancel(handle) }
+            try { queue.execute {
                 try {
-                    val result = NativeLlama.generate(model, system, prompt, maxTokens)
+                    check(!closed) { "Local model is closed" }
+                    if (!continuation.isActive) return@execute
+                    if (handle == 0L) handle = NativeLlama.create(modelPath, THREADS)
+                    check(handle != 0L) { "Could not load local model" }
+                    if (!continuation.isActive) return@execute
+                    NativeLlama.reset(handle)
+                    if (!continuation.isActive) return@execute
+                    running.set(true)
+                    val result = NativeLlama.generate(handle, system, prompt, maxTokens)
                     if (continuation.isActive) continuation.resume(result)
                 } catch (t: Throwable) {
                     if (continuation.isActive) continuation.resumeWithException(t)
-                }
+                } finally { running.set(false) }
+            } } catch (e: java.util.concurrent.RejectedExecutionException) {
+                continuation.resumeWithException(e)
             }
         }
     }
 
     fun close() {
-        if (closed) return
         closed = true
-        val model = handle
-        if (model != 0L) {
-            NativeLlama.cancel(model)
-            runCatching { kotlinx.coroutines.runBlocking { withContext(dispatcher) { NativeLlama.close(model) } } }
-            handle = 0L
-        }
-        dispatcher.close()
+        runCatching { queue.execute { if (handle != 0L) NativeLlama.close(handle); handle = 0L } }
+        queue.shutdown()
     }
 
     companion object {
         const val ERROR_MESSAGE = "Local notes could not run. Retry, download the notes model again, or switch Notes to Cloud in Settings."
-        const val MAX_INPUT_BYTES = 7000 // F-08 local pipeline budget; <= about 2,334 tokens plus ChatML wrapper.
+        const val MAX_INPUT_BYTES = 7000 // Byte budget only; JNI enforces the actual token/context limit.
         private const val MAX_NEW_TOKENS = 768
         private const val PREFLIGHT_TOKENS = 8
         private val THREADS = (Runtime.getRuntime().availableProcessors() - 2).coerceIn(2, 4)
