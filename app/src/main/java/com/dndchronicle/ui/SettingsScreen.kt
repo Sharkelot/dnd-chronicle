@@ -230,6 +230,8 @@ fun SettingsScreen(container: AppContainer, nav: NavController) {
                             activity.finishAffinity()
                             activity.startActivity(launch)
                         }
+                        // The container still holds the closed DB: end this process so the relaunch starts clean.
+                        android.os.Process.killProcess(android.os.Process.myPid())
                     }
                 }) { Text("OK") }
             },
