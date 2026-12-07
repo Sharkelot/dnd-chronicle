@@ -47,10 +47,26 @@ class DndGlossaryTest {
     }
 
     @Test
+    fun digestHandlesLargeTranscript() {
+        val transcript = "The initiative, fireball, and long rest were discussed. ".repeat(4000)
+        val fullGlossary = java.io.FileInputStream("src/main/assets/knowledge/dnd-glossary-v1.json").use(DndGlossary::load)
+        val started = System.nanoTime()
+        fullGlossary.digest(transcript, 2_000)
+        val elapsedMs = (System.nanoTime() - started) / 1_000_000
+        assertTrue("200 KB transcript took ${elapsedMs}ms", elapsedMs < 2_000)
+    }
+
+    @Test
     fun suggestionsKeepRawTextAndOfferInitiativeCorrection() {
         val suggestion = glossary.suggestions("They rolled initiate of, then cast fireball").first()
         assertEquals("initiate of", suggestion.recognized)
         assertEquals("initiative", suggestion.term)
+        val repeated = DndGlossary(listOf(GlossaryTerm("initiative", listOf("init"), "mechanic")))
+        val original = "init initial"
+        val first = repeated.suggestions(original).first()
+        assertEquals("initiative initial", DndGlossary.applySuggestion(original, first))
+        assertEquals("init initial", original)
+        assertEquals(null, DndGlossary.applySuggestion("changed init initial", first))
         assertFalse(glossary.suggestions("they planned a long day").any { it.term == "long rest" })
     }
 }
