@@ -218,7 +218,7 @@ fun SessionDetailScreen(container: AppContainer, sessionId: Long, nav: NavContro
                 ) { Text("Transcribe") }
                 Button(
                     modifier = Modifier.testTag("generate-notes"),
-                    enabled = !busy,
+                    enabled = !busy && notesReady,
                     onClick = {
                         if (notesReady) {
                             TranscriptionService.start(context, sessionId)
@@ -233,6 +233,16 @@ fun SessionDetailScreen(container: AppContainer, sessionId: Long, nav: NavContro
                 ) { Text("Generate notes") }
             }
             if (!transcriptionReady || !notesReady) {
+                if (!notesReady) {
+                    Text(
+                        if (settings.notesMode == Mode.LOCAL) {
+                            "Notes model is not ready. Check Models or switch Notes to Cloud in Settings."
+                        } else {
+                            "Cloud notes need a base URL and API key in Settings."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
                 TextButton(onClick = { nav.navigate("models") }) { Text("Open Models") }
             }
 

@@ -21,11 +21,17 @@ import java.util.zip.ZipFile
 
 data class DownloadState(
     val active: Boolean = false,
+    val checking: Boolean = false,
     val done: Boolean = false,
     val bytesDownloaded: Long = 0,
     val totalBytes: Long = 0,
     val error: String? = null,
 )
+
+internal fun DownloadState.checking() = copy(active = true, checking = true, done = false, error = null)
+internal fun DownloadState.preflightResult(ready: Boolean, bytes: Long) =
+    if (ready) DownloadState(done = true, bytesDownloaded = bytes, totalBytes = bytes)
+    else DownloadState(error = error ?: ModelManager.LLM_ERROR)
 
 /**
  * Downloads and unpacks the on-device models:
@@ -37,6 +43,7 @@ class ModelManager(
     private val context: Context,
     private val http: OkHttpClient,
     private val scope: CoroutineScope,
+    private val llmPreflight: (() -> Boolean)? = null,
 ) {
     val modelsDir = File(context.filesDir, "models")
     val voskDir = File(modelsDir, "vosk-small-en")
@@ -61,8 +68,8 @@ class ModelManager(
         File(modelsDir, "llm.task").delete()
         File(modelsDir, "llm.task.part").delete()
         if (llmFile.isFile && llmFile.length() > 0) {
-            _llmState.value = DownloadState(active = true)
-            llmJob = scope.launch(Dispatchers.IO) { preflightLlm() }
+            _llmState.value = DownloadState(bytesDownloaded = llmFile.length(), totalBytes = llmFile.length()).checking()
+            llmJob = scope.launch(Dispatchers.IO) { runLlmPreflight() }
         }
     }
 
@@ -84,8 +91,24 @@ class ModelManager(
         if (llmJob?.isActive == true) return
         if (!llmReady) llmFile.delete()
         llmJob = scope.launch {
-            download(LLM_URL, File(modelsDir, "llm.gguf.part"), _llmState) { check(preflightLlm()) { LLM_ERROR } }
+            download(LLM_URL, File(modelsDir, "llm.gguf.part"), _llmState) {
+                _llmState.value = _llmState.value.checking()
+                check(runLlmPreflight()) { LLM_ERROR }
+            }
         }
+    }
+
+    fun retryLlmPreflight() {
+        if (llmJob?.isActive == true || !llmFile.isFile) return
+        _llmState.value = DownloadState(bytesDownloaded = llmFile.length(), totalBytes = llmFile.length()).checking()
+        llmJob = scope.launch(Dispatchers.IO) { runLlmPreflight() }
+    }
+
+    private fun runLlmPreflight(): Boolean {
+        _llmState.value = _llmState.value.checking()
+        val ready = llmPreflight?.invoke() ?: preflightLlm()
+        _llmState.value = _llmState.value.preflightResult(ready, llmFile.length())
+        return ready
     }
 
     fun cancelVoskDownload() {

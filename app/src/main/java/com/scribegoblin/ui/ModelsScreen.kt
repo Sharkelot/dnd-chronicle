@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.scribegoblin.AppContainer
 import com.scribegoblin.models.DownloadState
+import com.scribegoblin.settings.Mode
 
 @Composable
 fun ModelsScreen(container: AppContainer, nav: NavController) {
@@ -60,6 +61,9 @@ fun ModelsScreen(container: AppContainer, nav: NavController) {
                 state = llmState,
                 onDownload = { container.models.startLlmDownload() },
                 onCancel = { container.models.cancelLlmDownload() },
+                readyLabel = "Ready ✓",
+                onRetry = { container.models.retryLlmPreflight() },
+                onCloud = { container.settings.notesMode = Mode.CLOUD },
             )
         }
     }
@@ -73,6 +77,9 @@ private fun ModelCard(
     state: DownloadState,
     onDownload: () -> Unit,
     onCancel: () -> Unit,
+    readyLabel: String = "Downloaded ✓",
+    onRetry: (() -> Unit)? = null,
+    onCloud: (() -> Unit)? = null,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp)) {
@@ -81,10 +88,11 @@ private fun ModelCard(
             Spacer(Modifier.height(8.dp))
             when {
                 ready -> Text(
-                    "Downloaded ✓",
+                    readyLabel,
                     color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.labelLarge,
                 )
+                state.checking -> Text("Checking model…", style = MaterialTheme.typography.labelLarge)
                 state.active -> {
                     if (state.totalBytes > 0) {
                         LinearProgressIndicator(
@@ -102,6 +110,15 @@ private fun ModelCard(
                     }
                     Row {
                         TextButton(onClick = onCancel) { Text("Cancel") }
+                    }
+                }
+                onRetry != null && state.error != null -> {
+                    Text("Not ready — Failed", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelLarge)
+                    Text(state.error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    Row {
+                        TextButton(onClick = onRetry) { Text("Retry") }
+                        TextButton(onClick = onDownload) { Text("Re-download") }
+                        TextButton(onClick = { onCloud?.invoke() }) { Text("Switch to Cloud") }
                     }
                 }
                 else -> {
