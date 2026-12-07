@@ -3,6 +3,7 @@ package com.scribegoblin.stt
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
+import android.media.AudioFormat
 import android.os.Handler
 import android.os.Looper
 import io.flutter.embedding.engine.plugins.FlutterPlugin
@@ -21,6 +22,7 @@ class SgSttPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     private lateinit var channel: MethodChannel
     private val queue = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
+    @Volatile private var lastDecodedSampleCount = 0
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         channel = MethodChannel(binding.binaryMessenger, "sg_stt/methods")
@@ -34,6 +36,10 @@ class SgSttPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        if (call.method == "qaDecodedSampleCount") {
+            result.success(lastDecodedSampleCount)
+            return
+        }
         if (call.method == "closeAndAwait") {
             try { queue.submit { }.get(60, TimeUnit.SECONDS); result.success(null) }
             catch (error: Throwable) { result.error("whisper-close", error.message, null) }
@@ -49,6 +55,7 @@ class SgSttPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         queue.execute {
             try {
                 val pcm = decodeToPcm16Mono16k(audioPath)
+                lastDecodedSampleCount = pcm.size
                 val transcript = transcribePcm(path, pcm)
                 main.post { if (transcript == null) result.error("whisper", "whisper.cpp could not transcribe this segment", null) else result.success(transcript) }
             } catch (error: Throwable) {
@@ -68,6 +75,7 @@ class SgSttPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         val mime = inputFormat.getString(MediaFormat.KEY_MIME) ?: error("Audio format unavailable")
         var sampleRate = inputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
         var channels = inputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+        var pcmEncoding = AudioFormat.ENCODING_PCM_16BIT
         val decoder = MediaCodec.createDecoderByType(mime)
         decoder.configure(inputFormat, null, null, 0)
         decoder.start()
@@ -96,6 +104,7 @@ class SgSttPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                         val format = decoder.outputFormat
                         sampleRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
                         channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+                        pcmEncoding = format.getInteger(MediaFormat.KEY_PCM_ENCODING)
                     }
                     MediaCodec.INFO_TRY_AGAIN_LATER -> Unit
                     else -> if (index >= 0) {
@@ -115,7 +124,12 @@ class SgSttPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         } finally {
             decoder.stop(); decoder.release(); extractor.release()
         }
-        val data = bytes.toByteArray().orderShorts()
+        val data = when (pcmEncoding) {
+            AudioFormat.ENCODING_PCM_FLOAT -> bytes.toByteArray().orderFloats().toShorts()
+            AudioFormat.ENCODING_PCM_16BIT -> bytes.toByteArray().orderShorts()
+            else -> error("Unsupported decoded PCM encoding: $pcmEncoding")
+        }
+        require(sampleRate > 0 && channels > 0 && data.size % channels == 0) { "Invalid decoded PCM format" }
         val frames = data.size / channels
         val outputFrames = (frames * 16000.0 / sampleRate).roundToInt()
         return ShortArray(outputFrames) { out ->
@@ -131,6 +145,14 @@ class SgSttPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
 
     private fun ByteArray.orderShorts(): ShortArray = ByteBuffer.wrap(this).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().let { buffer ->
         ShortArray(buffer.remaining()).also(buffer::get)
+    }
+
+    private fun ByteArray.orderFloats(): FloatArray = ByteBuffer.wrap(this).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer().let { buffer ->
+        FloatArray(buffer.remaining()).also(buffer::get)
+    }
+
+    private fun FloatArray.toShorts() = ShortArray(size) { index ->
+        (this[index].coerceIn(-1f, 1f) * 32767f).roundToInt().toShort()
     }
 
     private external fun transcribePcm(path: String, pcm: ShortArray): String?

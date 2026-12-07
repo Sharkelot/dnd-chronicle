@@ -18,6 +18,13 @@
       "initial_1_5b_status": "incomplete after approximately 47 minutes of observed generation"
     }
   },
+  "post_fix_attempt": {
+    "status": "not run; original AVD snapshot operation timed out; clean TCG AVD had no /dev/kvm and never completed Android boot",
+    "device_transcription_seconds": null,
+    "device_wer": null,
+    "cloud_notes": null,
+    "gemma_judgment": null
+  },
   "deterministic": {
     "wer_vs_captions": {
       "reference_words": 1594,
@@ -33,8 +40,8 @@
     }
   },
   "judge": {
-    "status": "not run; no completed notes artifacts to judge",
-    "service_policy": "Gemma endpoint used only as a judge; no cloud notes generation was attempted",
+    "status": "not run; no post-fix notes artifacts",
+    "service_policy": "Endpoints were not used for post-fix notes or judging because the emulator did not start",
     "rubric_version": "dnd-chronicle-real-audio-rubric/2",
     "prompt_version": "dnd-chronicle-real-audio-prompts/2"
   },

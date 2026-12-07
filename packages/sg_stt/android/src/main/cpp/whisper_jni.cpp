@@ -1,7 +1,9 @@
 #include <jni.h>
 #include "whisper.h"
+#include <algorithm>
 #include <memory>
 #include <string>
+#include <thread>
 #include <vector>
 
 extern "C" JNIEXPORT jstring JNICALL
@@ -26,6 +28,8 @@ Java_com_scribegoblin_stt_SgSttPlugin_transcribePcm(JNIEnv * env, jobject, jstri
     decode.language = "en";
     decode.no_context = true;
     decode.no_timestamps = true;
+    decode.single_segment = false;
+    decode.n_threads = std::max(1, static_cast<int>(std::thread::hardware_concurrency()) / 2);
     if (whisper_full(context.get(), decode, samples.data(), static_cast<int>(samples.size())) != 0) return nullptr;
     std::string text;
     for (int i = 0; i < whisper_full_n_segments(context.get()); ++i) text += whisper_full_get_segment_text(context.get(), i);

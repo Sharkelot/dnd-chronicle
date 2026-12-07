@@ -5,12 +5,13 @@ ROOT="$PWD"
 
 SDK="${ANDROID_HOME:-$HOME/Android/Sdk}"
 ADB="$SDK/platform-tools/adb"
-FLUTTER="$HOME/sdk/flutter/bin/flutter"
+FLUTTER="${FLUTTER_BIN:-$HOME/sdk/flutter/bin/flutter}"
 AUDIO="${1:-/home/coreys/Projects/dnd-chronicle/qa-audio/real-dnd.m4a}"
 RUN="build/flutter-real-audio/$(date -u +%Y%m%d-%H%M%S)"
-CACHE="$HOME/.cache/scribe-flutter-qa"
+CACHE="${QA_CACHE_DIR:-$HOME/.cache/scribe-flutter-qa}"
 WHISPER="$CACHE/ggml-base.en-q8_0.bin"
 NOTES_MODEL="${NOTES_MODEL:-1.5}"
+QA_NOTES_MODE="${QA_NOTES_MODE:-device}"
 if [[ "$NOTES_MODEL" == 0.5 ]]; then
   QWEN_MODEL="$HOME/.cache/scribe-goblin-test-models/qwen2.5-0.5b-instruct-q4_k_m.gguf"
   QWEN_SHA="74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
@@ -47,7 +48,7 @@ fi
 if [[ -z "$SERIAL" ]]; then
   port=5554
   while "$ADB" devices | awk -v serial="emulator-$port" '$1==serial {found=1} END {exit !found}'; do port=$((port + 2)); done
-  "$SDK/emulator/emulator" -avd chronicle34 -port "$port" -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect -memory 3072 >"$RUN/emulator.log" 2>&1 &
+  "$SDK/emulator/emulator" -avd chronicle34 -port "$port" -no-window -no-audio -no-snapshot-load -no-snapshot-save -no-boot-anim -gpu swiftshader_indirect -memory 3072 >"$RUN/emulator.log" 2>&1 &
   EMULATOR_PID=$!
   SERIAL="emulator-$port"
 fi
@@ -59,8 +60,8 @@ cleanup() {
   fi
 }
 trap cleanup EXIT
-timeout 60 "$ADB" -s "$SERIAL" wait-for-device
-deadline=$((SECONDS + 240))
+timeout 600 "$ADB" -s "$SERIAL" wait-for-device
+deadline=$((SECONDS + 600))
 while (( SECONDS < deadline )) && [[ "$("$ADB" -s "$SERIAL" shell getprop sys.boot_completed | tr -d '\r')" != 1 ]]; do sleep 1; done
 [[ "$("$ADB" -s "$SERIAL" shell getprop ro.boot.qemu.avd_name | tr -d '\r')" == chronicle34 ]]
 export ANDROID_SERIAL="$SERIAL"
@@ -87,10 +88,15 @@ PACKAGE=com.scribegoblin.flutter
 "$ADB" shell pm grant "$PACKAGE" android.permission.POST_NOTIFICATIONS || true
 MODEL_DEFINE=()
 if [[ "$NOTES_MODEL" == 0.5 ]]; then MODEL_DEFINE+=(--dart-define=NOTES_MODEL_05=true); fi
+if [[ "$QA_NOTES_MODE" == cloud ]]; then
+  MODEL_DEFINE+=(--dart-define=CLOUD_PORT="${CLOUD_PORT:-18080}")
+else
+  MODEL_DEFINE+=(--dart-define=ON_DEVICE_NOTES=true)
+fi
 if ! (cd app && timeout 75m "$FLUTTER" drive --driver=test_driver/integration_test.dart \
   --target=integration_test/real_audio_qa.dart -d "$SERIAL" \
   --keep-app-running \
-  --dart-define=ON_DEVICE_NOTES=true "${MODEL_DEFINE[@]}") >"$RUN/flutter.log" 2>&1; then
+  "${MODEL_DEFINE[@]}") >"$RUN/flutter.log" 2>&1; then
   cat "$RUN/flutter.log"
   exit 1
 fi

@@ -51,6 +51,9 @@ void main() {
         if (raw.trim().isEmpty) {
           throw StateError('Whisper returned an empty transcript');
         }
+        final decodedSamples = await const MethodChannel('sg_stt/methods')
+            .invokeMethod<int>('qaDecodedSampleCount');
+        expect(decodedSamples, closeTo(600 * 16000, 16000));
         var corrected = raw.trim();
         final suggestions = glossary.suggestions(
           corrected,
