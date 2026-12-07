@@ -188,6 +188,15 @@ fun SessionDetailScreen(container: AppContainer, sessionId: Long, nav: NavContro
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                 )
+                if (current.errorMessage!!.contains("Local notes could not run") ||
+                    current.errorMessage!!.contains("notes model could not start")
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = { TranscriptionService.start(context, sessionId) }) { Text("Retry") }
+                        TextButton(onClick = { nav.navigate("models") }) { Text("Download model again") }
+                        TextButton(onClick = { nav.navigate("settings") }) { Text("Switch to Cloud") }
+                    }
+                }
             }
 
             Spacer(Modifier.height(8.dp))

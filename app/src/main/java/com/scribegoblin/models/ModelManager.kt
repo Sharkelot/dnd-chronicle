@@ -2,6 +2,7 @@ package com.scribegoblin.models
 
 import android.content.Context
 import android.util.Log
+import com.google.mediapipe.tasks.genai.llminference.LlmInference
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
@@ -53,7 +54,14 @@ class ModelManager(
         get() = File(voskDir, "am").isDirectory && File(voskDir, "conf").isDirectory
 
     val llmReady: Boolean
-        get() = llmFile.isFile && llmFile.length() > 0
+        get() = llmFile.isFile && llmState.value.done
+
+    init {
+        if (llmFile.isFile && llmFile.length() > 0) {
+            _llmState.value = DownloadState(active = true)
+            llmJob = scope.launch(Dispatchers.IO) { preflightLlm() }
+        }
+    }
 
     fun startVoskDownload() {
         if (voskJob?.isActive == true) return
@@ -71,8 +79,9 @@ class ModelManager(
 
     fun startLlmDownload() {
         if (llmJob?.isActive == true) return
+        if (!llmReady) llmFile.delete()
         llmJob = scope.launch {
-            download(LLM_URL, File(modelsDir, "llm.task.part"), _llmState) { }
+            download(LLM_URL, File(modelsDir, "llm.task.part"), _llmState) { check(preflightLlm()) { LLM_ERROR } }
         }
     }
 
@@ -152,7 +161,28 @@ class ModelManager(
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "download failed", e)
-            state.value = DownloadState(error = e.message ?: "download failed")
+            state.value = DownloadState(
+                error = if (state === _llmState) LLM_ERROR else e.message ?: "download failed",
+            )
+        }
+    }
+
+    private fun preflightLlm(): Boolean {
+        try {
+            LlmInference.createFromOptions(
+                context,
+                LlmInference.LlmInferenceOptions.builder().setModelPath(llmFile.absolutePath).build(),
+            ).close()
+            _llmState.value = DownloadState(done = true, bytesDownloaded = llmFile.length(), totalBytes = llmFile.length())
+            return true
+        } catch (e: Exception) {
+            Log.w(TAG, "notes model preflight failed", e)
+            _llmState.value = DownloadState(error = LLM_ERROR)
+            return false
+        } catch (e: LinkageError) {
+            Log.w(TAG, "notes model runtime unavailable", e)
+            _llmState.value = DownloadState(error = LLM_ERROR)
+            return false
         }
     }
 
@@ -195,6 +225,7 @@ class ModelManager(
 
     companion object {
         private const val TAG = "ModelManager"
+        const val LLM_ERROR = "The notes model could not start. Retry, download it again, or switch Notes to Cloud in Settings."
         // Pinned hashes: the app loads these files into native code, so only accept the exact bytes we tested.
         const val VOSK_SHA256 = "30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498"
         const val LLM_SHA256 = "82968d0a6c3872cf016fdbcfc591571605f4c7fd2b0f64d2533df502cc6596b3"
