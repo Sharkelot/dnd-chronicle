@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate the installed glossary's schema and license boundaries."""
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -21,6 +22,11 @@ def validate(path: Path):
         assert entry["category"] in VALID, entry
         assert entry["source"] in {"SRD 5.2", "original"}, entry
         assert len(entry["short_def"]) <= 120, entry
+        assert not re.fullmatch(r"[a-z_ ]+ term", entry["short_def"].strip().casefold()), entry
+        if entry["short_def"]:
+            assert entry.get("def_source") == "original", entry
+        if entry["category"] in {"spell", "monster", "proper_noun"}:
+            assert not entry["short_def"], entry
         assert isinstance(entry["aliases"], list) and all(isinstance(x, str) and x for x in entry["aliases"]), entry
         subtype = entry.get("subtype")
         assert subtype is None or subtype in SUBTYPES, entry

@@ -9,6 +9,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+DEFINITIONS = json.loads((Path(__file__).with_name("definitions.json")).read_text())
 SOURCE_URL = "https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.pdf"
 SOURCE_SHA256 = "cf18e1f88a360646940b6fada63fd1bd04c1c02581ca668a9115c2f4577bf8aa"
 NOTICE = ('This work includes material from the System Reference Document 5.2 (“SRD 5.2”) by Wizards of the Coast '
@@ -134,8 +135,12 @@ def entries(source_text):
         for term in terms[:CATEGORY_LIMITS.get(category, len(terms))]:
             normalized = re.sub(r"[^a-z0-9]", "", term.casefold())
             if term and normalized in source:
+                short_def = DEFINITIONS.get(term, "")
+                if category in {"mechanic", "condition", "creature_type", "plane", "class", "item", "other"} and not short_def:
+                    raise ValueError(f"Missing curated definition for {term!r}")
                 result.append({"term": term, "aliases": ALIASES.get(term.casefold(), []), "category": category, "subtype": None,
-                               "short_def": f"{category.replace('_', ' ')} term", "source": "SRD 5.2"})
+                               "short_def": short_def, "source": "SRD 5.2",
+                               **({"def_source": "original"} if short_def else {})})
     for subtype, text in PROPER.items():
         for term in dict.fromkeys(x.strip() for x in text.split(",")):
             if term:
@@ -164,7 +169,7 @@ def main():
     vocabulary = entries(source_text)
     output = ROOT / "app/src/main/assets/knowledge/dnd-glossary-v1.json"
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps({"pack_version": "1.0.0", "license_notice": NOTICE,
+    output.write_text(json.dumps({"pack_version": "1.1.0", "license_notice": NOTICE,
                                   "entries": vocabulary}, ensure_ascii=False, indent=2) + "\n")
     subprocess.run(["python3", str(ROOT / "scripts/knowledge_pack/check_pack.py"), str(output)], check=True)
     print(f"Wrote {output} ({len(vocabulary)} entries)")

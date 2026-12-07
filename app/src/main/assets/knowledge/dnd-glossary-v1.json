@@ -1,5 +1,5 @@
 {
-  "pack_version": "1.0.0",
+  "pack_version": "1.1.0",
   "license_notice": "This work includes material from the System Reference Document 5.2 (“SRD 5.2”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.",
   "entries": [
     {
@@ -7,31 +7,34 @@
       "aliases": [],
       "category": "creature_type",
       "subtype": null,
-      "short_def": "creature type term",
-      "source": "SRD 5.2"
+      "short_def": "An unnatural creature shaped by forces beyond the ordinary world.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "ability check",
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A roll used to resolve an uncertain attempt that relies on an ability.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "ability score",
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A number that represents one of a creature's core physical or mental capabilities.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "aboleth",
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -39,8 +42,9 @@
       "aliases": [],
       "category": "plane",
       "subtype": null,
-      "short_def": "plane term",
-      "source": "SRD 5.2"
+      "short_def": "A chaotic, hostile plane associated with demons.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Acererak",
@@ -55,23 +59,25 @@
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A main activity a creature can take during its turn.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "advantage",
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A favorable roll state that uses two d20s and keeps the higher result.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "aid",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -79,7 +85,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -87,23 +93,25 @@
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A broad description of a character's ethical outlook and approach to order.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "ammunition",
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "Projectiles or charges consumed when making certain ranged attacks.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "angel",
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -111,7 +119,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -119,7 +127,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -127,7 +135,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -135,7 +143,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -143,7 +151,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -151,7 +159,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -159,7 +167,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -167,7 +175,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -175,7 +183,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -183,7 +191,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -199,7 +207,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -207,15 +215,16 @@
       "aliases": [],
       "category": "plane",
       "subtype": null,
-      "short_def": "plane term",
-      "source": "SRD 5.2"
+      "short_def": "A plane known for powerful emotion, wild nature, and freedom.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "arcane eye",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -223,15 +232,16 @@
       "aliases": [],
       "category": "item",
       "subtype": null,
-      "short_def": "item term",
-      "source": "SRD 5.2"
+      "short_def": "An object used in place of certain material components for spells.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "arcane lock",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -239,7 +249,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -247,7 +257,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -255,16 +265,18 @@
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A defined region where an effect can affect creatures or objects.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "armor",
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "Protective gear that can improve a wearer's defense.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "armor class",
@@ -273,8 +285,9 @@
       ],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A number attacks are compared against to determine whether they hit.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Artemis Entreri",
@@ -297,7 +310,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -305,15 +318,16 @@
       "aliases": [],
       "category": "plane",
       "subtype": null,
-      "short_def": "plane term",
-      "source": "SRD 5.2"
+      "short_def": "A vast plane that links distant worlds and other planes.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "astral projection",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -329,23 +343,25 @@
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A roll that determines whether an attack hits its target.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "attunement",
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A magical bond a creature forms with certain magic items to use their powers.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "augury",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -353,7 +369,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -361,7 +377,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -369,7 +385,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -377,7 +393,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -385,7 +401,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -393,7 +409,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -401,8 +417,9 @@
       "aliases": [],
       "category": "item",
       "subtype": null,
-      "short_def": "item term",
-      "source": "SRD 5.2"
+      "short_def": "A magical container that stores more than its outside size suggests.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Bahamut",
@@ -425,7 +442,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -433,7 +450,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -441,7 +458,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -457,7 +474,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -465,23 +482,25 @@
       "aliases": [],
       "category": "class",
       "subtype": null,
-      "short_def": "class term",
-      "source": "SRD 5.2"
+      "short_def": "A warrior class that channels fierce instinct into combat strength.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "bard",
       "aliases": [],
       "category": "class",
       "subtype": null,
-      "short_def": "class term",
-      "source": "SRD 5.2"
+      "short_def": "A magic-using class whose art, stories, or performance shape its abilities.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "barkskin",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -497,7 +516,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -505,7 +524,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -513,7 +532,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -521,7 +540,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -529,23 +548,25 @@
       "aliases": [],
       "category": "creature_type",
       "subtype": null,
-      "short_def": "creature type term",
-      "source": "SRD 5.2"
+      "short_def": "A natural animal creature with no magical origin or unusual intelligence.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Beastlands",
       "aliases": [],
       "category": "plane",
       "subtype": null,
-      "short_def": "plane term",
-      "source": "SRD 5.2"
+      "short_def": "A plane of untamed wilderness inhabited by animal life.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "berserker",
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -553,7 +574,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -561,7 +582,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -569,7 +590,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -577,7 +598,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -585,7 +606,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -593,7 +614,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -601,7 +622,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -609,7 +630,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -617,15 +638,16 @@
       "aliases": [],
       "category": "condition",
       "subtype": null,
-      "short_def": "condition term",
-      "source": "SRD 5.2"
+      "short_def": "A condition that prevents a creature from seeing.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "blindness deafness",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -633,7 +655,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -641,7 +663,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -649,7 +671,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -657,7 +679,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -665,7 +687,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -673,7 +695,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -681,15 +703,16 @@
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A smaller additional activity available when a rule or feature grants one.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "brand",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -697,7 +720,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -705,7 +728,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -713,7 +736,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -721,7 +744,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -729,7 +752,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -737,7 +760,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -753,7 +776,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -761,7 +784,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -769,7 +792,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -777,8 +800,9 @@
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A connected series of game sessions following an ongoing story.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Candlekeep",
@@ -793,23 +817,25 @@
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A simple spell that can be cast repeatedly without spending a spell slot.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "casting time",
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "The amount of time or activity needed to cast a spell.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "cat",
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -817,15 +843,16 @@
       "aliases": [],
       "category": "creature_type",
       "subtype": null,
-      "short_def": "creature type term",
-      "source": "SRD 5.2"
+      "short_def": "A creature tied to the Upper Planes and often to radiant forces.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "centaur",
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -833,7 +860,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -841,7 +868,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -849,31 +876,34 @@
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A guide to how dangerous a monster is for a group of adventurers.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "character",
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A person or creature represented and played within the game.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "character sheet",
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A record of a character's abilities, features, equipment, and other game details.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "charm monster",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -881,7 +911,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -889,15 +919,16 @@
       "aliases": [],
       "category": "condition",
       "subtype": null,
-      "short_def": "condition term",
-      "source": "SRD 5.2"
+      "short_def": "A condition that makes a creature regard a particular source favorably.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "chimera",
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -905,7 +936,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -921,7 +952,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -929,7 +960,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -937,7 +968,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -945,15 +976,16 @@
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A capability gained through a character's class.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "clay golem",
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -961,15 +993,16 @@
       "aliases": [],
       "category": "class",
       "subtype": null,
-      "short_def": "class term",
-      "source": "SRD 5.2"
+      "short_def": "A spellcasting class whose power is connected to a divine source.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "cloaker",
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -977,7 +1010,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -985,7 +1018,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -993,7 +1026,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1001,7 +1034,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1009,7 +1042,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1017,7 +1050,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1025,7 +1058,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1033,7 +1066,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1041,23 +1074,25 @@
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A required spoken, physical, or material element of a spell.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "concentration",
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "Focused effort required to sustain certain spells or effects.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "cone of cold",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1065,7 +1100,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1073,7 +1108,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1081,7 +1116,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1089,7 +1124,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1097,7 +1132,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1105,7 +1140,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1113,7 +1148,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1121,15 +1156,16 @@
       "aliases": [],
       "category": "creature_type",
       "subtype": null,
-      "short_def": "creature type term",
-      "source": "SRD 5.2"
+      "short_def": "A creature built or animated through craft or magic.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "contact other plane",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1137,7 +1173,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1145,7 +1181,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1153,7 +1189,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1161,7 +1197,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1169,7 +1205,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1193,7 +1229,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1201,7 +1237,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1209,15 +1245,16 @@
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "An obstacle that makes a creature harder to hit or protect from effects.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "create food and water",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1225,7 +1262,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1233,7 +1270,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1241,24 +1278,27 @@
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A living or animated being that can act in the game world.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "critical hit",
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "An especially successful attack that deals additional damage.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "crossbow",
       "aliases": [],
       "category": "item",
       "subtype": null,
-      "short_def": "item term",
-      "source": "SRD 5.2"
+      "short_def": "A ranged weapon that launches a bolt with a trigger-operated bow mechanism.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Cult of the Dragon",
@@ -1273,7 +1313,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1281,7 +1321,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1297,31 +1337,34 @@
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "Harm that can reduce a creature's hit points or affect an object.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "damage roll",
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A roll that determines how much harm an attack or effect deals.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "damage type",
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A label describing the nature of harm, such as fire or cold.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "dancing lights",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1337,7 +1380,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1345,7 +1388,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1353,7 +1396,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1361,7 +1404,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1369,23 +1412,25 @@
       "aliases": [],
       "category": "condition",
       "subtype": null,
-      "short_def": "condition term",
-      "source": "SRD 5.2"
+      "short_def": "A condition that prevents a creature from hearing.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "death saving throw",
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A roll made by an unconscious character to determine whether they stabilize or die.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "demiplane",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1393,7 +1438,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1401,7 +1446,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1409,7 +1454,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1417,7 +1462,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1425,7 +1470,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1433,23 +1478,25 @@
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "Ground or space where movement takes extra effort.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "difficulty class",
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A target number a check or saving throw must meet or exceed.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "dimension door",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1457,7 +1504,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1465,7 +1512,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1473,7 +1520,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1481,7 +1528,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1489,7 +1536,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1497,7 +1544,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1505,7 +1552,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1513,7 +1560,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1521,7 +1568,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1529,7 +1576,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1537,7 +1584,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1545,7 +1592,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1553,7 +1600,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1561,7 +1608,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1569,15 +1616,16 @@
       "aliases": [],
       "category": "creature_type",
       "subtype": null,
-      "short_def": "creature type term",
-      "source": "SRD 5.2"
+      "short_def": "A powerful reptilian creature often associated with flight and elemental breath.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "dragon turtle",
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1593,7 +1641,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1601,7 +1649,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1609,7 +1657,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1625,7 +1673,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1633,23 +1681,25 @@
       "aliases": [],
       "category": "class",
       "subtype": null,
-      "short_def": "class term",
-      "source": "SRD 5.2"
+      "short_def": "A spellcasting class connected to nature and its forces.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "druidic focus",
       "aliases": [],
       "category": "item",
       "subtype": null,
-      "short_def": "item term",
-      "source": "SRD 5.2"
+      "short_def": "A nature-themed object used instead of certain material spell components.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "dryad",
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1657,7 +1707,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1665,15 +1715,16 @@
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A dangerous location explored for threats, discoveries, or treasure.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "eagle",
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1681,7 +1732,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1689,7 +1740,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1705,7 +1756,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1721,31 +1772,34 @@
       "aliases": [],
       "category": "creature_type",
       "subtype": null,
-      "short_def": "creature type term",
-      "source": "SRD 5.2"
+      "short_def": "A creature formed from or strongly connected to an element.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Elemental Plane of Air",
       "aliases": [],
       "category": "plane",
       "subtype": null,
-      "short_def": "plane term",
-      "source": "SRD 5.2"
+      "short_def": "A plane dominated by open sky, winds, and moving air.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Elemental Plane of Fire",
       "aliases": [],
       "category": "plane",
       "subtype": null,
-      "short_def": "plane term",
-      "source": "SRD 5.2"
+      "short_def": "A plane dominated by flame, heat, and burning landscapes.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "elementalism",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1753,7 +1807,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1769,8 +1823,9 @@
       "aliases": [],
       "category": "plane",
       "subtype": null,
-      "short_def": "plane term",
-      "source": "SRD 5.2"
+      "short_def": "A peaceful plane associated with goodness and rest.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Emerald Enclave",
@@ -1785,15 +1840,16 @@
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A scene of interaction or danger, often involving a challenge or conflict.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "enhance ability",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1801,7 +1857,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1809,7 +1865,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1817,7 +1873,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1825,23 +1881,25 @@
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "Items a character carries or uses, including armor, weapons, and tools.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Ethereal Plane",
       "aliases": [],
       "category": "plane",
       "subtype": null,
-      "short_def": "plane term",
-      "source": "SRD 5.2"
+      "short_def": "A misty plane that overlaps parts of the Material Plane.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "etherealness",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1849,7 +1907,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1857,15 +1915,16 @@
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A condition or measure of accumulated fatigue that hinders a creature.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "expeditious retreat",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1873,15 +1932,16 @@
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A game measure of progress that can contribute to character advancement.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "fabricate",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1889,7 +1949,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1905,7 +1965,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1913,7 +1973,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1921,15 +1981,16 @@
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A special option that grants a character additional capabilities.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "feather fall",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1937,39 +1998,43 @@
       "aliases": [],
       "category": "creature_type",
       "subtype": null,
-      "short_def": "creature type term",
-      "source": "SRD 5.2"
+      "short_def": "A creature associated with the Feywild and its magical nature.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Feywild",
       "aliases": [],
       "category": "plane",
       "subtype": null,
-      "short_def": "plane term",
-      "source": "SRD 5.2"
+      "short_def": "A vivid plane of magic that echoes the natural world.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "fiend",
       "aliases": [],
       "category": "creature_type",
       "subtype": null,
-      "short_def": "creature type term",
-      "source": "SRD 5.2"
+      "short_def": "A creature associated with the Lower Planes and harmful supernatural forces.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "fighter",
       "aliases": [],
       "category": "class",
       "subtype": null,
-      "short_def": "class term",
-      "source": "SRD 5.2"
+      "short_def": "A martial class trained to master weapons, armor, and combat tactics.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "find familiar",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1977,7 +2042,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1985,7 +2050,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -1993,7 +2058,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2001,15 +2066,16 @@
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A weapon quality that allows agility or strength to guide an attack.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "finger of death",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2017,7 +2083,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2025,7 +2091,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2033,7 +2099,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2041,7 +2107,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2049,7 +2115,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2057,7 +2123,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2073,7 +2139,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2081,7 +2147,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2089,7 +2155,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2097,7 +2163,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2105,7 +2171,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2113,7 +2179,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2121,7 +2187,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2129,7 +2195,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2137,7 +2203,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2153,7 +2219,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2161,7 +2227,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2169,15 +2235,16 @@
       "aliases": [],
       "category": "condition",
       "subtype": null,
-      "short_def": "condition term",
-      "source": "SRD 5.2"
+      "short_def": "A condition that makes a creature fearful of a source of danger.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "frost giant",
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2187,15 +2254,16 @@
       ],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "The person who describes the world, plays its inhabitants, and runs the game.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "gargoyle",
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2211,7 +2279,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2219,7 +2287,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2227,7 +2295,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2235,7 +2303,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2243,7 +2311,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2251,7 +2319,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2259,7 +2327,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2267,7 +2335,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2275,15 +2343,16 @@
       "aliases": [],
       "category": "creature_type",
       "subtype": null,
-      "short_def": "creature type term",
-      "source": "SRD 5.2"
+      "short_def": "A large humanoid creature with distinctive strength and stature.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "giant eagle",
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2291,7 +2360,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2299,7 +2368,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2307,7 +2376,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2315,7 +2384,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2323,7 +2392,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2331,7 +2400,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2339,7 +2408,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2347,7 +2416,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2355,7 +2424,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2363,7 +2432,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2371,7 +2440,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2379,7 +2448,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2387,7 +2456,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2395,7 +2464,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2403,7 +2472,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2411,7 +2480,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2419,7 +2488,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2427,7 +2496,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2435,7 +2504,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2443,7 +2512,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2451,7 +2520,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2459,7 +2528,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2467,7 +2536,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2475,7 +2544,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2483,7 +2552,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2491,7 +2560,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2499,7 +2568,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2507,7 +2576,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2515,23 +2584,25 @@
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "An attempt to seize and hold another creature in close contact.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "grappled",
       "aliases": [],
       "category": "condition",
       "subtype": null,
-      "short_def": "condition term",
-      "source": "SRD 5.2"
+      "short_def": "A condition that restricts a creature's movement while it is held.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "grease",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2539,7 +2610,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2547,7 +2618,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2555,7 +2626,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2571,7 +2642,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2579,7 +2650,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2595,7 +2666,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2603,7 +2674,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2611,7 +2682,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2619,7 +2690,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2627,7 +2698,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2635,7 +2706,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2643,7 +2714,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2651,7 +2722,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2659,7 +2730,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2667,7 +2738,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2675,7 +2746,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2691,7 +2762,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2699,7 +2770,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2707,7 +2778,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2715,7 +2786,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2723,15 +2794,16 @@
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "An effect that restores hit points or otherwise helps recover from harm.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "healing word",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2739,7 +2811,7 @@
       "aliases": [],
       "category": "monster",
       "subtype": null,
-      "short_def": "monster term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2747,7 +2819,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2755,7 +2827,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2763,7 +2835,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2771,16 +2843,18 @@
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "Using concealment or stealth to avoid being noticed.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "hit dice",
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "Dice associated with a creature's health and, for characters, recovery.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "hit points",
@@ -2789,15 +2863,16 @@
       ],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A measure of how much harm a creature can withstand before falling.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "hold monster",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2805,7 +2880,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2813,7 +2888,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2821,8 +2896,9 @@
       "aliases": [],
       "category": "item",
       "subtype": null,
-      "short_def": "item term",
-      "source": "SRD 5.2"
+      "short_def": "An emblem used as a focus for certain divine spells.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "House Cannith",
@@ -2925,15 +3001,16 @@
       "aliases": [],
       "category": "creature_type",
       "subtype": null,
-      "short_def": "creature type term",
-      "source": "SRD 5.2"
+      "short_def": "A creature with a broadly human-shaped body and varied cultures or abilities.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "hunters mark",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2941,7 +3018,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2949,7 +3026,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2965,7 +3042,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2973,7 +3050,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2981,7 +3058,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -2989,15 +3066,16 @@
       "aliases": [],
       "category": "condition",
       "subtype": null,
-      "short_def": "condition term",
-      "source": "SRD 5.2"
+      "short_def": "A condition that prevents a creature from taking actions or reactions.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "incendiary cloud",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -3005,7 +3083,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -3015,15 +3093,16 @@
       ],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "The order that determines when participants act during an encounter.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "insect plague",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -3031,15 +3110,16 @@
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A reward that can help a character succeed at an important roll.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "invisibility",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -3047,15 +3127,16 @@
       "aliases": [],
       "category": "condition",
       "subtype": null,
-      "short_def": "condition term",
-      "source": "SRD 5.2"
+      "short_def": "A condition that makes a creature impossible to see without special means.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "irresistible dance",
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -3079,7 +3160,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -3111,7 +3192,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -3127,7 +3208,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -3135,7 +3216,7 @@
       "aliases": [],
       "category": "spell",
       "subtype": null,
-      "short_def": "spell term",
+      "short_def": "",
       "source": "SRD 5.2"
     },
     {
@@ -3143,24 +3224,27 @@
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A step representing a character's growth or a spell's power tier.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "light armor",
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "Protective clothing that offers defense while allowing easy movement.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Limbo",
       "aliases": [],
       "category": "plane",
       "subtype": null,
-      "short_def": "plane term",
-      "source": "SRD 5.2"
+      "short_def": "A plane where matter and landscape shift amid raw chaos.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Lolth",
@@ -3175,24 +3259,27 @@
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A leap across a horizontal distance, measured using a creature's movement ability.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "long rest",
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "An extended period of rest that supports recovery and renewal of abilities.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "longsword",
       "aliases": [],
       "category": "item",
       "subtype": null,
-      "short_def": "item term",
-      "source": "SRD 5.2"
+      "short_def": "A versatile melee weapon with a long, single-edged blade.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Lords' Alliance",
@@ -3223,32 +3310,36 @@
       "aliases": [],
       "category": "item",
       "subtype": null,
-      "short_def": "item term",
-      "source": "SRD 5.2"
+      "short_def": "An object with supernatural properties or effects.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Material Plane",
       "aliases": [],
       "category": "plane",
       "subtype": null,
-      "short_def": "plane term",
-      "source": "SRD 5.2"
+      "short_def": "The central plane of ordinary physical worlds and life.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Mechanus",
       "aliases": [],
       "category": "plane",
       "subtype": null,
-      "short_def": "plane term",
-      "source": "SRD 5.2"
+      "short_def": "A plane of ordered gears, patterns, and precise laws.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "melee attack",
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "An attack made against a nearby target, usually with a held weapon.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Menzoberranzan",
@@ -3271,16 +3362,18 @@
       "aliases": [],
       "category": "class",
       "subtype": null,
-      "short_def": "class term",
-      "source": "SRD 5.2"
+      "short_def": "A martial class that develops disciplined movement and inner power.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "monstrosity",
       "aliases": [],
       "category": "creature_type",
       "subtype": null,
-      "short_def": "creature type term",
-      "source": "SRD 5.2"
+      "short_def": "A creature that does not fit ordinary natural categories or origins.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Moradin",
@@ -3303,16 +3396,18 @@
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A creature ridden to travel or support a rider in an encounter.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Mount Celestia",
       "aliases": [],
       "category": "plane",
       "subtype": null,
-      "short_def": "plane term",
-      "source": "SRD 5.2"
+      "short_def": "A layered plane associated with justice, virtue, and celestial beings.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Mount Waterdeep",
@@ -3327,8 +3422,9 @@
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A creature's ability to travel through space during an encounter.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Mystara",
@@ -3367,8 +3463,9 @@
       "aliases": [],
       "category": "plane",
       "subtype": null,
-      "short_def": "plane term",
-      "source": "SRD 5.2"
+      "short_def": "A structured Lower Plane associated with devils and harsh bargains.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "nonplayer character",
@@ -3377,16 +3474,18 @@
       ],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A character controlled by the game master rather than a player.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "npc",
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A character controlled by the game master rather than a player.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Oghma",
@@ -3401,16 +3500,18 @@
       "aliases": [],
       "category": "creature_type",
       "subtype": null,
-      "short_def": "creature type term",
-      "source": "SRD 5.2"
+      "short_def": "A soft-bodied creature that often moves by flowing or spreading.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "opportunity attack",
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A quick attack triggered when a nearby foe leaves reach carelessly.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Orcus",
@@ -3433,24 +3534,27 @@
       "aliases": [],
       "category": "plane",
       "subtype": null,
-      "short_def": "plane term",
-      "source": "SRD 5.2"
+      "short_def": "Planes shaped by powerful beliefs, ideals, and supernatural forces.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "paladin",
       "aliases": [],
       "category": "class",
       "subtype": null,
-      "short_def": "class term",
-      "source": "SRD 5.2"
+      "short_def": "A martial class that joins combat skill with a sacred commitment.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "paralyzed",
       "aliases": [],
       "category": "condition",
       "subtype": null,
-      "short_def": "condition term",
-      "source": "SRD 5.2"
+      "short_def": "A condition that prevents a creature from moving or acting physically.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Pelor",
@@ -3465,8 +3569,9 @@
       "aliases": [],
       "category": "condition",
       "subtype": null,
-      "short_def": "condition term",
-      "source": "SRD 5.2"
+      "short_def": "A condition that turns a creature and its nonmagical gear to solid material.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Phandalin",
@@ -3489,56 +3594,63 @@
       "aliases": [],
       "category": "creature_type",
       "subtype": null,
-      "short_def": "creature type term",
-      "source": "SRD 5.2"
+      "short_def": "A creature category for animated plants and plant-like beings.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "player character",
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A character created and controlled by a player.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "poisoned",
       "aliases": [],
       "category": "condition",
       "subtype": null,
-      "short_def": "condition term",
-      "source": "SRD 5.2"
+      "short_def": "A condition that impairs a creature affected by a toxin or similar force.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "potion of healing",
       "aliases": [],
       "category": "item",
       "subtype": null,
-      "short_def": "item term",
-      "source": "SRD 5.2"
+      "short_def": "A drinkable magic item that restores a creature's health.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "proficiency",
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "Training that lets a character add a practiced bonus to relevant rolls.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "proficiency bonus",
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A bonus reflecting a character's training, used for eligible rolls and features.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "prone",
       "aliases": [],
       "category": "condition",
       "subtype": null,
-      "short_def": "condition term",
-      "source": "SRD 5.2"
+      "short_def": "A condition in which a creature is down on the ground.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Raistlin",
@@ -3553,16 +3665,18 @@
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "An attack made against a target at a distance.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "ranger",
       "aliases": [],
       "category": "class",
       "subtype": null,
-      "short_def": "class term",
-      "source": "SRD 5.2"
+      "short_def": "A martial class skilled at tracking, exploration, and nature-linked magic.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Raven Queen",
@@ -3585,8 +3699,9 @@
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A quick response taken in response to a specified trigger.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Red Wizards",
@@ -3601,40 +3716,45 @@
       "aliases": [],
       "category": "condition",
       "subtype": null,
-      "short_def": "condition term",
-      "source": "SRD 5.2"
+      "short_def": "A condition that limits movement and makes attacks harder to land.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "ritual",
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A spellcasting method that takes extra time and may avoid spending a spell slot.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "rogue",
       "aliases": [],
       "category": "class",
       "subtype": null,
-      "short_def": "class term",
-      "source": "SRD 5.2"
+      "short_def": "A skilled class focused on agility, stealth, and exploiting openings.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "round",
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A cycle in an encounter during which each participant gets a turn.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "saving throw",
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A roll to resist or reduce a harmful effect.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Sehanine",
@@ -3657,8 +3777,9 @@
       "aliases": [],
       "category": "plane",
       "subtype": null,
-      "short_def": "plane term",
-      "source": "SRD 5.2"
+      "short_def": "A dim reflection of the Material Plane marked by shadow and melancholy.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Shar",
@@ -3673,24 +3794,27 @@
       "aliases": [],
       "category": "item",
       "subtype": null,
-      "short_def": "item term",
-      "source": "SRD 5.2"
+      "short_def": "Protective gear used to turn aside attacks.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "short rest",
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A brief pause that allows characters to recover or use certain abilities.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "shortbow",
       "aliases": [],
       "category": "item",
       "subtype": null,
-      "short_def": "item term",
-      "source": "SRD 5.2"
+      "short_def": "A compact bow used to attack targets at a distance.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Sigil",
@@ -3721,56 +3845,63 @@
       "aliases": [],
       "category": "class",
       "subtype": null,
-      "short_def": "class term",
-      "source": "SRD 5.2"
+      "short_def": "A spellcasting class whose magic arises from an innate or unusual source.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "species",
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A creature kind that describes shared physical traits and ancestry.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "speed",
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "The distance a creature can normally move using a given movement mode.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "spell attack",
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "An attack roll made as part of a spell's effect.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "spell scroll",
       "aliases": [],
       "category": "item",
       "subtype": null,
-      "short_def": "item term",
-      "source": "SRD 5.2"
+      "short_def": "A magic item that stores a spell in written form for later use.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "spell slot",
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A resource used to cast many spells of a particular power level.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "spellcasting",
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "The act or ability of producing magical effects through spells.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Spelljammer",
@@ -3785,8 +3916,9 @@
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "Moving or acting without drawing attention or being detected.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Strahd von Zarovich",
@@ -3801,8 +3933,9 @@
       "aliases": [],
       "category": "condition",
       "subtype": null,
-      "short_def": "condition term",
-      "source": "SRD 5.2"
+      "short_def": "A condition that leaves a creature unable to act normally and poorly defended.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Sune",
@@ -3817,8 +3950,9 @@
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A state at the start of an encounter when a participant is caught unready.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Sword Coast",
@@ -3841,8 +3975,9 @@
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A creature, object, or location an attack or effect is directed toward.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Tasha",
@@ -3857,8 +3992,9 @@
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "A buffer against damage that is lost before ordinary hit points.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Thay",
@@ -3881,8 +4017,9 @@
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "Training that helps a character use a particular set of tools.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Toril",
@@ -3897,16 +4034,18 @@
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "The rate at which a group covers distance while journeying.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "turn",
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A participant's opportunity to act within a round.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Tyr",
@@ -3921,16 +4060,18 @@
       "aliases": [],
       "category": "condition",
       "subtype": null,
-      "short_def": "condition term",
-      "source": "SRD 5.2"
+      "short_def": "A condition that leaves a creature unaware and unable to act.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "undead",
       "aliases": [],
       "category": "creature_type",
       "subtype": null,
-      "short_def": "creature type term",
-      "source": "SRD 5.2"
+      "short_def": "A creature animated by deathly magic or a state beyond ordinary life.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Underdark",
@@ -3953,8 +4094,9 @@
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "A creature's ability to perceive its surroundings by sight or other senses.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Vlaakith",
@@ -3977,8 +4119,9 @@
       "aliases": [],
       "category": "class",
       "subtype": null,
-      "short_def": "class term",
-      "source": "SRD 5.2"
+      "short_def": "A spellcasting class whose magic is linked to an empowered pact.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Waterdeep",
@@ -4001,24 +4144,27 @@
       "aliases": [],
       "category": "other",
       "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
+      "short_def": "An object designed or used to make attacks.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "weapon mastery",
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
+      "short_def": "Special training that lets a character use a weapon's distinctive property.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "wizard",
       "aliases": [],
       "category": "class",
       "subtype": null,
-      "short_def": "class term",
-      "source": "SRD 5.2"
+      "short_def": "A spellcasting class that develops magic through study and recorded knowledge.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Xanathar",
@@ -4057,8 +4203,9 @@
       "aliases": [],
       "category": "plane",
       "subtype": null,
-      "short_def": "plane term",
-      "source": "SRD 5.2"
+      "short_def": "A rugged plane of heroic struggle, vast landscapes, and ongoing contests.",
+      "source": "SRD 5.2",
+      "def_source": "original"
     },
     {
       "term": "Zariel",
