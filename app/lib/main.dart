@@ -1,13 +1,16 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter/services.dart';
 
 import 'core/services.dart';
 import 'data/database.dart';
-import 'fakes/services.dart';
+import 'models/model_manager.dart';
+import 'notes/engine.dart';
+import 'notes/glossary.dart';
+import 'transcribe/configured_transcriber.dart';
 import 'screens/library_screen.dart';
 import 'screens/recording_screen.dart';
 import 'screens/settings_screen.dart';
@@ -17,22 +20,27 @@ import 'data_control/data_services.dart';
 import 'store/store.dart';
 
 final databaseProvider = Provider((ref) => AppDatabase());
-T _fake<T>(T value) => kDebugMode
-    ? value
-    : throw UnsupportedError('Native service arrives in a later phase');
 final recorderProvider = Provider<RecorderController>((ref) {
   final controller = NativeRecorderController(ref.watch(databaseProvider));
   ref.onDispose(() => unawaited(controller.dispose()));
   return controller;
 });
+final modelManagerProvider = Provider<AppModelManager>(
+  (ref) => AppModelManager(),
+);
+final _glossaryProvider = FutureProvider<DndGlossary>(
+  (ref) async => DndGlossary.fromJson(
+    await rootBundle.loadString('assets/knowledge/dnd-glossary-v1.json'),
+  ),
+);
 final transcriberProvider = Provider<Transcriber>(
-  (ref) => _fake(FakeTranscriber()),
+  (ref) => ConfiguredTranscriber(
+    ref.watch(modelManagerProvider),
+    ref.watch(_glossaryProvider.future),
+  ),
 );
 final notesEngineProvider = Provider<NotesEngine>(
-  (ref) => _fake(FakeNotesEngine()),
-);
-final modelManagerProvider = Provider<ModelManager>(
-  (ref) => _fake(FakeModelManager()),
+  (ref) => ConfiguredNotesEngine(ref.watch(modelManagerProvider)),
 );
 final exportServiceProvider = Provider<ExportService>(
   (ref) => AppExportService(ref.watch(databaseProvider)),

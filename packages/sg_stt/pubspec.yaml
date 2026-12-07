@@ -1,0 +1,18 @@
+name: sg_stt
+description: On-device whisper.cpp transcription bridge for Scribe Goblin.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.14.2
+  flutter: '>=3.3.0'
+dependencies:
+  flutter:
+    sdk: flutter
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.scribegoblin.stt
+        pluginClass: SgSttPlugin
+      ios:
+        pluginClass: SgSttPlugin

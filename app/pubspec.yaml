@@ -18,6 +18,10 @@ dependencies:
   http: ^1.6.0
   sg_recorder:
     path: ../packages/sg_recorder
+  sg_llama:
+    path: ../packages/sg_llama
+  sg_stt:
+    path: ../packages/sg_stt
   archive: ^4.0.7
   path_provider: ^2.1.5
   share_plus: ^12.0.1

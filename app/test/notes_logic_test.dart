@@ -131,6 +131,30 @@ void main() {
     expect(machine.state.status, ModelStatus.failed);
   });
 
+  test('superseded preflight cannot publish Ready', () async {
+    final gate = Completer<bool>();
+    final machine = PreflightStateMachine();
+    final old = machine.check(() => gate.future);
+    final newer = machine.check(() async => false);
+    gate.complete(true);
+    await Future.wait([old, newer]);
+    expect(machine.state.status, ModelStatus.failed);
+  });
+
+  test(
+    'map and player prompts stay within the configured byte budget',
+    () async {
+      final llm = _BudgetLlm(1200);
+      await NotesPipeline(
+        llm,
+        maxInputBytes: 1200,
+        chunkBytes: 60,
+      ).generate('adventure transcript ' * 100, ['A: Hero']);
+      expect(llm.promptSizes, isNotEmpty);
+      expect(llm.promptSizes.every((bytes) => bytes <= 1200), isTrue);
+    },
+  );
+
   test('model download verifies SHA-256 before preflight', () async {
     final machine = PreflightStateMachine();
     await machine.downloadAndCheck(
@@ -171,4 +195,17 @@ class _VerboseLlm implements LlmClient {
   @override
   Future<String> complete(String system, String prompt) async =>
       '- ${'fact' * 20}';
+}
+
+class _BudgetLlm implements LlmClient {
+  _BudgetLlm(this.maxBytes);
+  final int maxBytes;
+  final promptSizes = <int>[];
+  @override
+  Future<String> complete(String system, String prompt) async {
+    final bytes = utf8.encode('$system\n\n$prompt').length;
+    if (bytes > maxBytes) throw StateError('prompt exceeds byte budget');
+    promptSizes.add(bytes);
+    return '- fact';
+  }
 }

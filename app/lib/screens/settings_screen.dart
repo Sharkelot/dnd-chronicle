@@ -14,6 +14,8 @@ class SettingsScreen extends ConsumerStatefulWidget {
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final endpoint = TextEditingController();
   final key = TextEditingController();
+  final model = TextEditingController();
+  final transcriptionModel = TextEditingController();
   String engine = 'local';
   String transcriptionEngine = 'local';
   bool loaded = false;
@@ -22,6 +24,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final store = ref.read(settingsProvider);
     endpoint.text = await store.endpoint;
     key.text = await store.apiKey;
+    model.text = await store.cloudModel;
+    transcriptionModel.text = await store.cloudTranscriptionModel;
     engine = await store.notesEngine;
     transcriptionEngine = await store.transcriptionEngine;
     if (mounted) setState(() => loaded = true);
@@ -78,6 +82,22 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 const SizedBox(height: 12),
                 TextField(
+                  controller: model,
+                  decoration: const InputDecoration(
+                    labelText: 'OpenAI-compatible model name',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: transcriptionModel,
+                  decoration: const InputDecoration(
+                    labelText: 'Cloud transcription model name',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextField(
                   controller: key,
                   obscureText: true,
                   decoration: const InputDecoration(
@@ -95,6 +115,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           transcriptionEngine: transcriptionEngine,
                           endpoint: endpoint.text.trim(),
                           apiKey: key.text,
+                          cloudModel: model.text.trim(),
+                          cloudTranscriptionModel: transcriptionModel.text
+                              .trim(),
                         );
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -116,6 +139,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   title: Text('D&D vocabulary pack'),
                   subtitle: Text(
                     'SRD 5.2 vocabulary with attribution; used as optional prompt hints.',
+                  ),
+                ),
+                const Divider(height: 32),
+                Text(
+                  'Transcription model',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('whisper.cpp base.en-q8_0'),
+                  trailing: OutlinedButton(
+                    onPressed: () async {
+                      try {
+                        await ref.read(modelManagerProvider).downloadWhisper();
+                      } catch (error) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Model download failed: $error'),
+                            ),
+                          );
+                        }
+                      }
+                    },
+                    child: const Text('Download'),
                   ),
                 ),
                 const Divider(height: 32),
@@ -172,8 +220,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               ),
                             if (state.status == ModelStatus.failed)
                               TextButton(
-                                onPressed: () =>
-                                    setState(() => engine = 'cloud'),
+                                onPressed: () async {
+                                  setState(() => engine = 'cloud');
+                                  await ref
+                                      .read(settingsProvider)
+                                      .save(
+                                        notesEngine: 'cloud',
+                                        transcriptionEngine:
+                                            transcriptionEngine,
+                                        endpoint: endpoint.text.trim(),
+                                        apiKey: key.text,
+                                        cloudModel: model.text.trim(),
+                                        cloudTranscriptionModel:
+                                            transcriptionModel.text.trim(),
+                                      );
+                                },
                                 child: const Text('Switch to Cloud'),
                               ),
                           ],

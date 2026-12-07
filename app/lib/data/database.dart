@@ -152,6 +152,14 @@ class AppDatabase extends _$AppDatabase {
         SessionsCompanion(status: Value(status)),
       );
 
+  Future<void> updateSegmentTranscript(int segmentId, String transcript) =>
+      (update(segments)..where((row) => row.id.equals(segmentId))).write(
+        SegmentsCompanion(
+          originalTranscript: const Value.absent(),
+          transcript: Value(transcript),
+        ),
+      );
+
   Future<void> saveSegment(SegmentsCompanion segment) async {
     await transaction(() async {
       final existing =
