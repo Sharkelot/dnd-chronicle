@@ -13,7 +13,7 @@ All of it is in the app's private storage (`/data/data/com.scribegoblin/`), whic
 | Session audio | `files/sessions/<session id>/seg_NNN.m4a` | AAC, 10-minute segments |
 | Sessions, participants, transcripts, session notes, per-player notes | `databases/scribe-goblin.db` | SQLite (Room) |
 | Settings: local/cloud mode, cloud base URL, **API key**, model names | `shared_prefs/scribe-goblin-settings.xml` | Encrypted with EncryptedSharedPreferences (AES-256-GCM values, AES-256-SIV keys), with the master key held in the Android Keystore. Never stored in plain text and never logged |
-| Downloaded models | `files/models/` (Vosk speech model, `llm.task` notes model) | Public model files, no personal data |
+| Downloaded models | `files/models/` (Vosk speech model, `llm.gguf` notes model) | Public model files, no personal data |
 
 Android backup is disabled (`allowBackup=false`, and the data-extraction rules exclude everything), so none of this goes to Google
 Drive or device-to-device transfer. The app never writes to shared storage on its own: exports go only where you choose.
@@ -22,7 +22,7 @@ Drive or device-to-device transfer. The app never writes to shared storage on it
 
 1. **Model downloads (both modes), only when you tap Download:**
    - `https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip` (speech model)
-   - `https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/resolve/<pinned commit>/…q8_ekv4096.task` (notes model)
+   - `https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf` (notes model, 1,117,320,736 bytes, about 1.1 GB; Apache-2.0)
 
    These are plain file downloads. No audio, transcript, note or identifier is sent, but like any download the
    host sees your IP address and a standard HTTP user agent. Files are checked against pinned SHA-256 hashes.
@@ -35,6 +35,9 @@ Drive or device-to-device transfer. The app never writes to shared storage on it
    network. Plain `http://` is allowed so LAN servers work; use `https://` for anything on the internet.
 
 In local mode (the default for both steps) the app makes no network requests apart from the model downloads above.
+
+Local notes run with llama.cpp, built into the app from source under the MIT license. The model itself is downloaded
+only when requested and is not bundled in the app.
 
 ## Your controls
 

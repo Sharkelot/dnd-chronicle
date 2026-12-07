@@ -1,4 +1,4 @@
-# Scribe Goblin (beta 0.2.0)
+# Scribe Goblin (beta 0.3.0)
 
 Scribe Goblin — record your D&D 5e/5.5 sessions; tabletop RPG session notes. It records long sessions,
 transcribes them and writes notes for the whole session plus per-player notes. **Local-first:** it works out
@@ -10,6 +10,17 @@ never leave your device. See [PRIVACY.md](PRIVACY.md).
 - Renamed to **Scribe Goblin** (from D&D Chronicle).
 - **BREAKING:** new application id `com.scribegoblin` — sideloaded 0.1.0 betas must be uninstalled and
   reinstalled. App data does not carry over, so export anything you want to keep before upgrading.
+
+## Engine migration (0.3.0-beta)
+
+Local notes now use **llama.cpp b13032**, built from source, with the ungated
+[Qwen2.5-1.5B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) model in Q4_K_M
+format (`qwen2.5-1.5b-instruct-q4_k_m.gguf`, 1,117,320,736 bytes, about 1.1 GB). This replaces
+MediaPipe tasks-genai and its 1.6 GB `.task` model, which was incompatible with the tasks-genai runtime.
+The old `llm.task` file is deleted automatically. Upgrade users must download the notes model again.
+
+After download, the model card shows **Checking model…** and only shows **Ready ✓** after an on-device
+test generation succeeds. If it fails, the card offers **Retry**, **Re-download**, and **Switch to Cloud**.
 
 ## Features
 
@@ -27,8 +38,8 @@ never leave your device. See [PRIVACY.md](PRIVACY.md).
   Each 10-minute segment is one chunk and is saved as soon as it is transcribed, so an interrupted job resumes
   where it stopped. Speaker labels are manual: edit the transcript text.
 - **Notes:**
-  - *Local (default):* an on-device LLM via Google MediaPipe LLM Inference
-    (Qwen2.5-1.5B-Instruct, 8-bit, ~1.6 GB, downloaded on first use).
+  - *Local (default):* an on-device LLM via llama.cpp (Qwen2.5-1.5B-Instruct, Q4_K_M, ~1.1 GB,
+    downloaded on first use).
   - *Cloud (optional):* any OpenAI-compatible `/chat/completions` endpoint.
 
   Produces session notes (Summary, Scenes, NPCs, Locations, Plot threads, Decisions, Loot) and one note per
@@ -77,7 +88,7 @@ You can mix modes: for example, local transcription with cloud notes (only the t
 ## First run
 
 1. The app opens the **Models** screen. Download the **speech model** (~40 MB) and, preferably on Wi-Fi, the
-   **notes model** (~1.6 GB). Both downloads resume if interrupted and are checked against pinned SHA-256 hashes.
+   **notes model** (~1.1 GB). Both downloads resume if interrupted and are checked against pinned SHA-256 hashes.
 2. Tap **+** to start recording; allow the microphone and notification permissions.
 3. Stop the recording, open the session, add participants (`Alice: Thorin`, one per line), then tap
    **Transcribe**. Notes are generated automatically after transcription (or tap **Generate notes**).
@@ -86,7 +97,8 @@ You can mix modes: for example, local transcription with cloud notes (only the t
 
 ## Build
 
-Requirements: JDK 17+ (built with 21) and an Android SDK with `platforms;android-35` and `build-tools;35.0.0`.
+Requirements: JDK 17+ (built with 21) and an Android SDK with `platforms;android-35`, `build-tools;35.0.0`,
+NDK `29.0.13113456`, and CMake `3.31.6`. The first build fetches the pinned llama.cpp source.
 
 ```sh
 echo "sdk.dir=$HOME/Android/Sdk" > local.properties   # or export ANDROID_HOME
@@ -122,8 +134,10 @@ Public verification commands:
 ```
 
 The instrumented end-to-end suite runs on the `chronicle34` emulator and uses `scripts/mock_openai.py` for
-cloud-mode tests. The emulator test build includes x86_64 because Vosk's arm64 code crashes under ARM translation;
-MediaPipe local notes are arm64-only and are not covered by emulator tests.
+cloud-mode tests. Real-engine emulator tests use a 0.5B test GGUF. The production 1.5B model has not yet been
+validated on a phone. A smoke run processing one roughly two-minute transcript chunk took about six minutes
+on the x86_64 emulator with the 0.5B model; phone performance is unmeasured. The emulator test build includes
+x86_64 because Vosk's arm64 code crashes under ARM translation.
 
 QA/evaluation methodology—including the Gemma judge harness, real-audio QA, design audit, and knowledge-pack
 curation—lives in a private companion repository, available to beta testers on request.
@@ -137,6 +151,8 @@ service), `notes/` (local and cloud LLM clients, map-reduce notes pipeline), `mo
 ## License
 
 Source public for audit; [PolyForm Noncommercial 1.0.0](LICENSE) — build your own, do not copy ours.
+The app builds [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT) from source. The Qwen2.5 model
+(Apache-2.0) is downloaded at runtime and is not included in the app package.
 
 ## Not in this beta
 
