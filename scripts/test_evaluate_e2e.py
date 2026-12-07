@@ -31,6 +31,13 @@ class EvaluateE2ETests(unittest.TestCase):
         self.assertTrue(mapped["real_vosk_native_path"]["exercised"])
         self.assertFalse(mapped["real_vosk_native_path"]["passed"])
 
+    def test_explicit_flow_map_overrides_keywords(self):
+        tests = [{"class": "e2e.ChronicleE2ETest", "name": "test02CreateRenameDelete", "verdict": "pass"}]
+        mapped = evaluate.coverage_map(tests)
+        self.assertTrue(mapped["record_pause"]["passed"])
+        self.assertTrue(mapped["open_session"]["passed"])
+        self.assertFalse(mapped["export"]["exercised"])
+
 
 if __name__ == "__main__":
     unittest.main()

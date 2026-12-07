@@ -1,0 +1,108 @@
+{
+  "schema": "dnd-chronicle-e2e/1",
+  "run_id": "20261207-003548",
+  "started_utc": "2026-12-07T00:35:48Z",
+  "finished_utc": "2026-12-07T00:36:13Z",
+  "git_commit": "419f975c38f217a2b90ea2e4a3d8e3eed6e8acd9",
+  "app_version": "0.1.0-beta",
+  "device": {
+    "avd": "chronicle34",
+    "api": 34,
+    "abi": "x86_64"
+  },
+  "command": "./gradlew connectedDebugAndroidTest -Pabis=arm64-v8a,x86_64 -Pandroid.testInstrumentationRunnerArguments.mockPort=34445",
+  "exit_code": 0,
+  "totals": {
+    "tests": 7,
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "duration_s": 16.88
+  },
+  "tests": [
+    {
+      "class": "com.dndchronicle.VoskOnDeviceTest",
+      "name": "transcribesRecorderFormatAndStereo44k",
+      "verdict": "pass",
+      "duration_s": 2.748,
+      "failure_message": null,
+      "screenshots": [],
+      "junit_xml": "junit/debug/TEST-chronicle34(AVD) - 14-_app-.xml"
+    },
+    {
+      "class": "com.dndchronicle.e2e.ChronicleE2ETest",
+      "name": "test01LaunchLibrary",
+      "verdict": "pass",
+      "duration_s": 1.632,
+      "failure_message": null,
+      "screenshots": [
+        "screenshots/ChronicleE2ETest/test01LaunchLibrary/01-launch.png"
+      ],
+      "junit_xml": "junit/debug/TEST-chronicle34(AVD) - 14-_app-.xml"
+    },
+    {
+      "class": "com.dndchronicle.e2e.ChronicleE2ETest",
+      "name": "test02CreateRenameDelete",
+      "verdict": "pass",
+      "duration_s": 5.866,
+      "failure_message": null,
+      "screenshots": [
+        "screenshots/ChronicleE2ETest/test02CreateRenameDelete/01-library.png",
+        "screenshots/ChronicleE2ETest/test02CreateRenameDelete/02-recording.png",
+        "screenshots/ChronicleE2ETest/test02CreateRenameDelete/03-segment-visible.png",
+        "screenshots/ChronicleE2ETest/test02CreateRenameDelete/04-renamed.png",
+        "screenshots/ChronicleE2ETest/test02CreateRenameDelete/05-deleted.png"
+      ],
+      "junit_xml": "junit/debug/TEST-chronicle34(AVD) - 14-_app-.xml"
+    },
+    {
+      "class": "com.dndchronicle.e2e.ChronicleE2ETest",
+      "name": "test03TranscribeAndGenerateCloudNotes",
+      "verdict": "pass",
+      "duration_s": 3.269,
+      "failure_message": null,
+      "screenshots": [
+        "screenshots/ChronicleE2ETest/test03TranscribeAndGenerateCloudNotes/01-transcribed.png",
+        "screenshots/ChronicleE2ETest/test03TranscribeAndGenerateCloudNotes/02-notes.png"
+      ],
+      "junit_xml": "junit/debug/TEST-chronicle34(AVD) - 14-_app-.xml"
+    },
+    {
+      "class": "com.dndchronicle.e2e.ChronicleE2ETest",
+      "name": "test97ExportContent",
+      "verdict": "pass",
+      "duration_s": 0.434,
+      "failure_message": null,
+      "screenshots": [],
+      "junit_xml": "junit/debug/TEST-chronicle34(AVD) - 14-_app-.xml"
+    },
+    {
+      "class": "com.dndchronicle.e2e.ChronicleE2ETest",
+      "name": "test98ExportIntentLaunch",
+      "verdict": "pass",
+      "duration_s": 1.062,
+      "failure_message": null,
+      "screenshots": [],
+      "junit_xml": "junit/debug/TEST-chronicle34(AVD) - 14-_app-.xml"
+    },
+    {
+      "class": "com.dndchronicle.e2e.ChronicleE2ETest",
+      "name": "test99Wipe",
+      "verdict": "pass",
+      "duration_s": 1.868,
+      "failure_message": null,
+      "screenshots": [
+        "screenshots/ChronicleE2ETest/test99Wipe/01-wipe-confirm.png"
+      ],
+      "junit_xml": "junit/debug/TEST-chronicle34(AVD) - 14-_app-.xml"
+    }
+  ],
+  "artifacts": {
+    "logcat": "logcat.txt",
+    "gradle_log": "gradle.log",
+    "mock_server_log": "mock_openai.log"
+  },
+  "limitations": [
+    "MediaPipe local notes are arm64-only; not exercised on x86_64 emulator"
+  ]
+}

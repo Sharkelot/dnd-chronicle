@@ -13,7 +13,7 @@ import urllib.request
 from pathlib import Path
 
 RUBRIC_VERSION = "dnd-chronicle-e2e-rubric/1"
-PROMPT_VERSION = "dnd-chronicle-e2e-prompts/1"
+PROMPT_VERSION = "dnd-chronicle-e2e-prompts/2"
 TEXT_URL = "http://127.0.0.1:18080"
 VISION_URL = "http://127.0.0.1:18082"
 APP_DESCRIPTION = "D&D Chronicle is a local-first Android tabletop session recorder. It records segmented audio, manages sessions, transcribes locally with Vosk or optionally through a configured cloud endpoint, generates structured session/player notes locally or through cloud, exports chosen data, and supports deleting sessions or wiping all app data. No telemetry."
@@ -32,6 +32,16 @@ REQUIRED_FLOWS = {
     "export": ("export",),
     "wipe": ("wipe", "clear data"),
     "real_vosk_native_path": ("vosk", "native", "real"),
+}
+# Explicit test -> flow map (by method name); keyword matching above is only a fallback for unmapped tests.
+TEST_FLOWS = {
+    "test01LaunchLibrary": ["launch"],
+    "test02CreateRenameDelete": ["session_create", "record_start", "record_pause", "record_resume", "record_stop", "open_session", "session_rename", "session_delete"],
+    "test03TranscribeAndGenerateCloudNotes": ["open_session", "transcribe", "generate_notes_cloud_mock"],
+    "test97ExportContent": ["export"],
+    "test98ExportIntentLaunch": ["export"],
+    "test99Wipe": ["wipe"],
+    "transcribesRecorderFormatAndStereo44k": ["real_vosk_native_path"],
 }
 RUBRIC = {
     "functional_coverage": "Which required flows were exercised and passed; distinguish runner verdicts from judge assessment.",
@@ -69,7 +79,8 @@ def coverage_map(tests: list[dict]) -> dict:
         matches = []
         for test in tests:
             label = f"{test.get('class', '')}.{test.get('name', '')}".lower().replace("_", " ")
-            if any(term in label for term in terms):
+            mapped = TEST_FLOWS.get(test.get("name", ""))
+            if (flow in mapped) if mapped is not None else any(term in label for term in terms):
                 matches.append({"test": f"{test.get('class', '')}.{test.get('name', '')}", "verdict": test.get("verdict", "unknown"), "passed": test.get("verdict") == "pass"})
         result[flow] = {"tests": matches, "exercised": bool(matches), "passed": any(x["passed"] for x in matches)}
     return result
@@ -224,7 +235,7 @@ def run_evaluation(run: Path, out: Path | None = None):
     vision_model, vision_ctx = model_info(VISION_URL)
     vision, vision_raw, vision_times = vision_observations(run, manifest["tests"], vision_model, vision_ctx or VISION_CONTEXT)
     evidence = evidence_for(run, manifest)
-    prompt = {"rubric_version": RUBRIC_VERSION, "prompt_version": PROMPT_VERSION, "app_description": APP_DESCRIPTION, "required_flows": REQUIRED_FLOWS, "rubric": RUBRIC, "runner_totals": manifest.get("totals"), "tests": evidence, "vision_observations": vision, "output_schema": {"per_test": [{"test": "Class.name from manifest", "judge_verdict": "pass|fail|skip", "agrees_with_runner": True, "cited_evidence": ["test name and artifact path"], "rationale": "..."}], "rubric_scores": {"functional_coverage": {"score": "0-10", "rationale": "..."}, "ux_design_quality": {}, "accessibility": {}, "failure_analysis": {}}, "overall_score": "0-10", "overall_rationale": "..."}, "instruction": "Judge only tests present in the manifest. Cite test names and artifact paths. Use screenshot observations for visual claims; do not infer invisible UI properties."}
+    prompt = {"rubric_version": RUBRIC_VERSION, "prompt_version": PROMPT_VERSION, "app_description": APP_DESCRIPTION, "required_flows": REQUIRED_FLOWS, "rubric": RUBRIC, "runner_totals": manifest.get("totals"), "deterministic_coverage": {k: {"exercised": v["exercised"], "passed": v["passed"], "tests": [t["test"] for t in v["tests"]]} for k, v in coverage.items()}, "limitations": manifest.get("limitations", []), "tests": evidence, "vision_observations": vision, "output_schema": {"per_test": [{"test": "Class.name from manifest", "judge_verdict": "pass|fail|skip", "agrees_with_runner": True, "cited_evidence": ["test name and artifact path"], "rationale": "..."}], "rubric_scores": {"functional_coverage": {"score": "0-10", "rationale": "..."}, "ux_design_quality": {}, "accessibility": {}, "failure_analysis": {}}, "overall_score": "0-10", "overall_rationale": "..."}, "instruction": "There are " + str(len(REQUIRED_FLOWS)) + " required flows; use deterministic_coverage as ground truth for which flows each test exercised and call out any flow not exercised. Judge only tests present in the manifest. Cite test names and artifact paths. Use screenshot observations for visual claims; do not infer invisible UI properties."}
     prompt_text = json.dumps(prompt, ensure_ascii=False)
     if estimate_tokens(prompt_text) > (text_ctx or TEXT_CONTEXT) * .80:
         raise ValueError("text evidence exceeds conservative judge context budget; shorten source artifacts")
