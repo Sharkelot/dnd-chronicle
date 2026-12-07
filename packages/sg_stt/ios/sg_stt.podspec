@@ -45,7 +45,7 @@ mkdir -p "$(dirname "$ARCHIVE")"
 LIB_COUNT=$(find "$BUILD" \( -name 'libwhisper.a' -o -name 'libggml*.a' \) | wc -l | tr -d ' ')
 test "$LIB_COUNT" -ge 2
 find "$BUILD" \( -name 'libwhisper.a' -o -name 'libggml*.a' \) -print0 | xargs -0 xcrun libtool -static -o "$ARCHIVE"
-xcrun nm -gU "$ARCHIVE" | grep -q '_whisper_version$'
+test "$(xcrun nm -gU "$ARCHIVE" | grep -Ec '(_whisper_context_default_params|_whisper_free|_whisper_full|_whisper_full_default_params|_whisper_full_get_segment_text|_whisper_full_n_segments|_whisper_init_from_file_with_params|_whisper_version)$')" -eq 8
     SCRIPT
   }
 end

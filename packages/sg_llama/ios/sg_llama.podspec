@@ -45,7 +45,7 @@ mkdir -p "$(dirname "$ARCHIVE")"
 LIB_COUNT=$(find "$BUILD" \( -name 'libllama.a' -o -name 'libggml*.a' \) | wc -l | tr -d ' ')
 test "$LIB_COUNT" -ge 2
 find "$BUILD" \( -name 'libllama.a' -o -name 'libggml*.a' \) -print0 | xargs -0 xcrun libtool -static -o "$ARCHIVE"
-xcrun nm -gU "$ARCHIVE" | grep -q '_llama_model_load_from_file$'
+test "$(xcrun nm -gU "$ARCHIVE" | grep -Ec '(_llama_backend_init|_llama_model_default_params|_llama_model_load_from_file|_llama_version)$')" -eq 4
     SCRIPT
   }
 end
