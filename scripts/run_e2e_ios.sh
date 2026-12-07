@@ -23,7 +23,7 @@ flutter drive --driver=test_driver/integration_test.dart --target=integration_te
 DRIVE_PID=$!
 CAPTURED=0
 for attempt in {1..300}; do
-  if rg -q 'POST /e2e/capture-ready' "$RUN/mock_openai.log"; then
+  if grep -q 'POST /e2e/capture-ready' "$RUN/mock_openai.log"; then
     xcrun simctl io "$DEVICE" screenshot "$RUN/screenshots/02-notes-export.png"
     CAPTURED=1
     break

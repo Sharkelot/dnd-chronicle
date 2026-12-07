@@ -50,7 +50,7 @@ sleep 1
  DRIVE_PID=$!
  CAPTURED=0
  for attempt in {1..300}; do
-   if rg -q 'POST /e2e/capture-ready' "$ROOT/$RUN/mock_openai.log"; then
+   if grep -q 'POST /e2e/capture-ready' "$ROOT/$RUN/mock_openai.log"; then
      "$ADB" exec-out screencap -p >"$ROOT/$RUN/screenshots/02-notes-export.png"
      CAPTURED=1
      break
