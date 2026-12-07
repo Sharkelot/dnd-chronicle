@@ -12,6 +12,7 @@ import UIKit
 
 public class SgLlamaPlugin: NSObject, FlutterPlugin {
   private let queue = DispatchQueue(label: "sg_llama.native")
+  private let handleLock = NSLock()
   private var handle: UnsafeMutableRawPointer?
   public static func register(with registrar: FlutterPluginRegistrar) {
     let channel = FlutterMethodChannel(name: "sg_llama/methods", binaryMessenger: registrar.messenger())
@@ -21,7 +22,7 @@ public class SgLlamaPlugin: NSObject, FlutterPlugin {
 
   public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     if call.method == "nativeSmoke" { result(["version": sgLlamaVersion().map(String.init(cString:)) ?? "", "symbol": sgLlamaAvailable()]); return }
-    if call.method == "cancel" { sgLlamaCancel(handle); result(nil); return }
+    if call.method == "cancel" { handleLock.lock(); sgLlamaCancel(handle); handleLock.unlock(); result(nil); return }
     if call.method == "closeAndAwait" { queue.sync { release() }; result(nil); return }
     guard call.method == "preflight" || call.method == "complete" else { result(FlutterMethodNotImplemented); return }
     guard let args = call.arguments as? [String: Any], let path = args["path"] as? String, !path.isEmpty,
@@ -34,8 +35,11 @@ public class SgLlamaPlugin: NSObject, FlutterPlugin {
     }
     queue.async {
       let output: String? = path.withCString { pathPtr in
+        self.handleLock.lock()
         if self.handle == nil { self.handle = sgLlamaCreate(pathPtr, Int32(max(2, min(4, ProcessInfo.processInfo.activeProcessorCount - 2)))) }
-        guard let handle = self.handle else { return nil }
+        let handle = self.handle
+        self.handleLock.unlock()
+        guard let handle else { return nil }
         sgLlamaReset(handle)
         return system.withCString { sys in prompt.withCString { promptPtr in
           guard let text = sgLlamaGenerate(handle, sys, promptPtr, Int32(maxTokens)) else { return nil }
