@@ -4,7 +4,6 @@ import android.content.Context
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.util.concurrent.Executors
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -35,23 +34,26 @@ class LocalLlmClient(private val context: Context, private val modelPath: String
 
     private suspend fun generate(system: String, prompt: String, maxTokens: Int): String {
         return suspendCancellableCoroutine { continuation ->
-            val running = AtomicBoolean(false)
-            continuation.invokeOnCancellation { if (running.get() && handle != 0L) NativeLlama.cancel(handle) }
+            val gate = Any()
+            var running = false
+            continuation.invokeOnCancellation { synchronized(gate) { if (running && handle != 0L) NativeLlama.cancel(handle) } }
             try { queue.execute {
                 try {
                     check(!closed) { "Local model is closed" }
                     if (!continuation.isActive) return@execute
                     if (handle == 0L) handle = NativeLlama.create(modelPath, THREADS)
                     check(handle != 0L) { "Could not load local model" }
-                    if (!continuation.isActive) return@execute
-                    NativeLlama.reset(handle)
-                    if (!continuation.isActive) return@execute
-                    running.set(true)
+                    synchronized(gate) {
+                        if (!continuation.isActive) return@execute
+                        NativeLlama.reset(handle)
+                        if (!continuation.isActive) return@execute
+                        running = true
+                    }
                     val result = NativeLlama.generate(handle, system, prompt, maxTokens)
                     if (continuation.isActive) continuation.resume(result)
                 } catch (t: Throwable) {
                     if (continuation.isActive) continuation.resumeWithException(t)
-                } finally { running.set(false) }
+                } finally { synchronized(gate) { running = false } }
             } } catch (e: java.util.concurrent.RejectedExecutionException) {
                 continuation.resumeWithException(e)
             }
