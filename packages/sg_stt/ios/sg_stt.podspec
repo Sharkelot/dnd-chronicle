@@ -10,7 +10,7 @@ Pod::Spec.new do |s|
   s.source_files     = 'Classes/**/*'
   s.dependency 'Flutter'
   s.platform = :ios, '17.0'
-  s.frameworks = 'Accelerate', 'Metal', 'MetalKit'
+  s.frameworks = 'AVFoundation', 'Accelerate', 'Metal', 'MetalKit'
   s.pod_target_xcconfig = {
     'HEADER_SEARCH_PATHS' => '$(inherited) "$(DERIVED_FILE_DIR)/sg_whisper_src/include"'
   }
