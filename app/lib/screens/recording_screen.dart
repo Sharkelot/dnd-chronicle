@@ -20,6 +20,43 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
   bool busy = false;
 
   Future<void> _start() async {
+    final database = ref.read(databaseProvider);
+    final sessions =
+        await (database.select(database.sessions)..where(
+              (session) =>
+                  session.status.isIn(['RECORDED', 'TRANSCRIBED', 'DONE']),
+            ))
+            .get();
+    final entitlements = ref.read(entitlementStoreProvider);
+    if (sessions.length >= 2 && !await entitlements.unlocked) {
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Unlock Scribe Goblin'),
+          content: const Text(
+            'Record two sessions for free, then unlock unlimited sessions for \$4.99.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () async {
+                await entitlements.restore();
+                if (context.mounted) Navigator.pop(context);
+              },
+              child: const Text('Restore purchases'),
+            ),
+            FilledButton(
+              onPressed: () async {
+                await entitlements.buy();
+                if (context.mounted) Navigator.pop(context);
+              },
+              child: const Text('Unlock'),
+            ),
+          ],
+        ),
+      );
+      if (!await entitlements.unlocked) return;
+    }
     if (!await Permission.microphone.request().isGranted) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -31,11 +68,10 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
       return;
     }
     if (Platform.isAndroid) await Permission.notification.request();
-    final db = ref.read(databaseProvider);
-    final id = await db.createSession(title.text);
+    final id = await database.createSession(title.text);
     final recorder = ref.read(recorderProvider);
     await recorder.start(id);
-    await db.updateStatus(id, 'RECORDING');
+    await database.updateStatus(id, 'RECORDING');
     setState(() {
       sessionId = id;
       recording = true;

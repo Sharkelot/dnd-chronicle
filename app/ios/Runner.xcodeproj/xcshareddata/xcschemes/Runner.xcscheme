@@ -46,6 +46,7 @@
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
       customLLDBInitFile = "$(SRCROOT)/Flutter/ephemeral/flutter_lldbinit"
       shouldUseLaunchSchemeArgsEnv = "YES">
+      <StoreKitConfigurationFileReference identifier="../../Runner/Products.storekit" />
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"

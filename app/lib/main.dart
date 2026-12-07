@@ -14,6 +14,7 @@ import 'screens/settings_screen.dart';
 import 'settings/settings_store.dart';
 import 'recording/recorder_controller.dart';
 import 'data_control/data_services.dart';
+import 'store/store.dart';
 
 final databaseProvider = Provider((ref) => AppDatabase());
 T _fake<T>(T value) => kDebugMode
@@ -43,6 +44,16 @@ final wipeServiceProvider = Provider<WipeService>(
 final settingsProvider = Provider(
   (ref) => SettingsStore(const FlutterSecureStorage()),
 );
+final purchaseGatewayProvider = Provider<PurchaseGateway>((ref) {
+  final gateway = PlayStorePurchaseGateway();
+  ref.onDispose(() => unawaited(gateway.dispose()));
+  return gateway;
+});
+final entitlementStoreProvider = Provider((ref) {
+  final store = EntitlementStore(const FlutterSecureStorage(), ref.watch(purchaseGatewayProvider));
+  ref.onDispose(() => unawaited(store.dispose()));
+  return store;
+});
 
 void main() => runApp(const ProviderScope(child: ScribeGoblinApp()));
 

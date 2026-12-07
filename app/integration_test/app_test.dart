@@ -1,0 +1,119 @@
+import 'dart:io';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:http/http.dart' as http;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:scribegoblin_flutter/main.dart';
+import 'package:scribegoblin_flutter/data/database.dart';
+import 'package:scribegoblin_flutter/core/services.dart';
+import 'package:scribegoblin_flutter/fakes/services.dart';
+import 'package:scribegoblin_flutter/store/store.dart';
+import 'package:scribegoblin_flutter/notes/notes_pipeline.dart';
+import 'package:scribegoblin_flutter/notes/llm_client.dart';
+import 'package:drift/native.dart';
+import 'package:path_provider/path_provider.dart';
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('launch, record, transcribe, generate notes, export, and wipe', (
+    tester,
+  ) async {
+    final database = AppDatabase.forTesting(NativeDatabase.memory());
+    final purchases = FakePurchaseGateway();
+    final export = FakeExportService();
+    const mockPort = String.fromEnvironment('MOCK_OPENAI_PORT');
+    final mockHost = Platform.isAndroid ? '10.0.2.2' : '127.0.0.1';
+    final mockBase = 'http://$mockHost:$mockPort/v1';
+    final overrides = [
+      databaseProvider.overrideWithValue(database),
+      purchaseGatewayProvider.overrideWithValue(purchases),
+      modelManagerProvider.overrideWithValue(FakeModelManager()),
+      notesEngineProvider.overrideWithValue(
+        NotesPipeline(
+          OpenAiChatClient(
+            client: http.Client(),
+            baseUrl: mockBase,
+            apiKey: 'e2e-test-key',
+            model: 'e2e-test',
+          ),
+          maxInputBytes: 3000,
+        ),
+      ),
+      exportServiceProvider.overrideWithValue(export),
+    ];
+    if (!const bool.fromEnvironment('REAL_RECORDER')) {
+      overrides.add(
+        recorderProvider.overrideWithValue(FakeRecorderController()),
+      );
+    }
+    await tester.pumpWidget(
+      ProviderScope(overrides: [...overrides], child: const ScribeGoblinApp()),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Scribe Goblin'), findsOneWidget);
+    await tester.tap(find.text('Record'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Chronicle E2E');
+    await tester.tap(find.text('Start recording'));
+    await tester.pumpAndSettle();
+    if (const bool.fromEnvironment('REAL_RECORDER')) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(seconds: 2)),
+      );
+      await tester.pumpAndSettle();
+    }
+    // Integration runners grant microphone permission; the fake recorder keeps the flow deterministic.
+    expect(find.text('Recording in progress'), findsOneWidget);
+    await tester.tap(find.text('Stop recording'));
+    await tester.pumpAndSettle();
+    final session = (await database.select(database.sessions).get()).single;
+    expect(session.title, 'Chronicle E2E');
+    if (const bool.fromEnvironment('REAL_RECORDER')) {
+      final segments = await database.select(database.segments).get();
+      expect(segments, isNotEmpty);
+      expect(await File(segments.first.filePath).length(), greaterThan(0));
+    }
+    final transcript = await FakeTranscriber().transcribe(
+      const RecordedSegment(
+        path: 'fake-segment.m4a',
+        startOffsetMs: 0,
+        durationMs: 1,
+      ),
+    );
+    await database.updateTranscript(session.id, transcript);
+    await tester.tap(find.text('Library'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Chronicle E2E'));
+    await tester.pumpAndSettle();
+    final generateButton = find.textContaining('Generate notes');
+    await tester.ensureVisible(generateButton);
+    await tester.tap(generateButton);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(seconds: 2)),
+    );
+    await tester.pumpAndSettle(const Duration(seconds: 2));
+    expect(
+      (await database.select(database.sessions).get()).single.notesMarkdown,
+      contains('Moonstone Vault'),
+    );
+    expect(await export.exportSession(session.id), contains('exported'));
+    expect(await database.select(database.sessions).get(), hasLength(1));
+    final captureResponse = await http.post(
+      Uri.parse(mockBase).replace(path: '/e2e/capture-ready'),
+    );
+    expect(captureResponse.statusCode, 201);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(seconds: 3)),
+    );
+    final supportPath = (await getApplicationSupportDirectory()).path;
+    final wipeService = ProviderScope.containerOf(
+      tester.element(find.byType(ScribeGoblinApp)),
+    ).read(wipeServiceProvider);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await wipeService.wipe();
+    expect(await Directory('$supportPath/sessions').exists(), isFalse);
+    expect(await Directory('$supportPath/models').exists(), isFalse);
+  });
+}

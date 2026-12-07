@@ -25,6 +25,14 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(response)
             return
+        if self.path == "/e2e/capture-ready":
+            response = b"{}"
+            self.send_response(201)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(response)))
+            self.end_headers()
+            self.wfile.write(response)
+            return
         if self.path == "/v1/chat/completions":
             prompt = json.loads(body).get("messages", [])[-1].get("content", "")
             content = "- The party discovered the Moonstone Vault." if "Session excerpt:" in prompt else "## Summary\nThe party found the Moonstone Vault.\n## Scenes\nThe vault was discovered.\n## NPCs\nNone.\n## Locations\nMoonstone Vault.\n## Plot threads\nExplore the vault.\n## Decisions\nProceed cautiously.\n## Loot\nNone."

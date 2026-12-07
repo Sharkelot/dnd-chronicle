@@ -1,0 +1,19 @@
+{
+  "identifier" : "Products",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "4.99",
+      "familyShareable" : false,
+      "internalID" : "scribe-goblin-unlock",
+      "localizations" : [
+        { "description" : "Unlock unlimited recording", "displayName" : "Scribe Goblin Unlock", "locale" : "en_US" }
+      ],
+      "productID" : "scribe_goblin_unlock",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : { "_applicationInternalID" : "", "_developerTeamID" : "", "_failTransactionsEnabled" : false, "_locale" : "en_US", "_storefront" : "USA", "_timeRate" : 0 },
+  "subscriptionGroups" : [],
+  "version" : { "major" : 3, "minor" : 0 }
+}
