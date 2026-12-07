@@ -14,7 +14,7 @@ Pod::Spec.new do |s|
   s.pod_target_xcconfig = {
     'HEADER_SEARCH_PATHS' => '$(inherited) "$(DERIVED_FILE_DIR)/sg_llama_src/include" "$(DERIVED_FILE_DIR)/sg_llama_src/ggml/include"'
   }
-  s.user_target_xcconfig = { 'OTHER_LDFLAGS' => '$(inherited) "$(PODS_CONFIGURATION_BUILD_DIR)/libsg_llama.a"' }
+  s.user_target_xcconfig = { 'OTHER_LDFLAGS' => '$(inherited) -force_load "$(PODS_CONFIGURATION_BUILD_DIR)/libsg_llama.a"' }
   s.script_phase = {
     :name => 'Build pinned llama.cpp',
     :execution_position => :before_compile,
@@ -35,6 +35,7 @@ mkdir -p "$(dirname "$ARCHIVE")"
 LIB_COUNT=$(find "$BUILD" \( -name 'libllama.a' -o -name 'libggml*.a' \) | wc -l | tr -d ' ')
 test "$LIB_COUNT" -ge 2
 find "$BUILD" \( -name 'libllama.a' -o -name 'libggml*.a' \) -print0 | xargs -0 xcrun libtool -static -o "$ARCHIVE"
+xcrun nm -gU "$ARCHIVE" | grep -q '_llama_model_load_from_file$'
     SCRIPT
   }
 end
