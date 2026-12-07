@@ -493,8 +493,10 @@ private fun SegmentCard(
             TextButton(onClick = { suggestions = glossary.suggestions(text) }) { Text("Find D&D term suggestions") }
             suggestions.forEach { suggestion ->
                 TextButton(onClick = {
-                    text = text.replace(suggestion.recognized, suggestion.term, ignoreCase = true)
-                    edited = true
+                    DndGlossary.applySuggestion(text, suggestion)?.let {
+                        text = it
+                        edited = true
+                    }
                     suggestions = suggestions - suggestion
                 }) {
                     Text("Replace ‘${suggestion.recognized}’ with ‘${suggestion.term}’")
