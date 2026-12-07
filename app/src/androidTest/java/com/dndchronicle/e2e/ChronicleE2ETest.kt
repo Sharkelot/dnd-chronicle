@@ -56,6 +56,7 @@ class ChronicleE2ETest {
     )
     private val compose = createAndroidComposeRule<MainActivity>()
     private val testName = TestName()
+    private var fallbackWipeCompleted = false
     private val failureLogger = object : TestWatcher() {
         override fun failed(e: Throwable, description: Description) {
             android.util.Log.e("E2E-FIRST-FAILURE", description.methodName, e)
@@ -81,6 +82,7 @@ class ChronicleE2ETest {
     }
 
     @After fun cleanup() = runBlocking {
+        if (fallbackWipeCompleted) return@runBlocking
         stopRecordingIfActive()
         val c = app.container
         c.transcriberFactory = null
@@ -284,5 +286,6 @@ class ChronicleE2ETest {
                 !File(context.filesDir, "models").exists() &&
                 !File(context.filesDir, "sessions").exists()
         }
+        fallbackWipeCompleted = true
     }
 }
