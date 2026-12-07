@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "measured_at": "2026-12-07",
+  "host": {
+    "os": "Linux x86_64, CachyOS kernel 7.3.7",
+    "cpu_threads": 12,
+    "memory_gib": 61,
+    "measurement_note": "CPU only; host results are a proxy, not phone performance. Whisper peak RSS sampled every 100 ms; Vosk is Python resource max RSS."
+  },
+  "audio": {
+    "source": "qa-audio/real-dnd.m4a",
+    "duration_seconds": 600,
+    "derived_format": "mono, 16000 Hz, signed 16-bit PCM WAV",
+    "reference": "qa-audio/jL1xWl7udUk.en-orig.vtt, final 10 ms snapshot cues from 600s through 1200s",
+    "reference_words": 1594
+  },
+  "engines": [
+    {
+      "engine": "Vosk small-en-us-0.15",
+      "model_bytes": 41205931,
+      "model_size": "39.3 MiB zip; 68 MiB unpacked",
+      "wall_seconds": 38.14,
+      "rtf": 0.06357,
+      "peak_rss_kib": 419936,
+      "wer": 0.24090,
+      "hypothesis_words": 1539
+    },
+    {
+      "engine": "whisper.cpp v1.9.5, tiny.en-q5_1",
+      "model_bytes": 32166155,
+      "model_size": "30.7 MiB",
+      "wall_seconds": 11.94,
+      "rtf": 0.01990,
+      "peak_rss_kib": 284004,
+      "wer": 0.18507,
+      "hypothesis_words": 1491
+    },
+    {
+      "engine": "whisper.cpp v1.9.5, tiny.en-q8_0",
+      "model_bytes": 43550795,
+      "model_size": "41.5 MiB",
+      "wall_seconds": 10.53,
+      "rtf": 0.01755,
+      "peak_rss_kib": 296456,
+      "wer": 0.18883,
+      "hypothesis_words": 1483
+    },
+    {
+      "engine": "whisper.cpp v1.9.5, base.en-q5_1",
+      "model_bytes": 59721011,
+      "model_size": "57.0 MiB",
+      "wall_seconds": 26.01,
+      "rtf": 0.04335,
+      "peak_rss_kib": 355036,
+      "wer": 0.12484,
+      "hypothesis_words": 1507
+    },
+    {
+      "engine": "whisper.cpp v1.9.5, base.en-q8_0",
+      "model_bytes": 81781811,
+      "model_size": "78.0 MiB",
+      "wall_seconds": 19.68,
+      "rtf": 0.03280,
+      "peak_rss_kib": 374264,
+      "wer": 0.12233,
+      "hypothesis_words": 1518
+    }
+  ]
+}
