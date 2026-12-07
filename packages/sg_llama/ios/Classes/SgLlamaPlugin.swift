@@ -30,6 +30,7 @@ public class SgLlamaPlugin: NSObject, FlutterPlugin {
     let system = args["system"] as? String ?? ""
     let prompt = args["prompt"] as? String ?? ""
     let maxTokens = args["maxTokens"] as? Int ?? 768
+    guard (1...4096).contains(maxTokens) else { result(FlutterError(code: "arguments", message: "Invalid token limit", details: nil)); return }
     guard call.method != "complete" || (system + prompt).lengthOfBytes(using: .utf8) <= 7000 else {
       result(FlutterError(code: "arguments", message: "Notes input exceeds 7000 bytes", details: nil)); return
     }
