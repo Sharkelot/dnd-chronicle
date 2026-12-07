@@ -18,4 +18,6 @@ The wipe service awaits both engine close hooks before removing model files. Ret
 
 Android has the real local whisper and llama.cpp implementations. Both iOS plugin classes currently return unavailable for inference; iOS uses the cloud notes engine when selected, and local transcription/notes are not yet available. The iOS plugins and podspecs have not been compiled on this Linux host.
 
+Apple Foundation Models are not wired in: they require iOS 26 and would be a separate notes backend, so they do not provide a small fallback for the pinned cross-platform llama.cpp engine. The iOS simulator integration flow currently exercises the native recorder, fake transcription, and mock cloud notes; it does not validate either local model engine.
+
 Third-party licensing and pinned source revisions are listed in [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md).
