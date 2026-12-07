@@ -227,14 +227,6 @@
       "source": "SRD 5.2"
     },
     {
-      "term": "arcane gate",
-      "aliases": [],
-      "category": "spell",
-      "subtype": null,
-      "short_def": "spell term",
-      "source": "SRD 5.2"
-    },
-    {
       "term": "arcane lock",
       "aliases": [],
       "category": "spell",
@@ -282,14 +274,6 @@
       "category": "mechanic",
       "subtype": null,
       "short_def": "mechanic term",
-      "source": "SRD 5.2"
-    },
-    {
-      "term": "armor proficiency",
-      "aliases": [],
-      "category": "other",
-      "subtype": null,
-      "short_def": "other term",
       "source": "SRD 5.2"
     },
     {
@@ -533,14 +517,6 @@
       "source": "SRD 5.2"
     },
     {
-      "term": "bead of nourishment",
-      "aliases": [],
-      "category": "item",
-      "subtype": null,
-      "short_def": "item term",
-      "source": "SRD 5.2"
-    },
-    {
       "term": "bear",
       "aliases": [],
       "category": "monster",
@@ -562,14 +538,6 @@
       "category": "plane",
       "subtype": null,
       "short_def": "plane term",
-      "source": "SRD 5.2"
-    },
-    {
-      "term": "beholder",
-      "aliases": [],
-      "category": "monster",
-      "subtype": null,
-      "short_def": "monster term",
       "source": "SRD 5.2"
     },
     {
@@ -997,14 +965,6 @@
       "source": "SRD 5.2"
     },
     {
-      "term": "cloak of invisibility",
-      "aliases": [],
-      "category": "item",
-      "subtype": null,
-      "short_def": "item term",
-      "source": "SRD 5.2"
-    },
-    {
       "term": "cloaker",
       "aliases": [],
       "category": "monster",
@@ -1325,14 +1285,6 @@
       "source": "SRD 5.2"
     },
     {
-      "term": "currency",
-      "aliases": [],
-      "category": "other",
-      "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
-    },
-    {
       "term": "Cyric",
       "aliases": [],
       "category": "proper_noun",
@@ -1421,27 +1373,11 @@
       "source": "SRD 5.2"
     },
     {
-      "term": "death knight",
-      "aliases": [],
-      "category": "monster",
-      "subtype": null,
-      "short_def": "monster term",
-      "source": "SRD 5.2"
-    },
-    {
       "term": "death saving throw",
       "aliases": [],
       "category": "mechanic",
       "subtype": null,
       "short_def": "mechanic term",
-      "source": "SRD 5.2"
-    },
-    {
-      "term": "deck of many things",
-      "aliases": [],
-      "category": "item",
-      "subtype": null,
-      "short_def": "item term",
       "source": "SRD 5.2"
     },
     {
@@ -1614,14 +1550,6 @@
     },
     {
       "term": "doppelganger",
-      "aliases": [],
-      "category": "monster",
-      "subtype": null,
-      "short_def": "monster term",
-      "source": "SRD 5.2"
-    },
-    {
-      "term": "dracolich",
       "aliases": [],
       "category": "monster",
       "subtype": null,
@@ -1805,23 +1733,7 @@
       "source": "SRD 5.2"
     },
     {
-      "term": "Elemental Plane of Earth",
-      "aliases": [],
-      "category": "plane",
-      "subtype": null,
-      "short_def": "plane term",
-      "source": "SRD 5.2"
-    },
-    {
       "term": "Elemental Plane of Fire",
-      "aliases": [],
-      "category": "plane",
-      "subtype": null,
-      "short_def": "plane term",
-      "source": "SRD 5.2"
-    },
-    {
-      "term": "Elemental Plane of Water",
       "aliases": [],
       "category": "plane",
       "subtype": null,
@@ -1842,14 +1754,6 @@
       "category": "monster",
       "subtype": null,
       "short_def": "monster term",
-      "source": "SRD 5.2"
-    },
-    {
-      "term": "elixir of health",
-      "aliases": [],
-      "category": "item",
-      "subtype": null,
-      "short_def": "item term",
       "source": "SRD 5.2"
     },
     {
@@ -1882,22 +1786,6 @@
       "category": "mechanic",
       "subtype": null,
       "short_def": "mechanic term",
-      "source": "SRD 5.2"
-    },
-    {
-      "term": "encumbrance",
-      "aliases": [],
-      "category": "other",
-      "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
-    },
-    {
-      "term": "energy bow",
-      "aliases": [],
-      "category": "item",
-      "subtype": null,
-      "short_def": "item term",
       "source": "SRD 5.2"
     },
     {
@@ -2013,14 +1901,6 @@
       "source": "original"
     },
     {
-      "term": "fall damage",
-      "aliases": [],
-      "category": "mechanic",
-      "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
-    },
-    {
       "term": "false life",
       "aliases": [],
       "category": "spell",
@@ -2046,14 +1926,6 @@
     },
     {
       "term": "feather fall",
-      "aliases": [],
-      "category": "spell",
-      "subtype": null,
-      "short_def": "spell term",
-      "source": "SRD 5.2"
-    },
-    {
-      "term": "feeblemind",
       "aliases": [],
       "category": "spell",
       "subtype": null,
@@ -2575,14 +2447,6 @@
       "source": "SRD 5.2"
     },
     {
-      "term": "gloves of thievery",
-      "aliases": [],
-      "category": "item",
-      "subtype": null,
-      "short_def": "item term",
-      "source": "SRD 5.2"
-    },
-    {
       "term": "glyph of warding",
       "aliases": [],
       "category": "spell",
@@ -2791,14 +2655,6 @@
       "source": "SRD 5.2"
     },
     {
-      "term": "half-ogre",
-      "aliases": [],
-      "category": "monster",
-      "subtype": null,
-      "short_def": "monster term",
-      "source": "SRD 5.2"
-    },
-    {
       "term": "hallow",
       "aliases": [],
       "category": "spell",
@@ -2847,14 +2703,6 @@
       "source": "SRD 5.2"
     },
     {
-      "term": "hat of many spells",
-      "aliases": [],
-      "category": "item",
-      "subtype": null,
-      "short_def": "item term",
-      "source": "SRD 5.2"
-    },
-    {
       "term": "hawk",
       "aliases": [],
       "category": "monster",
@@ -2876,14 +2724,6 @@
       "category": "mechanic",
       "subtype": null,
       "short_def": "mechanic term",
-      "source": "SRD 5.2"
-    },
-    {
-      "term": "healing potion",
-      "aliases": [],
-      "category": "item",
-      "subtype": null,
-      "short_def": "item term",
       "source": "SRD 5.2"
     },
     {
@@ -3137,14 +2977,6 @@
       "source": "SRD 5.2"
     },
     {
-      "term": "immolation",
-      "aliases": [],
-      "category": "spell",
-      "subtype": null,
-      "short_def": "spell term",
-      "source": "SRD 5.2"
-    },
-    {
       "term": "imprisonment",
       "aliases": [],
       "category": "spell",
@@ -3184,14 +3016,6 @@
       "category": "mechanic",
       "subtype": null,
       "short_def": "mechanic term",
-      "source": "SRD 5.2"
-    },
-    {
-      "term": "Inner Planes",
-      "aliases": [],
-      "category": "plane",
-      "subtype": null,
-      "short_def": "plane term",
       "source": "SRD 5.2"
     },
     {
@@ -3451,14 +3275,6 @@
       "source": "SRD 5.2"
     },
     {
-      "term": "monster stat block",
-      "aliases": [],
-      "category": "other",
-      "subtype": null,
-      "short_def": "other term",
-      "source": "SRD 5.2"
-    },
-    {
       "term": "monstrosity",
       "aliases": [],
       "category": "creature_type",
@@ -3597,14 +3413,6 @@
       "source": "SRD 5.2"
     },
     {
-      "term": "orb of dragonkind",
-      "aliases": [],
-      "category": "item",
-      "subtype": null,
-      "short_def": "item term",
-      "source": "SRD 5.2"
-    },
-    {
       "term": "Orcus",
       "aliases": [],
       "category": "proper_noun",
@@ -3642,14 +3450,6 @@
       "category": "condition",
       "subtype": null,
       "short_def": "condition term",
-      "source": "SRD 5.2"
-    },
-    {
-      "term": "passive check",
-      "aliases": [],
-      "category": "mechanic",
-      "subtype": null,
-      "short_def": "mechanic term",
       "source": "SRD 5.2"
     },
     {
@@ -3717,30 +3517,6 @@
       "source": "SRD 5.2"
     },
     {
-      "term": "potion of invulnerability",
-      "aliases": [],
-      "category": "item",
-      "subtype": null,
-      "short_def": "item term",
-      "source": "SRD 5.2"
-    },
-    {
-      "term": "potion of longevity",
-      "aliases": [],
-      "category": "item",
-      "subtype": null,
-      "short_def": "item term",
-      "source": "SRD 5.2"
-    },
-    {
-      "term": "potion of vitality",
-      "aliases": [],
-      "category": "item",
-      "subtype": null,
-      "short_def": "item term",
-      "source": "SRD 5.2"
-    },
-    {
       "term": "proficiency",
       "aliases": [],
       "category": "mechanic",
@@ -3762,14 +3538,6 @@
       "category": "condition",
       "subtype": null,
       "short_def": "condition term",
-      "source": "SRD 5.2"
-    },
-    {
-      "term": "quarterstaff of the acrobat",
-      "aliases": [],
-      "category": "item",
-      "subtype": null,
-      "short_def": "item term",
       "source": "SRD 5.2"
     },
     {
@@ -3845,14 +3613,6 @@
       "source": "SRD 5.2"
     },
     {
-      "term": "rod of resurrection",
-      "aliases": [],
-      "category": "item",
-      "subtype": null,
-      "short_def": "item term",
-      "source": "SRD 5.2"
-    },
-    {
       "term": "rogue",
       "aliases": [],
       "category": "class",
@@ -3885,22 +3645,6 @@
       "source": "original"
     },
     {
-      "term": "sending stones",
-      "aliases": [],
-      "category": "item",
-      "subtype": null,
-      "short_def": "item term",
-      "source": "SRD 5.2"
-    },
-    {
-      "term": "sentinel shield",
-      "aliases": [],
-      "category": "item",
-      "subtype": null,
-      "short_def": "item term",
-      "source": "SRD 5.2"
-    },
-    {
       "term": "Shadowdale",
       "aliases": [],
       "category": "proper_noun",
@@ -3926,14 +3670,6 @@
     },
     {
       "term": "shield",
-      "aliases": [],
-      "category": "item",
-      "subtype": null,
-      "short_def": "item term",
-      "source": "SRD 5.2"
-    },
-    {
-      "term": "shield of the cavalier",
       "aliases": [],
       "category": "item",
       "subtype": null,
@@ -3979,14 +3715,6 @@
       "subtype": "place",
       "short_def": "",
       "source": "original"
-    },
-    {
-      "term": "skill check",
-      "aliases": [],
-      "category": "mechanic",
-      "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
     },
     {
       "term": "sorcerer",
@@ -4141,14 +3869,6 @@
       "source": "original"
     },
     {
-      "term": "thunderous greatclub",
-      "aliases": [],
-      "category": "item",
-      "subtype": null,
-      "short_def": "item term",
-      "source": "SRD 5.2"
-    },
-    {
       "term": "Tiamat",
       "aliases": [],
       "category": "proper_noun",
@@ -4286,14 +4006,6 @@
     },
     {
       "term": "weapon mastery",
-      "aliases": [],
-      "category": "mechanic",
-      "subtype": null,
-      "short_def": "mechanic term",
-      "source": "SRD 5.2"
-    },
-    {
-      "term": "wilderness exploration",
       "aliases": [],
       "category": "mechanic",
       "subtype": null,

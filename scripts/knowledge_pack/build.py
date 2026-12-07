@@ -2,6 +2,7 @@
 """Build the deterministic in-app glossary from curated SRD vocabulary."""
 import hashlib
 import json
+import re
 import subprocess
 import tempfile
 import urllib.request
@@ -125,12 +126,14 @@ PROPER = {
 }
 
 
-def entries():
+def entries(source_text):
+    source = re.sub(r"[^a-z0-9]", "", source_text.casefold())
     result = []
     for category, text in TERMS.items():
         terms = list(dict.fromkeys(x.strip() for x in text.split(",")))
         for term in terms[:CATEGORY_LIMITS.get(category, len(terms))]:
-            if term:
+            normalized = re.sub(r"[^a-z0-9]", "", term.casefold())
+            if term and normalized in source:
                 result.append({"term": term, "aliases": ALIASES.get(term.casefold(), []), "category": category, "subtype": None,
                                "short_def": f"{category.replace('_', ' ')} term", "source": "SRD 5.2"})
     for subtype, text in PROPER.items():
@@ -143,21 +146,28 @@ def entries():
         key = item["term"].casefold()
         if key not in unique or item["category"] == "proper_noun":
             unique[key] = item
-    return sorted(unique.values(), key=lambda item: item["term"].casefold())
+    result = sorted(unique.values(), key=lambda item: item["term"].casefold())
+    if len(result) < 300:
+        raise ValueError(f"SRD vocabulary unexpectedly small: {len(result)}")
+    return result
 
 
 def main():
     with tempfile.NamedTemporaryFile(suffix=".pdf") as source:
         urllib.request.urlretrieve(SOURCE_URL, source.name)
         digest = hashlib.sha256(Path(source.name).read_bytes()).hexdigest()
-    if digest != SOURCE_SHA256:
-        raise SystemExit(f"SRD SHA-256 mismatch: {digest}")
+        if digest != SOURCE_SHA256:
+            raise SystemExit(f"SRD SHA-256 mismatch: {digest}")
+        with tempfile.NamedTemporaryFile(suffix=".txt") as text:
+            subprocess.run(["pdftotext", "-layout", source.name, text.name], check=True)
+            source_text = Path(text.name).read_text(errors="replace")
+    vocabulary = entries(source_text)
     output = ROOT / "app/src/main/assets/knowledge/dnd-glossary-v1.json"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps({"pack_version": "1.0.0", "license_notice": NOTICE,
-                                  "entries": entries()}, ensure_ascii=False, indent=2) + "\n")
+                                  "entries": vocabulary}, ensure_ascii=False, indent=2) + "\n")
     subprocess.run(["python3", str(ROOT / "scripts/knowledge_pack/check_pack.py"), str(output)], check=True)
-    print(f"Wrote {output} ({len(entries())} entries)")
+    print(f"Wrote {output} ({len(vocabulary)} entries)")
 
 
 if __name__ == "__main__":
