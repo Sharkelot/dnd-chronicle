@@ -10,15 +10,16 @@ recorder-format decode and downstream production services without audio-device s
 the full auto-captions were kept in ignored `qa-audio/` for internal QA only and are not included in this repo.
 The run script converts the source clip to recorder format (AAC, mono, 16 kHz, 32 kbps).
 
-**Run:** `./scripts/run_real_audio.sh` · **Run ID:** `20261207-010256` · **Emulator:** chronicle34, API 34,
-x86_64 · **Instrumented result:** 1 test passed, 0 skipped.
+**Run:** `./scripts/run_real_audio.sh` · **Run ID:** `20261207-033953` · **Emulator:** chronicle34, API 34,
+x86_64 · **Instrumented result:** 1 test passed, 0 skipped. The test now exits successfully when the service
+reaches `DONE` (it previously threw its timeout error unconditionally after the wait loop).
 
 | Stage | Time |
 |---|---:|
 | Audio duration | 600 s |
-| Local Vosk transcription | 35.04 s (RTF 0.058) |
-| Cloud notes and player notes | 41.04 s |
-| End-to-end pipeline | 76.08 s |
+| Local Vosk transcription | 34.04 s (RTF 0.057) |
+| Cloud notes and player notes | 52.05 s |
+| End-to-end pipeline | 86.09 s |
 
 ## Excerpts
 
@@ -34,21 +35,32 @@ The app transcript misspells or garbles several fantasy names and phrases (for e
 “lake labrador”). The generated notes are readable and structured, though they also include some unsupported
 action details and uncertain names.
 
-## Accuracy and Gemma evaluation
+## Before and after: accuracy and Gemma evaluation
 
 English auto-captions were compared using only YouTube's short final snapshot cues to avoid counting the
 overlapping rolling-caption cues twice. Word normalization lowercases text and removes punctuation; the
 result is a deterministic WER, not a claim that captions are ground truth.
 
-- WER: **25.6%** (408 edit operations / 1,594 reference words; 1,519 recognized words).
-- D&D-term hits: **3/3** terms present in this caption section were also recognized: *initiative*, *spell*,
-  *bard*. This small set is a hit list, not a broad fantasy vocabulary benchmark.
-- Gemma `gemma-4-e4b-it`, temperature 0: transcript accuracy **8/10**, speaker-separation plausibility
-  **4/10**, notes usefulness/structure **9/10**, overall **7/10**. The judge praised the captured event flow
-  and notes structure, while noting action attribution cannot be verified without diarization. Its transcript
-  score is more favorable than the deterministic WER, so the score should be read as a qualitative opinion.
-- Judge input estimate: **7,290 tokens** of the 32,768-token context; transcript, captions, session notes, and
-  both player notes fit without truncation. Judge request took **20.31 s**.
+| Metric | Before | After |
+|---|---:|---:|
+| WER vs captions | 25.60% (408/1,594 edits; 1,519 words) | 25.16% (401/1,594 edits; 1,527 words) |
+| D&D terms found in reference and recognized | 3/3 (*initiative*, *spell*, *bard*) | 10/11 glossary-selected terms |
+| Gemma transcript accuracy | 8/10 | 8/10 |
+| Gemma speaker separation plausibility | 4/10 | 3/10 |
+| Gemma notes usefulness/structure | 9/10 | 9/10 |
+| Gemma D&D terminology accuracy | not scored | 9/10 |
+| Gemma overall | 7/10 | 6.75/10 |
+
+The before and after deterministic term lists differ: the original check used three fixed terms, while the new
+check selects glossary entries present in the reference captions. One selected term, *friends*, is ambiguous in
+ordinary speech and appears in the caption as a conversational word, not the spell; treat 10/11 as a rough
+vocabulary check rather than a strict spell-recognition score. The WER improved by 0.44 percentage points.
+Notes usefulness/structure was unchanged at 9/10. Gemma scores are qualitative and may vary; the lower overall
+score reflects speaker attribution uncertainty and the added terminology rubric.
+
+The new judge prompt included 26 relevant glossary entries and used an estimated 8,643 tokens of the 32,768-token
+context, with no transcript, caption, session-note, or player-note truncation. The judge request took 24.52 s.
+Transcript corrections are suggestion-only, so no corrected WER applies to this run. The raw WER is reported.
 
 Scores, rationales, term hits, timing and truncation metadata are in [real-audio-eval.json](real-audio-eval.json).
 
