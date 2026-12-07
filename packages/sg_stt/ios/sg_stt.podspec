@@ -40,12 +40,19 @@ if(TARGET whisper)
   set_target_properties(whisper PROPERTIES C_VISIBILITY_PRESET default CXX_VISIBILITY_PRESET default VISIBILITY_INLINES_HIDDEN NO)
 endif()
 CMAKE
-cmake -S "$SRC" -B "$BUILD" -G Xcode -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT="$SDKROOT" -DCMAKE_OSX_ARCHITECTURES="$ARCHS" -DCMAKE_OSX_DEPLOYMENT_TARGET="$IPHONEOS_DEPLOYMENT_TARGET" -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=OFF -DWHISPER_BUILD_SERVER=OFF -DGGML_NATIVE=OFF -DGGML_METAL=ON -DGGML_OPENMP=OFF -DGGML_LLAMAFILE=OFF -DBUILD_SHARED_LIBS=OFF
-cmake --build "$BUILD" --config Release --target whisper
 mkdir -p "$(dirname "$ARCHIVE")"
-LIB_COUNT=$(find "$BUILD" \( -name 'libwhisper.a' -o -name 'libggml*.a' \) | wc -l | tr -d ' ')
-test "$LIB_COUNT" -ge 2
-find "$BUILD" \( -name 'libwhisper.a' -o -name 'libggml*.a' \) -print0 | xargs -0 xcrun libtool -static -o "$ARCHIVE"
+ARCHIVES=""
+for ARCH in $ARCHS; do
+  ARCH_BUILD="$BUILD/$ARCH"
+  ARCHIVE_ARCH="${ARCHIVE%.a}-$ARCH.a"
+  cmake -S "$SRC" -B "$ARCH_BUILD" -G Xcode -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT="$SDKROOT" -DCMAKE_OSX_ARCHITECTURES="$ARCH" -DCMAKE_OSX_DEPLOYMENT_TARGET="$IPHONEOS_DEPLOYMENT_TARGET" -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=OFF -DWHISPER_BUILD_SERVER=OFF -DGGML_NATIVE=OFF -DGGML_METAL=ON -DGGML_OPENMP=OFF -DGGML_LLAMAFILE=OFF -DBUILD_SHARED_LIBS=OFF
+  cmake --build "$ARCH_BUILD" --config Release --target whisper
+  LIB_COUNT=$(find "$ARCH_BUILD" \( -name 'libwhisper.a' -o -name 'libggml*.a' \) | wc -l | tr -d ' ')
+  test "$LIB_COUNT" -ge 2
+  find "$ARCH_BUILD" \( -name 'libwhisper.a' -o -name 'libggml*.a' \) -print0 | xargs -0 xcrun libtool -static -o "$ARCHIVE_ARCH"
+  ARCHIVES="$ARCHIVES $ARCHIVE_ARCH"
+done
+xcrun lipo -create $ARCHIVES -output "$ARCHIVE"
 for symbol in whisper_context_default_params whisper_free whisper_full whisper_full_default_params whisper_full_get_segment_text whisper_full_n_segments whisper_init_from_file_with_params whisper_version; do
   xcrun nm -gU "$ARCHIVE" | grep -q "_$symbol$"
 done

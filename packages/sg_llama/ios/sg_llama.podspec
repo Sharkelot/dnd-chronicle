@@ -40,12 +40,19 @@ if(TARGET llama)
   set_target_properties(llama PROPERTIES C_VISIBILITY_PRESET default CXX_VISIBILITY_PRESET default VISIBILITY_INLINES_HIDDEN NO)
 endif()
 CMAKE
-cmake -S "$SRC" -B "$BUILD" -G Xcode -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT="$SDKROOT" -DCMAKE_OSX_ARCHITECTURES="$ARCHS" -DCMAKE_OSX_DEPLOYMENT_TARGET="$IPHONEOS_DEPLOYMENT_TARGET" -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_TOOLS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_BUILD_APP=OFF -DLLAMA_BUILD_COMMON=OFF -DGGML_NATIVE=OFF -DGGML_METAL=ON -DGGML_OPENMP=OFF -DGGML_LLAMAFILE=OFF -DBUILD_SHARED_LIBS=OFF
-cmake --build "$BUILD" --config Release --target llama
 mkdir -p "$(dirname "$ARCHIVE")"
-LIB_COUNT=$(find "$BUILD" \( -name 'libllama.a' -o -name 'libggml*.a' \) | wc -l | tr -d ' ')
-test "$LIB_COUNT" -ge 2
-find "$BUILD" \( -name 'libllama.a' -o -name 'libggml*.a' \) -print0 | xargs -0 xcrun libtool -static -o "$ARCHIVE"
+ARCHIVES=""
+for ARCH in $ARCHS; do
+  ARCH_BUILD="$BUILD/$ARCH"
+  ARCHIVE_ARCH="${ARCHIVE%.a}-$ARCH.a"
+  cmake -S "$SRC" -B "$ARCH_BUILD" -G Xcode -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT="$SDKROOT" -DCMAKE_OSX_ARCHITECTURES="$ARCH" -DCMAKE_OSX_DEPLOYMENT_TARGET="$IPHONEOS_DEPLOYMENT_TARGET" -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_TOOLS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_BUILD_APP=OFF -DLLAMA_BUILD_COMMON=OFF -DGGML_NATIVE=OFF -DGGML_METAL=ON -DGGML_OPENMP=OFF -DGGML_LLAMAFILE=OFF -DBUILD_SHARED_LIBS=OFF
+  cmake --build "$ARCH_BUILD" --config Release --target llama
+  LIB_COUNT=$(find "$ARCH_BUILD" \( -name 'libllama.a' -o -name 'libggml*.a' \) | wc -l | tr -d ' ')
+  test "$LIB_COUNT" -ge 2
+  find "$ARCH_BUILD" \( -name 'libllama.a' -o -name 'libggml*.a' \) -print0 | xargs -0 xcrun libtool -static -o "$ARCHIVE_ARCH"
+  ARCHIVES="$ARCHIVES $ARCHIVE_ARCH"
+done
+xcrun lipo -create $ARCHIVES -output "$ARCHIVE"
 for symbol in llama_backend_init llama_model_default_params llama_model_load_from_file llama_version; do
   xcrun nm -gU "$ARCHIVE" | grep -q "_$symbol$"
 done
