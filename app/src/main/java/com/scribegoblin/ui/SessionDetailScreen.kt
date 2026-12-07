@@ -63,6 +63,7 @@ import com.scribegoblin.data.STATUS_GENERATING
 import com.scribegoblin.data.STATUS_RECORDING
 import com.scribegoblin.data.STATUS_TRANSCRIBING
 import com.scribegoblin.export.Exporter
+import com.scribegoblin.notes.DndGlossary
 import com.scribegoblin.record.RecordingService
 import com.scribegoblin.settings.Mode
 import com.scribegoblin.transcribe.TranscriptionService
@@ -463,8 +464,11 @@ private fun SegmentCard(
     container: AppContainer,
     scope: CoroutineScope,
 ) {
+    val context = LocalContext.current
+    val glossary = remember { DndGlossary.load(context.assets) }
     var text by rememberSaveable(segment.id) { mutableStateOf(segment.transcript.orEmpty()) }
     var edited by rememberSaveable(segment.id) { mutableStateOf(false) }
+    var suggestions by remember { mutableStateOf(emptyList<com.scribegoblin.notes.CorrectionSuggestion>()) }
     LaunchedEffect(segment.transcript) {
         if (!edited) text = segment.transcript.orEmpty()
     }
@@ -480,16 +484,34 @@ private fun SegmentCard(
                 onValueChange = {
                     text = it
                     edited = true
+                    suggestions = emptyList()
                 },
                 modifier = Modifier.fillMaxWidth(),
                 minLines = 3,
                 label = { Text("Transcript (add speaker labels here)") },
             )
+            TextButton(onClick = { suggestions = glossary.suggestions(text) }) { Text("Find D&D term suggestions") }
+            suggestions.forEach { suggestion ->
+                TextButton(onClick = {
+                    text = text.replace(suggestion.recognized, suggestion.term, ignoreCase = true)
+                    edited = true
+                    suggestions = suggestions - suggestion
+                }) {
+                    Text("Replace ‘${suggestion.recognized}’ with ‘${suggestion.term}’")
+                }
+            }
+            segment.originalTranscript?.let { original ->
+                TextButton(onClick = {
+                    text = original
+                    edited = true
+                    suggestions = emptyList()
+                }) { Text("Restore original transcript") }
+            }
             Spacer(Modifier.height(4.dp))
             Button(
                 enabled = edited && text != segment.transcript,
                 onClick = {
-                    scope.launch { container.db.segmentDao().setTranscript(segment.id, text) }
+                    scope.launch { container.db.segmentDao().setEditedTranscript(segment.id, text) }
                     edited = false
                 },
             ) { Text("Save") }

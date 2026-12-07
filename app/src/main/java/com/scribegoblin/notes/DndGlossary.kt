@@ -70,7 +70,7 @@ class DndGlossary(private val entries: List<GlossaryTerm>) {
     }
 
     companion object {
-        private val COMMON = setOf("there", "where", "which", "their", "other", "about", "would", "could", "should", "people")
+        private val COMMON = setOf("there", "where", "which", "their", "other", "about", "would", "could", "should", "people", "action", "attack", "damage", "spell", "character", "round", "level", "class", "turn", "light", "water", "world", "check", "point", "time")
         private val TOKEN = Regex("[a-z0-9]+")
 
         fun load(assets: AssetManager): DndGlossary = assets.open("knowledge/dnd-glossary-v1.json").use(::load)

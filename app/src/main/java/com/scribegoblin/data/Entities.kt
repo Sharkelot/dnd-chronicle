@@ -46,6 +46,7 @@ data class SegmentEntity(
     val startOffsetMs: Long,
     val durationMs: Long,
     val transcript: String? = null,
+    val originalTranscript: String? = null,
 )
 
 @Entity(

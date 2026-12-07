@@ -87,6 +87,9 @@ interface SegmentDao {
     @Query("UPDATE segments SET transcript = :transcript WHERE id = :id")
     suspend fun setTranscript(id: Long, transcript: String)
 
+    @Query("UPDATE segments SET originalTranscript = COALESCE(originalTranscript, transcript), transcript = :transcript WHERE id = :id")
+    suspend fun setEditedTranscript(id: Long, transcript: String)
+
     @Query("DELETE FROM segments WHERE sessionId = :sessionId")
     suspend fun deleteBySession(sessionId: Long)
 

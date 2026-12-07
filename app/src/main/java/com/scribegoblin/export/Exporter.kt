@@ -30,6 +30,7 @@ data class SegmentJson(
     val startOffsetMs: Long,
     val durationMs: Long,
     val transcript: String?,
+    val originalTranscript: String? = null,
 )
 
 @Serializable
@@ -95,7 +96,7 @@ object Exporter {
                 session.status, session.participants, session.notesMarkdown,
             ),
             segments = segments.map {
-                SegmentJson(it.index, File(it.filePath).name, it.startOffsetMs, it.durationMs, it.transcript)
+                SegmentJson(it.index, File(it.filePath).name, it.startOffsetMs, it.durationMs, it.transcript, it.originalTranscript)
             },
             playerNotes = players.map { PlayerJson(it.playerName, it.markdown) },
         )
