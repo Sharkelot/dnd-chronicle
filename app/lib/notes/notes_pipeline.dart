@@ -185,11 +185,17 @@ class NotesPipeline implements NotesEngine {
       bullets = next;
       rounds++;
     }
-    final reduceLimit =
-        maxInputBytes -
-        _size(
-          '$_reduceSystem\n\nParticipants:\n${_participants(participants)}\nFacts:\n',
-        );
+    const reducePrefix = 'Participants (Player: Character):\n';
+    const reduceFactsPrefix = '\n\nFacts from the whole session:\n';
+    const reduceSuffix =
+        '\n\nWrite session notes in markdown with exactly these headings:\n## Summary\n## Scenes\n## NPCs\n## Locations\n## Plot threads\n## Decisions\n## Loot';
+    final reduceBase = _size(
+      '$_reduceSystem\n\n$reducePrefix${_participants(participants)}$reduceFactsPrefix$reduceSuffix',
+    );
+    final reduceLimit = maxInputBytes - reduceBase;
+    if (reduceLimit < 0) {
+      throw ArgumentError('Participants exceed the notes input budget');
+    }
     final fitted = <String>[];
     final leftover = <String>[];
     for (final item in bullets) {
@@ -201,7 +207,7 @@ class NotesPipeline implements NotesEngine {
     }
     final facts = fitted.join('\n');
     final prompt =
-        'Participants (Player: Character):\n${_participants(participants)}\n\nFacts from the whole session:\n$facts\n\nWrite session notes in markdown with exactly these headings:\n## Summary\n## Scenes\n## NPCs\n## Locations\n## Plot threads\n## Decisions\n## Loot';
+        '$reducePrefix${_participants(participants)}$reduceFactsPrefix$facts$reduceSuffix';
     var sessionNotes = await llm.complete(_reduceSystem, prompt);
     if (leftover.isNotEmpty) {
       sessionNotes =
@@ -209,9 +215,22 @@ class NotesPipeline implements NotesEngine {
     }
     final playerNotes = <String, String>{};
     for (final participant in participants) {
+      const prefix =
+          'Write personal notes for this participant (format "Player: Character"): ';
+      const factsPrefix = '\n\nFacts from the session:\n';
+      const suffix =
+          '\n\nMarkdown, concise: what their character did and experienced, decisions, loot, NPCs met, and open questions for next time.';
+      final factsLimit =
+          maxInputBytes -
+          _size('$_playerSystem\n\n$prefix$participant$factsPrefix$suffix');
+      if (factsLimit < 0) {
+        throw ArgumentError('Participant exceeds the notes input budget');
+      }
+      final playerPrompt =
+          '$prefix$participant$factsPrefix${_takeBytes(facts, factsLimit)}$suffix';
       playerNotes[participant] = await llm.complete(
         _playerSystem,
-        'Write personal notes for this participant (format "Player: Character"): $participant\n\nFacts from the session:\n$facts\n\nMarkdown, concise: what their character did and experienced, decisions, loot, NPCs met, and open questions for next time.',
+        playerPrompt,
       );
     }
     return NotesResult(sessionNotes, playerNotes);

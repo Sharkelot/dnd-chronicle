@@ -725,10 +725,24 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.5.0"
+  sg_llama:
+    dependency: "direct main"
+    description:
+      path: "../packages/sg_llama"
+      relative: true
+    source: path
+    version: "0.1.0"
   sg_recorder:
     dependency: "direct main"
     description:
       path: "../packages/sg_recorder"
+      relative: true
+    source: path
+    version: "0.1.0"
+  sg_stt:
+    dependency: "direct main"
+    description:
+      path: "../packages/sg_stt"
       relative: true
     source: path
     version: "0.1.0"

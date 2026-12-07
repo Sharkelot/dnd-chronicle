@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:drift/drift.dart' show OrderingTerm;
 
 import '../core/services.dart';
 import '../data/database.dart';
@@ -18,6 +19,18 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
   String notes = '';
   String player = '';
   String playerNotes = '';
+  bool transcribing = false;
+  bool generating = false;
+  String notesEngine = 'local';
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() async {
+      notesEngine = await ref.read(settingsProvider).notesEngine;
+      if (mounted) setState(() {});
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -82,6 +95,60 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
                 icon: const Icon(Icons.save),
                 label: const Text('Save transcript'),
               ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed:
+                    transcribing ||
+                        !ref.read(modelManagerProvider).whisperModelFileExists
+                    ? null
+                    : () async {
+                        setState(() => transcribing = true);
+                        try {
+                          final segments =
+                              await (db.select(db.segments)
+                                    ..where(
+                                      (row) => row.sessionId.equals(
+                                        widget.sessionId,
+                                      ),
+                                    )
+                                    ..orderBy([
+                                      (row) => OrderingTerm.asc(row.index),
+                                    ]))
+                                  .get();
+                          for (final segment in segments) {
+                            if (segment.filePath.isEmpty) continue;
+                            final text = await ref
+                                .read(transcriberProvider)
+                                .transcribe(
+                                  RecordedSegment(
+                                    path: segment.filePath,
+                                    startOffsetMs: segment.startOffsetMs,
+                                    durationMs: segment.durationMs,
+                                  ),
+                                );
+                            await db.updateSegmentTranscript(segment.id, text);
+                          }
+                        } catch (error) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Transcription failed: $error'),
+                              ),
+                            );
+                          }
+                        } finally {
+                          if (mounted) setState(() => transcribing = false);
+                        }
+                      },
+                icon: const Icon(Icons.graphic_eq),
+                label: Text(
+                  transcribing
+                      ? 'Transcribing segments…'
+                      : ref.read(modelManagerProvider).whisperModelFileExists
+                      ? 'Transcribe audio segments'
+                      : 'Download transcription model in Settings',
+                ),
+              ),
               const SizedBox(height: 20),
               Text(
                 'Session notes',
@@ -119,25 +186,54 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
                 stream: ref.read(modelManagerProvider).states,
                 initialData: ref.read(modelManagerProvider).currentState,
                 builder: (context, stateSnapshot) {
-                  final ready = stateSnapshot.data?.status == ModelStatus.ready;
+                  final ready =
+                      notesEngine == 'cloud' ||
+                      stateSnapshot.data?.status == ModelStatus.ready;
                   return OutlinedButton.icon(
                     onPressed: ready
                         ? () async {
-                            final result = await ref
-                                .read(notesEngineProvider)
-                                .generate(
-                                  transcript.isNotEmpty
-                                      ? transcript
-                                      : session.notesMarkdown,
-                                  [],
+                            setState(() => generating = true);
+                            try {
+                              final result = await ref
+                                  .read(notesEngineProvider)
+                                  .generate(
+                                    transcript.isNotEmpty
+                                        ? transcript
+                                        : session.notesMarkdown,
+                                    session.participants
+                                        .split('\n')
+                                        .where((line) => line.trim().isNotEmpty)
+                                        .toList(),
+                                  );
+                              notes = result.sessionNotes;
+                              await db.updateNotes(widget.sessionId, notes);
+                              for (final entry in result.playerNotes.entries) {
+                                await db.savePlayerNote(
+                                  widget.sessionId,
+                                  entry.key,
+                                  entry.value,
                                 );
-                            notes = result.sessionNotes;
-                            await db.updateNotes(widget.sessionId, notes);
+                              }
+                            } catch (error) {
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'Notes generation failed: $error',
+                                    ),
+                                  ),
+                                );
+                              }
+                            } finally {
+                              if (mounted) setState(() => generating = false);
+                            }
                           }
                         : null,
                     icon: const Icon(Icons.auto_awesome),
                     label: Text(
-                      ready
+                      generating
+                          ? 'Generating notes…'
+                          : ready
                           ? 'Generate notes'
                           : 'Generate notes when the model is ready',
                     ),
