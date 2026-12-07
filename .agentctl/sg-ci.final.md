@@ -16,8 +16,9 @@
 
 ## CI
 
-- Not yet dispatched. Branch push and workflow URLs/status will be added after dispatch.
+- Pushed commit `3c78ea5` to `sg-ci`; opened draft PR [#1](https://github.com/Sharkelot/scribe-goblin/pull/1).
+- `gh workflow run android.yml --ref sg-ci` returned HTTP 404 because neither new workflow is registered on the default branch. GitHub reports no workflow runs for the PR. No CI run URLs or statuses are available; the PR must reach a state where GitHub recognizes these workflow files before Actions can run them.
 
 ## Open questions
 
-- iOS simulator execution and StoreKit Test purchase flow require macOS/Xcode and will be checked by the iOS workflow.
+- iOS simulator execution and StoreKit Test purchase flow remain unverified on this Linux machine. The iOS workflow is ready but has not run.
