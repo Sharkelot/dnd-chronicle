@@ -50,6 +50,10 @@ abstract interface class ModelManager {
   Stream<ModelState> get states;
   ModelState get currentState;
   bool get modelFileExists;
+  bool get whisperModelFileExists;
+  Future<String> get whisperPath;
+  Future<String> get notesPath;
+  Future<void> downloadWhisper();
   Future<void> download({required String url, required String sha256});
   Future<void> retry();
   Future<void> redownload({required String url, required String sha256});

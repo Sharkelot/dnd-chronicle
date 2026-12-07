@@ -110,6 +110,6 @@ public class SgRecorderPlugin: NSObject, FlutterPlugin, FlutterStreamHandler, AV
   @objc private func routeChanged(_ note: Notification) {
     if let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt, raw == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue { pause() }
   }
-  public func audioRecorderDidFinishRecording(_ recorder: AVAudioRecorder, successfully flag: Bool) { if recorder === self.recorder { rotate() } }
+  public override func audioRecorderDidFinishRecording(_ recorder: AVAudioRecorder, successfully flag: Bool) { if recorder === self.recorder { rotate() } }
   deinit { timer?.invalidate(); NotificationCenter.default.removeObserver(self) }
 }
