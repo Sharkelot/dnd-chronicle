@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 
 import '../core/services.dart';
 import '../main.dart';
@@ -208,7 +209,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                     );
                     if (confirmed == true) {
+                      await ref.read(recorderProvider).stop();
                       await ref.read(wipeServiceProvider).wipe();
+                      await SystemNavigator.pop();
                     }
                   },
                   icon: const Icon(Icons.delete_forever),
