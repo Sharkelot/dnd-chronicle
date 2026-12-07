@@ -16,6 +16,12 @@ dependencies:
   flutter_riverpod: ^3.1.0
   flutter_secure_storage: ^10.0.0
   http: ^1.6.0
+  sg_recorder:
+    path: ../packages/sg_recorder
+  archive: ^4.0.7
+  path_provider: ^2.1.5
+  share_plus: ^12.0.1
+  permission_handler: ^12.0.1
 
 dev_dependencies:
   flutter_test:

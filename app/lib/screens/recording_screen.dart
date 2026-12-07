@@ -1,7 +1,9 @@
+import 'dart:io' show Platform;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:permission_handler/permission_handler.dart';
 
-import '../core/services.dart';
 import '../main.dart';
 
 class RecordingScreen extends ConsumerStatefulWidget {
@@ -18,9 +20,21 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
   bool busy = false;
 
   Future<void> _start() async {
+    if (!await Permission.microphone.request().isGranted) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Microphone permission is needed to record.'),
+          ),
+        );
+      }
+      return;
+    }
+    if (Platform.isAndroid) await Permission.notification.request();
     final db = ref.read(databaseProvider);
     final id = await db.createSession(title.text);
-    await ref.read(recorderProvider).start(id);
+    final recorder = ref.read(recorderProvider);
+    await recorder.start(id);
     await db.updateStatus(id, 'RECORDING');
     setState(() {
       sessionId = id;
@@ -47,16 +61,6 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
     final id = sessionId!;
     await ref.read(recorderProvider).stop();
     await ref.read(databaseProvider).updateStatus(id, 'RECORDED');
-    final transcript = await ref
-        .read(transcriberProvider)
-        .transcribe(
-          const RecordedSegment(
-            path: 'fake-segment.m4a',
-            startOffsetMs: 0,
-            durationMs: 60000,
-          ),
-        );
-    await ref.read(databaseProvider).updateTranscript(id, transcript);
     if (mounted) {
       setState(() {
         recording = false;
@@ -64,6 +68,12 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
         busy = false;
       });
     }
+  }
+
+  @override
+  void dispose() {
+    title.dispose();
+    super.dispose();
   }
 
   @override
@@ -118,14 +128,16 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
                     FilledButton.icon(
                       onPressed: busy ? null : _stop,
                       icon: const Icon(Icons.stop),
-                      label: Text(busy ? 'Saving…' : 'Stop and transcribe'),
+                      label: Text(busy ? 'Saving…' : 'Stop recording'),
                     ),
                   ],
                 ),
               if (!recording && sessionId != null)
                 const Padding(
                   padding: EdgeInsets.only(top: 16),
-                  child: Text('Fake recording saved with a demo transcript.'),
+                  child: Text(
+                    'Recording saved. Audio segments are in the library.',
+                  ),
                 ),
             ],
           ),

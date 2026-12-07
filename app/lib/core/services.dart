@@ -57,11 +57,15 @@ abstract interface class ModelManager {
 
 abstract interface class ExportService {
   Future<String> exportSession(int sessionId);
+  Future<String> exportLibrary();
 }
 
 abstract interface class WipeService {
   Future<void> wipe();
 }
+
+/// Engines register a close-and-wait action before their files can be removed.
+final List<Future<void> Function()> wipeCloseHooks = [];
 
 /// Prevents a late or cancelled model check from publishing Ready.
 class PreflightStateMachine {

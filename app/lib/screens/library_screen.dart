@@ -102,7 +102,24 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   Widget build(BuildContext context) {
     final database = ref.watch(databaseProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Scribe Goblin')),
+      appBar: AppBar(
+        title: const Text('Scribe Goblin'),
+        actions: [
+          IconButton(
+            tooltip: 'Export library',
+            onPressed: () async {
+              final message = await ref
+                  .read(exportServiceProvider)
+                  .exportLibrary();
+              if (context.mounted) {
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(SnackBar(content: Text(message)));
+              }
+            },
+            icon: const Icon(Icons.ios_share),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _create,
         icon: const Icon(Icons.add),

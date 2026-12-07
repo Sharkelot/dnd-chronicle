@@ -1,6 +1,10 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import 'dart:io';
+
+import 'package:path_provider/path_provider.dart';
+
 part 'database.g.dart';
 
 class Sessions extends Table {
@@ -74,11 +78,19 @@ class AppDatabase extends _$AppDatabase {
         SessionsCompanion(title: Value(title.trim())),
       );
 
-  Future<void> deleteSession(int id) => transaction(() async {
-    await (delete(segments)..where((row) => row.sessionId.equals(id))).go();
-    await (delete(playerNotes)..where((row) => row.sessionId.equals(id))).go();
-    await (delete(sessions)..where((row) => row.id.equals(id))).go();
-  });
+  Future<void> deleteSession(int id) async {
+    final folder = Directory(
+      '${(await getApplicationSupportDirectory()).path}/sessions/$id',
+    );
+    if (await folder.exists()) await folder.delete(recursive: true);
+    await transaction(() async {
+      await (delete(segments)..where((row) => row.sessionId.equals(id))).go();
+      await (delete(
+        playerNotes,
+      )..where((row) => row.sessionId.equals(id))).go();
+      await (delete(sessions)..where((row) => row.id.equals(id))).go();
+    });
+  }
 
   Stream<Session?> watchSession(int id) =>
       (select(sessions)..where((row) => row.id.equals(id))).watchSingleOrNull();
@@ -139,6 +151,28 @@ class AppDatabase extends _$AppDatabase {
       (update(sessions)..where((row) => row.id.equals(sessionId))).write(
         SessionsCompanion(status: Value(status)),
       );
+
+  Future<void> saveSegment(SegmentsCompanion segment) async {
+    await transaction(() async {
+      final existing =
+          await (select(segments)..where(
+                (row) =>
+                    row.sessionId.equals(segment.sessionId.value) &
+                    row.index.equals(segment.index.value),
+              ))
+              .getSingleOrNull();
+      if (existing != null) return;
+      await into(segments).insert(segment);
+      final end = segment.startOffsetMs.value + segment.durationMs.value;
+      final session = await (select(
+        sessions,
+      )..where((row) => row.id.equals(segment.sessionId.value))).getSingle();
+      if (end > session.durationMs) {
+        await (update(sessions)..where((row) => row.id.equals(session.id)))
+            .write(SessionsCompanion(durationMs: Value(end)));
+      }
+    });
+  }
 
   Future<void> savePlayerNote(
     int sessionId,

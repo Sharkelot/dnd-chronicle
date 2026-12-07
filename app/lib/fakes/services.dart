@@ -88,6 +88,8 @@ class FakeExportService implements ExportService {
   @override
   Future<String> exportSession(int sessionId) async =>
       'Session $sessionId exported';
+  @override
+  Future<String> exportLibrary() async => 'Library exported';
 }
 
 class FakeWipeService implements WipeService {

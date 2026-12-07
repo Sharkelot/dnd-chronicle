@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,14 +12,18 @@ import 'screens/library_screen.dart';
 import 'screens/recording_screen.dart';
 import 'screens/settings_screen.dart';
 import 'settings/settings_store.dart';
+import 'recording/recorder_controller.dart';
+import 'data_control/data_services.dart';
 
 final databaseProvider = Provider((ref) => AppDatabase());
 T _fake<T>(T value) => kDebugMode
     ? value
     : throw UnsupportedError('Native service arrives in a later phase');
-final recorderProvider = Provider<RecorderController>(
-  (ref) => _fake(FakeRecorderController()),
-);
+final recorderProvider = Provider<RecorderController>((ref) {
+  final controller = NativeRecorderController(ref.watch(databaseProvider));
+  ref.onDispose(() => unawaited(controller.dispose()));
+  return controller;
+});
 final transcriberProvider = Provider<Transcriber>(
   (ref) => _fake(FakeTranscriber()),
 );
@@ -28,10 +34,11 @@ final modelManagerProvider = Provider<ModelManager>(
   (ref) => _fake(FakeModelManager()),
 );
 final exportServiceProvider = Provider<ExportService>(
-  (ref) => _fake(FakeExportService()),
+  (ref) => AppExportService(ref.watch(databaseProvider)),
 );
 final wipeServiceProvider = Provider<WipeService>(
-  (ref) => _fake(FakeWipeService()),
+  (ref) =>
+      AppWipeService(ref.watch(databaseProvider), const FlutterSecureStorage()),
 );
 final settingsProvider = Provider(
   (ref) => SettingsStore(const FlutterSecureStorage()),
