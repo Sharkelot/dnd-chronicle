@@ -18,6 +18,7 @@ Pod::Spec.new do |s|
   s.script_phase = {
     :name => 'Build pinned llama.cpp',
     :execution_position => :before_compile,
+    :output_files => ['$(CONFIGURATION_BUILD_DIR)/libsg_llama.a'],
     :script => <<-'SCRIPT'
 set -eu
 SRC="$DERIVED_FILE_DIR/sg_llama_src"
