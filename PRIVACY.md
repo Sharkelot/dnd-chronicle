@@ -1,4 +1,4 @@
-# D&D Chronicle — Privacy
+# Scribe Goblin — Privacy
 
 Short version: **everything stays on your phone.** In the default local mode your audio, transcripts and notes
 **never leave the device**. There is no account, no server of ours, and no analytics, telemetry, advertising or
@@ -6,13 +6,13 @@ crash reporting of any kind.
 
 ## What is stored, and where
 
-All of it is in the app's private storage (`/data/data/com.dndchronicle/`), which other apps can't read.
+All of it is in the app's private storage (`/data/data/com.scribegoblin/`), which other apps can't read.
 
 | Data | Location | Format |
 |---|---|---|
 | Session audio | `files/sessions/<session id>/seg_NNN.m4a` | AAC, 10-minute segments |
-| Sessions, participants, transcripts, session notes, per-player notes | `databases/chronicle.db` | SQLite (Room) |
-| Settings: local/cloud mode, cloud base URL, **API key**, model names | `shared_prefs/chronicle-settings.xml` | Encrypted with EncryptedSharedPreferences (AES-256-GCM values, AES-256-SIV keys), with the master key held in the Android Keystore. Never stored in plain text and never logged |
+| Sessions, participants, transcripts, session notes, per-player notes | `databases/scribe-goblin.db` | SQLite (Room) |
+| Settings: local/cloud mode, cloud base URL, **API key**, model names | `shared_prefs/scribe-goblin-settings.xml` | Encrypted with EncryptedSharedPreferences (AES-256-GCM values, AES-256-SIV keys), with the master key held in the Android Keystore. Never stored in plain text and never logged |
 | Downloaded models | `files/models/` (Vosk speech model, `llm.task` notes model) | Public model files, no personal data |
 
 Android backup is disabled (`allowBackup=false`, and the data-extraction rules exclude everything), so none of this goes to Google

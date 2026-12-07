@@ -7,14 +7,14 @@ plugins {
 }
 
 android {
-    namespace = "com.dndchronicle"
+    namespace = "com.scribegoblin"
     compileSdk = 35
     defaultConfig {
-        applicationId = "com.dndchronicle"
+        applicationId = "com.scribegoblin"
         minSdk = 28
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0-beta"
+        versionCode = 2
+        versionName = "0.2.0-beta"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // MediaPipe LLM Inference ships arm64 only; also keeps the APK small.
         // Emulator testing: -Pabis=arm64-v8a,x86_64 (Vosk has x86_64 libs; local notes stay arm64-only).

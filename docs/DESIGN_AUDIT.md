@@ -1,4 +1,4 @@
-# D&D Chronicle — Design & Functional Audit (Phase 1)
+# Scribe Goblin — Design & Functional Audit (Phase 1)
 
 Date: 2026-12-06 · Auditor: qwen (worker) · Scope: `app/src/main` (~3.3K lines) audited against
 `docs/DESIGN_AND_TESTING_STANDARDS.md` (criteria pulled from the fetched sources listed there).

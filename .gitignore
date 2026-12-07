@@ -9,3 +9,4 @@ captures/
 .coding-brain/
 # Phase 6 real-audio QA clips: internal only, never commit or redistribute
 qa-audio/
+__pycache__/

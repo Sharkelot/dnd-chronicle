@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluate a D&D Chronicle e2e run with the local Gemma judges."""
+"""Evaluate a Scribe Goblin e2e run with the local Gemma judges."""
 from __future__ import annotations
 
 import argparse
@@ -16,7 +16,7 @@ RUBRIC_VERSION = "dnd-chronicle-e2e-rubric/1"
 PROMPT_VERSION = "dnd-chronicle-e2e-prompts/2"
 TEXT_URL = "http://127.0.0.1:18080"
 VISION_URL = "http://127.0.0.1:18082"
-APP_DESCRIPTION = "D&D Chronicle is a local-first Android tabletop session recorder. It records segmented audio, manages sessions, transcribes locally with Vosk or optionally through a configured cloud endpoint, generates structured session/player notes locally or through cloud, exports chosen data, and supports deleting sessions or wiping all app data. No telemetry."
+APP_DESCRIPTION = "Scribe Goblin is a local-first Android tabletop session recorder for D&D 5e/5.5 sessions. It records segmented audio, manages sessions, transcribes locally with Vosk or optionally through a configured cloud endpoint, generates structured session/player notes locally or through cloud, exports chosen data, and supports deleting sessions or wiping all app data. No telemetry."
 REQUIRED_FLOWS = {
     "launch": ("launch", "open app", "mainactivity"),
     "session_create": ("create", "new session"),
@@ -255,7 +255,7 @@ def run_evaluation(run: Path, out: Path | None = None):
     dest = run / "evaluation"
     dest.mkdir(parents=True, exist_ok=True)
     (dest / "evaluation.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
-    md = ["# D&D Chronicle e2e evaluation", "", f"Run: `{manifest.get('run_id', run.name)}` · Judge: `{text_model}` · Vision: `{vision_model}`", "", "## Coverage", "", "| Flow | Deterministic | Judge view |", "|---|---|---|"]
+    md = ["# Scribe Goblin e2e evaluation", "", f"Run: `{manifest.get('run_id', run.name)}` · Judge: `{text_model}` · Vision: `{vision_model}`", "", "## Coverage", "", "| Flow | Deterministic | Judge view |", "|---|---|---|"]
     for flow, item in coverage.items():
         md.append(f"| {flow} | {'passed' if item['passed'] else 'failed' if item['exercised'] else 'not exercised'} ({len(item['tests'])}) | see rubric |")
     md += ["", "## Tests", "", "| Test | Runner | Judge | Rationale |", "|---|---|---|---|"]

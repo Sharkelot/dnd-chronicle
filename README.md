@@ -1,8 +1,15 @@
-# D&D Chronicle (beta 0.1.0)
+# Scribe Goblin (beta 0.2.0)
 
-Android app that records long D&D sessions, transcribes them and writes notes for the whole session plus
-per-player notes. **Local-first:** it works out of the box with no account and no API keys, and in the default
-local mode your audio, transcripts and notes never leave your device. See [PRIVACY.md](PRIVACY.md).
+Scribe Goblin — record your D&D 5e/5.5 sessions; tabletop RPG session notes. It records long sessions,
+transcribes them and writes notes for the whole session plus per-player notes. **Local-first:** it works out
+of the box with no account and no API keys, and in the default local mode your audio, transcripts and notes
+never leave your device. See [PRIVACY.md](PRIVACY.md).
+
+## Release notes 0.2.0-beta
+
+- Renamed to **Scribe Goblin** (from D&D Chronicle).
+- **BREAKING:** new application id `com.scribegoblin` — sideloaded 0.1.0 betas must be uninstalled and
+  reinstalled. App data does not carry over, so export anything you want to keep before upgrading.
 
 ## Features
 
@@ -151,7 +158,7 @@ Design and audit docs: [standards](docs/DESIGN_AND_TESTING_STANDARDS.md), [audit
 
 ## Project layout
 
-`app/src/main/java/com/dndchronicle/`: `record/` (recording service), `transcribe/` (Vosk, OpenAI, transcription
+`app/src/main/java/com/scribegoblin/`: `record/` (recording service), `transcribe/` (Vosk, OpenAI, transcription
 service), `notes/` (local and cloud LLM clients, map-reduce notes pipeline), `models/` (model downloads),
 `data/` (Room), `settings/` (encrypted settings), `export/` (zip export), `ui/` (Compose screens).
 

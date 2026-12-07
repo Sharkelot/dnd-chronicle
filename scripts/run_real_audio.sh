@@ -48,27 +48,27 @@ while (( SECONDS < BOOT_DEADLINE )) && [[ "$("$ADB" -s "$SERIAL" shell getprop s
 ./gradlew assembleDebug assembleDebugAndroidTest -Pabis=arm64-v8a,x86_64 >"$RUN/gradle.log" 2>&1
 "$ADB" install -r app/build/outputs/apk/debug/app-debug.apk >>"$RUN/gradle.log"
 "$ADB" install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk >>"$RUN/gradle.log"
-"$ADB" shell pm grant com.dndchronicle android.permission.RECORD_AUDIO
+"$ADB" shell pm grant com.scribegoblin android.permission.RECORD_AUDIO
 "$ADB" shell mkdir -p /data/local/tmp/dnd-real-audio/model /data/local/tmp/dnd-real-audio/input
 "$ADB" push "$MODEL_DIR/." /data/local/tmp/dnd-real-audio/model/ >/dev/null
 "$ADB" push "$RUN/input.m4a" /data/local/tmp/dnd-real-audio/input/input.m4a >/dev/null
-"$ADB" shell run-as com.dndchronicle mkdir -p files/models/vosk-small-en files/real-audio
-"$ADB" shell run-as com.dndchronicle cp -r /data/local/tmp/dnd-real-audio/model/. files/models/vosk-small-en/
-"$ADB" shell run-as com.dndchronicle cp /data/local/tmp/dnd-real-audio/input/input.m4a files/real-audio/input.m4a
-"$ADB" shell run-as com.dndchronicle rm -rf files/real-audio/output
+"$ADB" shell run-as com.scribegoblin mkdir -p files/models/vosk-small-en files/real-audio
+"$ADB" shell run-as com.scribegoblin cp -r /data/local/tmp/dnd-real-audio/model/. files/models/vosk-small-en/
+"$ADB" shell run-as com.scribegoblin cp /data/local/tmp/dnd-real-audio/input/input.m4a files/real-audio/input.m4a
+"$ADB" shell run-as com.scribegoblin rm -rf files/real-audio/output
 DURATION_MS="$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$RUN/input.m4a" | awk '{printf "%d",$1*1000}')"
 "$ADB" logcat -c
 if ! timeout 30m "$ADB" -s "$SERIAL" shell am instrument -w \
-  -e class com.dndchronicle.e2e.RealAudioTest \
+  -e class com.scribegoblin.e2e.RealAudioTest \
   -e durationMs "$DURATION_MS" \
   -e participants Player1:Aria%0APlayer2:Bram \
-  com.dndchronicle.test/androidx.test.runner.AndroidJUnitRunner >"$RUN/test.log" 2>&1; then
+  com.scribegoblin.test/androidx.test.runner.AndroidJUnitRunner >"$RUN/test.log" 2>&1; then
   cat "$RUN/test.log"
   "$ADB" logcat -d -v threadtime >"$RUN/logcat.txt" 2>&1 || true
   exit 1
 fi
 cat "$RUN/test.log"
-"$ADB" pull /sdcard/Android/data/com.dndchronicle/files/real-audio/output "$RUN/" >/dev/null
+"$ADB" pull /sdcard/Android/data/com.scribegoblin/files/real-audio/output "$RUN/" >/dev/null
 cat >"$RUN/manifest.json" <<EOF
 {
   "schema": "dnd-chronicle-real-audio/1",
