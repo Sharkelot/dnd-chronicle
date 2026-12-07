@@ -12,9 +12,9 @@ Pod::Spec.new do |s|
   s.platform = :ios, '17.0'
   s.frameworks = 'Accelerate', 'Metal', 'MetalKit'
   s.pod_target_xcconfig = {
-    'HEADER_SEARCH_PATHS' => '$(inherited) "$(DERIVED_FILE_DIR)/sg_whisper_src/include"',
-    'OTHER_LDFLAGS' => '$(inherited) "$(PODS_CONFIGURATION_BUILD_DIR)/libsg_whisper.a"'
+    'HEADER_SEARCH_PATHS' => '$(inherited) "$(DERIVED_FILE_DIR)/sg_whisper_src/include"'
   }
+  s.user_target_xcconfig = { 'OTHER_LDFLAGS' => '$(inherited) "$(PODS_CONFIGURATION_BUILD_DIR)/libsg_whisper.a"' }
   s.script_phase = {
     :name => 'Build pinned whisper.cpp',
     :execution_position => :before_compile,
