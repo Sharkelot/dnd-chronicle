@@ -2,7 +2,7 @@ package com.scribegoblin.models
 
 import android.content.Context
 import android.util.Log
-import com.google.mediapipe.tasks.genai.llminference.LlmInference
+import com.scribegoblin.notes.LocalLlmClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -29,7 +30,7 @@ data class DownloadState(
 /**
  * Downloads and unpacks the on-device models:
  *  - Vosk small English model (~40 MB zip) -> filesDir/models/vosk-small-en/
- *  - MediaPipe LLM .task file (~1.6 GB)    -> filesDir/models/llm.task
+ *  - llama.cpp GGUF notes model (~1.1 GB)  -> filesDir/models/llm.gguf
  * Downloads resume via HTTP Range when a .part file exists.
  */
 class ModelManager(
@@ -39,7 +40,7 @@ class ModelManager(
 ) {
     val modelsDir = File(context.filesDir, "models")
     val voskDir = File(modelsDir, "vosk-small-en")
-    val llmFile = File(modelsDir, "llm.task")
+    val llmFile = File(modelsDir, "llm.gguf")
 
     private val _voskState = MutableStateFlow(DownloadState())
     val voskState: StateFlow<DownloadState> = _voskState.asStateFlow()
@@ -57,6 +58,8 @@ class ModelManager(
         get() = llmFile.isFile && llmState.value.done
 
     init {
+        File(modelsDir, "llm.task").delete()
+        File(modelsDir, "llm.task.part").delete()
         if (llmFile.isFile && llmFile.length() > 0) {
             _llmState.value = DownloadState(active = true)
             llmJob = scope.launch(Dispatchers.IO) { preflightLlm() }
@@ -81,7 +84,7 @@ class ModelManager(
         if (llmJob?.isActive == true) return
         if (!llmReady) llmFile.delete()
         llmJob = scope.launch {
-            download(LLM_URL, File(modelsDir, "llm.task.part"), _llmState) { check(preflightLlm()) { LLM_ERROR } }
+            download(LLM_URL, File(modelsDir, "llm.gguf.part"), _llmState) { check(preflightLlm()) { LLM_ERROR } }
         }
     }
 
@@ -95,7 +98,7 @@ class ModelManager(
     fun cancelLlmDownload() {
         llmJob?.cancel()
         llmJob = null
-        File(modelsDir, "llm.task.part").delete()
+        File(modelsDir, "llm.gguf.part").delete()
         _llmState.value = DownloadState()
     }
 
@@ -169,10 +172,10 @@ class ModelManager(
 
     private fun preflightLlm(): Boolean {
         try {
-            LlmInference.createFromOptions(
-                context,
-                LlmInference.LlmInferenceOptions.builder().setModelPath(llmFile.absolutePath).build(),
-            ).close()
+            runBlocking {
+                val client = LocalLlmClient(context, llmFile.absolutePath)
+                try { client.preflight() } finally { client.close() }
+            }
             _llmState.value = DownloadState(done = true, bytesDownloaded = llmFile.length(), totalBytes = llmFile.length())
             return true
         } catch (e: Exception) {
@@ -228,10 +231,11 @@ class ModelManager(
         const val LLM_ERROR = "The notes model could not start. Retry, download it again, or switch Notes to Cloud in Settings."
         // Pinned hashes: the app loads these files into native code, so only accept the exact bytes we tested.
         const val VOSK_SHA256 = "30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498"
-        const val LLM_SHA256 = "82968d0a6c3872cf016fdbcfc591571605f4c7fd2b0f64d2533df502cc6596b3"
+        const val LLM_SHA256 = "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
+        const val LLM_SIZE = 1_117_320_736L
         const val VOSK_URL = "https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip"
         const val LLM_URL =
-            "https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/resolve/60257f9f1d00ca1f24cc5ce3b829b4139be1ca2b/" +
-                "Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.task"
+            "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/" +
+                "qwen2.5-1.5b-instruct-q4_k_m.gguf"
     }
 }
