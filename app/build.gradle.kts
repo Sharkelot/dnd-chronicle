@@ -18,10 +18,10 @@ android {
         versionCode = 3
         versionName = "0.2.1-beta"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        // MediaPipe LLM Inference ships arm64 only; also keeps the APK small.
-        // Emulator testing: -Pabis=arm64-v8a,x86_64 (Vosk has x86_64 libs; local notes stay arm64-only).
-        ndk { abiFilters += (providers.gradleProperty("abis").orNull ?: "arm64-v8a").split(",") }
+        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
+    ndkVersion = "29.0.13113456"
+    externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.31.6" } }
     // Release signing comes from ~/.gradle/gradle.properties (never committed). Falls back to debug signing.
     signingConfigs {
         create("release") {
@@ -69,9 +69,8 @@ dependencies {
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
-    // On-device pipeline (no NDK build needed): Vosk STT + MediaPipe LLM Inference. Models are downloaded at runtime.
+    // On-device pipeline: Vosk STT + llama.cpp local notes. Models are downloaded at runtime.
     implementation("com.alphacephei:vosk-android:0.3.47")
-    implementation("com.google.mediapipe:tasks-genai:0.10.20")
     testImplementation("junit:junit:4.13.2")
     // Only for the on-device Vosk check (VoskOnDeviceTest); not shipped in the app.
     androidTestImplementation("androidx.test:runner:1.6.2")
