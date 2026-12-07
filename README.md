@@ -49,7 +49,7 @@ under CC-BY-4.0. The app includes this required attribution:
 
 > This work includes material from the System Reference Document 5.2 (“SRD 5.2”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
-Glossary terms from SRD 5.2 use short original definitions where available (`def_source: original`); spell and monster entries remain bare names. Proper nouns are bare names for transcription support; the pack contains no copied lore descriptions or branded imagery. The notes digest includes `term: definition` hints for matching defined terms within its input budget. Rebuild and validate it with `python3 scripts/knowledge_pack/build.py`; see [the knowledge-pack notes](docs/knowledge-pack/README.md) for the source hash and checks.
+The pack contains vocabulary from the official [System Reference Document 5.2](https://www.dndbeyond.com/srd), licensed under CC-BY-4.0. Its SRD attribution appears in the app. The app uses glossary terms as notes-prompt hints and offers transcript suggestions for review; suggestions never apply automatically.
 
 ### Local vs cloud quality (the tradeoff)
 
@@ -110,72 +110,30 @@ is fine for beta sideloading but not for Play. `*.jks` and `*.keystore` are git-
 
 ## Testing
 
-One command each (run them one at a time: the e2e script builds the emulator variant, and a parallel
-`./gradlew assembleDebug` would overwrite it with the arm64-only APK):
+Public verification commands:
 
 ```sh
-./gradlew testDebugUnitTest           # JVM unit tests (chunking, notes reduce, orphan segments)
-./scripts/run_e2e.sh                  # instrumented e2e suite on the AVD `chronicle34`
-python3 scripts/evaluate_e2e.py       # Gemma 4 judge over build/e2e-artifacts/latest
+./gradlew assembleDebug
+./gradlew testDebugUnitTest
+./scripts/run_e2e.sh
 ```
 
-**E2E suite** (`app/src/androidTest/`, `scripts/run_e2e.sh`). It boots the headless API 34 x86_64 AVD `chronicle34`
-if no emulator is online, starts a mock OpenAI-compatible server on the host (`scripts/mock_openai.py`, reached
-from the emulator at `10.0.2.2`), downloads the pinned Vosk model once to `~/.cache/dnd-chronicle/` (SHA-256 checked),
-generates the spoken test clips, and runs `connectedDebugAndroidTest -Pabis=arm64-v8a,x86_64`. It covers:
-- launch
-- session create, rename and delete
-- recording start/pause/resume/stop, with the saved segment checked in the DB and on screen
-- transcription through a test-double `Transcriber`
-- cloud notes against the mock server
-- export: the picker launch and the zip contents
-- wipe
-- the real Vosk native path (`VoskOnDeviceTest`)
+The instrumented end-to-end suite runs on the `chronicle34` emulator and uses `scripts/mock_openai.py` for
+cloud-mode tests. The emulator test build includes x86_64 because Vosk's arm64 code crashes under ARM translation;
+MediaPipe local notes are arm64-only and are not covered by emulator tests.
 
-Output goes to `build/e2e-artifacts/<timestamp>/` (`latest` symlink): JUnit XML, screenshots, logcat, gradle and mock
-logs, and `manifest.json` (per-test verdict, duration, artifact paths). The exit code is the test result. Vosk's arm64
-code crashes under the emulator's ARM translation, hence the x86_64 libs in the test build. MediaPipe local notes are
-arm64-only and are **not** tested on the emulator; test them on a phone.
-
-**Gemma evaluation** (`scripts/evaluate_e2e.py`). It reads a run's manifest and artifacts. The local vision judge
-(`gemma-4-e4b-it-vision`, `127.0.0.1:18082`) describes the downscaled screenshots. The text judge (`gemma-4-e4b-it`,
-`127.0.0.1:18080`) then gets the rubric, the app description, the per-test evidence and those observations, and returns
-per-test verdicts with cited artifacts, rubric scores and an overall score. Settings: temperature 0, sequential
-requests, and the rubric/prompt version is recorded.
-It also computes a deterministic flow-coverage table (test → flow map); treat that table as ground truth, since the
-4B judge's prose can be repetitive. Output: `<run>/evaluation/evaluation.{json,md}`. A sample from a real run is in
-[docs/e2e-eval-sample.md](docs/e2e-eval-sample.md). The judge services are shared, so do not run the evaluator in a loop.
-
-### Real-audio QA test
-
-This internal-only test uses a 10-minute D&D actual-play clip to exercise AAC decode, local Vosk transcription,
-and cloud notes through the app's real `TranscriptionService`. The audio and full captions stay in ignored
-`qa-audio/`; do not commit or redistribute them. For the documented clip, download the 10–20 minute section
-and its English captions with `yt-dlp`:
-
-```sh
-mkdir -p qa-audio
-yt-dlp --no-update -f bestaudio --download-sections '*00:10:00-00:20:00' --extract-audio --audio-format m4a -o 'qa-audio/real-dnd.%(ext)s' 'https://www.youtube.com/watch?v=jL1xWl7udUk'
-yt-dlp --no-update --skip-download --write-auto-subs --sub-langs en-orig --sub-format vtt -o 'qa-audio/%(id)s.%(ext)s' 'https://www.youtube.com/watch?v=jL1xWl7udUk'
-```
-
-Then run and evaluate:
-
-```sh
-./scripts/run_real_audio.sh
-./scripts/evaluate_real_audio.py build/real-audio/latest --captions qa-audio/jL1xWl7udUk.en-orig.vtt --start 600 --end 1200
-```
-
-The run artifacts are written under `build/real-audio/<timestamp>/`. This focused class is excluded from
-`scripts/run_e2e.sh` by the `RealAudioOnly` instrumentation annotation filter; it is not a skipped default test.
-
-Design and audit docs: [standards](docs/DESIGN_AND_TESTING_STANDARDS.md), [audit + fix log](docs/DESIGN_AUDIT.md), [real-audio QA results](docs/real-audio-test.md).
+QA/evaluation methodology—including the Gemma judge harness, real-audio QA, design audit, and knowledge-pack
+curation—lives in a private companion repository, available to beta testers on request.
 
 ## Project layout
 
 `app/src/main/java/com/scribegoblin/`: `record/` (recording service), `transcribe/` (Vosk, OpenAI, transcription
 service), `notes/` (local and cloud LLM clients, map-reduce notes pipeline), `models/` (model downloads),
 `data/` (Room), `settings/` (encrypted settings), `export/` (zip export), `ui/` (Compose screens).
+
+## License
+
+Source public for audit; [PolyForm Noncommercial 1.0.0](LICENSE) — build your own, do not copy ours.
 
 ## Not in this beta
 

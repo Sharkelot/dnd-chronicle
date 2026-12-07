@@ -19,7 +19,6 @@ mkdir -p build/e2e-artifacts
 rm -rf app/build/outputs/androidTest-results/connected
 PORT="$(python3 -c 'import socket;s=socket.socket();s.bind(("",0));print(s.getsockname()[1]);s.close()')"
 COMMAND="./gradlew connectedDebugAndroidTest -Pabis=arm64-v8a,x86_64 -Pandroid.testInstrumentationRunnerArguments.mockPort=$PORT"
-COMMAND+=" -Pandroid.testInstrumentationRunnerArguments.notAnnotation=com.scribegoblin.e2e.RealAudioOnly"
 if [[ -n "${E2E_CLASS:-}" ]]; then COMMAND+=" -Pandroid.testInstrumentationRunnerArguments.class=$E2E_CLASS"; fi
 python3 scripts/mock_openai.py "$PORT" "$RUN/screenshots" >"$RUN/mock_openai.log" 2>&1 & MOCK_PID=$!
 
