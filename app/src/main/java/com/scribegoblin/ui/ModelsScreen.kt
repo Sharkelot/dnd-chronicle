@@ -55,7 +55,7 @@ fun ModelsScreen(container: AppContainer, nav: NavController) {
             ModelCard(
                 title = "Notes model (Qwen2.5 1.5B)",
                 description =
-                    "~1.6 GB. Used to generate session and player notes on-device. " +
+                    "~1.1 GB. Used to generate session and player notes on-device. " +
                         "Large download — Wi-Fi recommended.",
                 ready = container.models.llmReady,
                 state = llmState,

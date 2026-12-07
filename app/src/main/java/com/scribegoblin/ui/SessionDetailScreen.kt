@@ -224,7 +224,7 @@ fun SessionDetailScreen(container: AppContainer, sessionId: Long, nav: NavContro
                             TranscriptionService.start(context, sessionId)
                         } else {
                             modelBlock = if (settings.notesMode == Mode.LOCAL) {
-                                "The on-device notes model (~1.6 GB) is not downloaded yet."
+                                "The on-device notes model (~1.1 GB) is not downloaded yet."
                             } else {
                                 "Cloud notes need a base URL and API key in Settings."
                             }
