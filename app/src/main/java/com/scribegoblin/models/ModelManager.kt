@@ -11,8 +11,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.currentCoroutineContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
@@ -43,7 +43,7 @@ class ModelManager(
     private val context: Context,
     private val http: OkHttpClient,
     private val scope: CoroutineScope,
-    private val llmPreflight: (() -> Boolean)? = null,
+    private val llmPreflight: (suspend () -> Boolean)? = null,
 ) {
     val modelsDir = File(context.filesDir, "models")
     val voskDir = File(modelsDir, "vosk-small-en")
@@ -91,10 +91,11 @@ class ModelManager(
 
     fun startLlmDownload() {
         if (llmJob?.isActive == true) return
+        llmJob?.cancel()
+        llmJob = null
         if (!llmReady) llmFile.delete()
         llmJob = scope.launch {
             download(LLM_URL, File(modelsDir, "llm.gguf.part"), _llmState) {
-                _llmState.value = _llmState.value.checking()
                 check(runLlmPreflight()) { LLM_ERROR }
             }
         }
@@ -102,14 +103,18 @@ class ModelManager(
 
     fun retryLlmPreflight() {
         if (llmJob?.isActive == true || !llmFile.isFile) return
+        llmJob?.cancel()
+        llmJob = null
         _llmState.value = DownloadState(bytesDownloaded = llmFile.length(), totalBytes = llmFile.length()).checking()
         llmJob = scope.launch(Dispatchers.IO) { runLlmPreflight() }
     }
 
-    private fun runLlmPreflight(): Boolean {
+    private suspend fun runLlmPreflight(): Boolean {
+        val job = currentCoroutineContext()[Job] ?: return false
+        if (job !== llmJob || !job.isActive) return false
         _llmState.value = _llmState.value.checking()
         val ready = llmPreflight?.invoke() ?: preflightLlm()
-        _llmState.value = _llmState.value.preflightResult(ready, llmFile.length())
+        if (job === llmJob && job.isActive) _llmState.value = _llmState.value.preflightResult(ready, llmFile.length())
         return ready
     }
 
@@ -128,6 +133,8 @@ class ModelManager(
     }
 
     fun wipe() {
+        llmJob?.cancel()
+        llmJob = null
         modelsDir.deleteRecursively()
         _voskState.value = DownloadState()
         _llmState.value = DownloadState()
@@ -137,7 +144,7 @@ class ModelManager(
         url: String,
         part: File,
         state: MutableStateFlow<DownloadState>,
-        postProcess: (File) -> Unit,
+        postProcess: suspend (File) -> Unit,
     ) = withContext(Dispatchers.IO) {
         modelsDir.mkdirs()
         state.value = DownloadState(active = true)
@@ -195,21 +202,17 @@ class ModelManager(
         }
     }
 
-    private fun preflightLlm(): Boolean {
+    private suspend fun preflightLlm(): Boolean {
         try {
-            runBlocking {
-                val client = LocalLlmClient(context, llmFile.absolutePath)
-                try { client.preflight() } finally { client.close() }
-            }
-            _llmState.value = DownloadState(done = true, bytesDownloaded = llmFile.length(), totalBytes = llmFile.length())
+            val client = LocalLlmClient(context, llmFile.absolutePath)
+            try { client.preflight() } finally { client.close() }
             return true
         } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
             Log.w(TAG, "notes model preflight failed", e)
-            _llmState.value = DownloadState(error = LLM_ERROR)
             return false
         } catch (e: LinkageError) {
             Log.w(TAG, "notes model runtime unavailable", e)
-            _llmState.value = DownloadState(error = LLM_ERROR)
             return false
         }
     }
