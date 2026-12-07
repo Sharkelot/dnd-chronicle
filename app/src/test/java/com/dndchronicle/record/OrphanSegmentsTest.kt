@@ -2,6 +2,7 @@ package com.dndchronicle.record
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.dndchronicle.data.SegmentEntity
 
 class OrphanSegmentsTest {
 
@@ -29,5 +30,11 @@ class OrphanSegmentsTest {
             findOrphanSegmentNames(listOf("notes.txt", "seg_.m4a", "seg_x.m4a", "SEG_000.M4A"), emptyList()),
         )
         assertEquals(emptyList<String>(), findOrphanSegmentNames(emptyList(), emptyList()))
+    }
+
+    @Test
+    fun offsetAdvancesAcrossRowsInsertedDuringReconciliation() {
+        val inserted = SegmentEntity(sessionId = 1, index = 1, filePath = "/x/seg_001.m4a", startOffsetMs = 1000, durationMs = 2000)
+        assertEquals(3000L, segmentStartOffset(listOf(inserted), 2))
     }
 }

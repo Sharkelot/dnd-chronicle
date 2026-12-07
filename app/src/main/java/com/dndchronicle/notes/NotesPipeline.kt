@@ -15,7 +15,9 @@ class NotesPipeline(
     data class Result(val sessionNotes: String, val playerNotes: Map<String, String>)
 
     suspend fun generate(transcript: String, participants: List<String>): Result {
-        val chunks = chunkTranscript(transcript, chunkBytes)
+        val mapBytes = maxInputBytes - renderedBytes(MAP_SYSTEM, mapPrompt("", participants))
+        require(mapBytes > 0) { "Participants exceed the notes input budget" }
+        val chunks = chunkTranscript(transcript, minOf(chunkBytes, mapBytes))
         var bullets = mutableListOf<String>()
         for (chunk in chunks) {
             bullets += bulletize(chunk, participants)
@@ -24,8 +26,12 @@ class NotesPipeline(
         // A verbose model can fail to shrink; instead of failing the run, stop after a
         // bounded number of rounds (or as soon as a round does not shrink) and truncate.
         var rounds = 0
+        val batchBytes = maxInputBytes - renderedBytes(MAP_SYSTEM, mapPrompt("", participants))
+        val reduceBytes = maxInputBytes - renderedBytes(REDUCE_SYSTEM, reducePrompt("", participants))
+        require(batchBytes > 0 && reduceBytes > 0) { "Participants exceed the notes input budget" }
+        bullets = bullets.flatMap { chunkTranscript(it, batchBytes) }.toMutableList()
         while (rounds < MAX_REDUCE_ROUNDS) {
-            val batches = reduceBatches(bullets, maxInputBytes)
+            val batches = reduceBatches(bullets, batchBytes)
             if (batches.size <= 1) break
             rounds++
             val next = mutableListOf<String>()
@@ -35,8 +41,16 @@ class NotesPipeline(
             if (next.sumOf { it.length } >= bullets.sumOf { it.length }) break
             bullets = next
         }
-        val facts = truncateToBytes(bullets.joinToString("\n"), maxInputBytes)
+        val fitted = mutableListOf<String>()
+        val leftover = mutableListOf<String>()
+        for (bullet in bullets) {
+            val candidate = (fitted + bullet).joinToString("\n")
+            if (candidate.utf8Size() <= reduceBytes) fitted += bullet else leftover += bullet
+        }
+        val facts = fitted.joinToString("\n")
         val sessionNotes = llm.complete(REDUCE_SYSTEM, reducePrompt(facts, participants))
+            .let { notes -> if (leftover.isEmpty()) notes else notes.trimEnd() +
+                "\n\n## Additional details (not condensed)\n" + leftover.joinToString("\n") }
         val playerNotes = LinkedHashMap<String, String>()
         for (participant in participants) {
             playerNotes[participant] = llm.complete(PLAYER_SYSTEM, playerPrompt(participant, facts))
@@ -88,6 +102,8 @@ class NotesPipeline(
                 "NPCs met, and open questions for next time."
     }
 }
+
+private fun renderedBytes(system: String, prompt: String): Int = "$system\n\n$prompt".toByteArray(Charsets.UTF_8).size
 
 private fun CharSequence.utf8Size(): Int = toString().toByteArray(Charsets.UTF_8).size
 

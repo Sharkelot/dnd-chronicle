@@ -1,6 +1,7 @@
 package com.dndchronicle.record
 
 import android.media.MediaMetadataRetriever
+import android.util.Log
 import com.dndchronicle.AppContainer
 import com.dndchronicle.data.SegmentEntity
 import java.io.File
@@ -28,23 +29,30 @@ suspend fun reconcileOrphanSegments(container: AppContainer, sessionId: Long) {
     val dbSegments = container.db.segmentDao().getBySession(sessionId)
     val orphanNames = findOrphanSegmentNames(files.map { it.name }, dbSegments.map { it.filePath })
     if (orphanNames.isEmpty()) return
-    val byIndex = dbSegments.sortedBy { it.index }
+    val byIndex = dbSegments.sortedBy { it.index }.toMutableList()
     for (name in orphanNames) {
         val index = SEGMENT_FILE.matchEntire(name)?.groupValues?.get(1)?.toIntOrNull() ?: continue
-        val startOffsetMs = byIndex
-            .filter { it.index < index }
-            .maxOfOrNull { it.startOffsetMs + it.durationMs } ?: 0L
-        container.db.segmentDao().insert(
-            SegmentEntity(
+        val startOffsetMs = segmentStartOffset(byIndex, index)
+        val file = File(dir, name)
+        val duration = mediaDurationMs(file)
+        if (duration <= 0) {
+            Log.w("OrphanSegments", "Skipping unreadable orphan segment $name")
+            continue
+        }
+        val segment = SegmentEntity(
                 sessionId = sessionId,
                 index = index,
-                filePath = File(dir, name).absolutePath,
+                filePath = file.absolutePath,
                 startOffsetMs = startOffsetMs,
-                durationMs = mediaDurationMs(File(dir, name)),
-            ),
-        )
+                durationMs = duration,
+            )
+        container.db.segmentDao().insert(segment)
+        byIndex += segment
     }
 }
+
+internal fun segmentStartOffset(segments: List<SegmentEntity>, index: Int): Long =
+    segments.filter { it.index < index }.maxOfOrNull { it.startOffsetMs + it.durationMs } ?: 0L
 
 private fun mediaDurationMs(file: File): Long = runCatching {
     val retriever = MediaMetadataRetriever()
