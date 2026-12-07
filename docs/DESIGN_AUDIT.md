@@ -153,15 +153,15 @@ All fixes verified with `./gradlew testDebugUnitTest assembleDebug` after each g
 
 | ID | Status | Commit / reason |
 |---|---|---|
-| F-01 | fixed | `afc594f` — `onTimeout` now cancels the run, restores status to RECORDED and posts "Stopped: Android time limit reached — tap Transcribe to continue" |
+| F-01 | fixed | `30708da` — timeout status recovery is conditional on TRANSCRIBING/GENERATING; completion removes the foreground notice before posting the explanation under notification 103 |
 | F-02 | fixed | `1232090` — editable text (notes, transcripts, player notes, participants, search query) uses `rememberSaveable` keyed by entity id |
-| F-03 | fixed | `99f5169` — `clearApplicationUserData()` return checked; in-app wipe fallback (DAO `deleteAll`, `SettingsStore.clear`, `ModelManager.wipe`, sessions+cache dirs) with user-facing result dialog; PRIVACY.md Keystore sentence corrected |
+| F-03 | fixed | `88ae81a` — fallback closes Room, deletes the database/WAL/SHM, encrypted settings and master key, and app data directories; failures are listed honestly and the app restarts after acknowledgement; `PRIVACY.md` documents both paths |
 | F-04 | fixed | `fb57a45` — exports run on `AppContainer.appScope` with application context; failure deletes the partial target via `DocumentsContract.deleteDocument` and shows a Snackbar; success shows a confirmation |
-| F-05 | fixed | `4f2a8c1` — `findOrphanSegmentNames` (pure, JVM-tested) + `reconcileOrphanSegments` run on record/resume open and on app-start crash recovery |
+| F-05 | fixed | `56e122f` — reconciliation advances offsets using rows inserted in the same pass and skips/logs files with unreadable or zero duration; offset progression is JVM-tested |
 | F-06 | deferred | needs device verification (background `startService` rejection when the FGS is already dead); not in Phase 2 scope |
-| F-07 | fixed | `53fe409` — reduce is bounded (`MAX_REDUCE_ROUNDS`) and truncates to the budget instead of throwing when output does not shrink |
-| F-08 | fixed | `53fe409` — chunks/batches measured in UTF-8 bytes (`CHUNK_BYTES_LOCAL=3000`), hard splits on code-point boundaries; multi-byte unit test added |
-| F-09 | fixed | `afc594f` — `ACTION_CANCEL` + notification "Cancel" action + Cancel button beside the progress bar; saved transcripts stay, status returns to RECORDED |
+| F-07 | fixed | `56e122f` — bounded reduce passes keep the final fitting facts and append all remaining facts verbatim under `Additional details (not condensed)` |
+| F-08 | fixed | `56e122f` — chunk budgets include system prompt, participants and framing against the 7000-byte local cap; oversized bullets split at UTF-8 code-point boundaries and prompts are tested |
+| F-09 | fixed | `30708da` — cancel state is set before launch; job completion always clears running/foreground state, including pre-dispatch cancellation; cancellation cannot overwrite DONE |
 | F-10 | fixed | `d6db2e1` — Record screen offers "Open app settings" after permanent denial; Library FAB shows a Snackbar explaining mic access is needed |
 | F-11 | kept | deliberate deviation (Android 14 background-mic-FGS restriction); documented in this audit and README — no code change |
 | A-01 | fixed | `8342101` — search field has a "Search sessions" label |
