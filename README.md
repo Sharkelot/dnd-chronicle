@@ -51,6 +51,9 @@ under CC-BY-4.0. The app includes this required attribution:
 
 The pack contains vocabulary from the official [System Reference Document 5.2](https://www.dndbeyond.com/srd), licensed under CC-BY-4.0. Its SRD attribution appears in the app. The app uses glossary terms as notes-prompt hints and offers transcript suggestions for review; suggestions never apply automatically.
 
+Rebuild the pack (downloads the pinned official SRD 5.2 PDF, checks its SHA-256, needs Poppler `pdftotext`):
+`python3 scripts/knowledge_pack/build.py` → `app/src/main/assets/knowledge/dnd-glossary-v1.json`, validated by `scripts/knowledge_pack/check_pack.py`.
+
 ### Local vs cloud quality (the tradeoff)
 
 | | Local (default) | Cloud (optional) |
