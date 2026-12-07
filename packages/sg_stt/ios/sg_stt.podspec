@@ -29,7 +29,17 @@ git -C "$SRC" fetch --depth 1 origin "$REV"
 git -C "$SRC" checkout --detach "$REV"
 test "$(git -C "$SRC" rev-parse HEAD)" = "$REV"
 git -C "$SRC" submodule update --init --recursive
-cmake -S "$SRC" -B "$BUILD" -G Xcode -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT="$SDKROOT" -DCMAKE_OSX_ARCHITECTURES="$ARCHS" -DCMAKE_OSX_DEPLOYMENT_TARGET="$IPHONEOS_DEPLOYMENT_TARGET" -DCMAKE_C_FLAGS=-fvisibility=hidden -DCMAKE_CXX_FLAGS=-fvisibility=hidden -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=OFF -DWHISPER_BUILD_SERVER=OFF -DGGML_NATIVE=OFF -DGGML_METAL=ON -DGGML_OPENMP=OFF -DGGML_LLAMAFILE=OFF -DBUILD_SHARED_LIBS=OFF
+cat >> "$SRC/CMakeLists.txt" <<'CMAKE'
+foreach(target ggml ggml-base ggml-cpu ggml-metal ggml-metal-impl)
+  if(TARGET ${target})
+    set_target_properties(${target} PROPERTIES C_VISIBILITY_PRESET hidden CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN YES)
+  endif()
+endforeach()
+if(TARGET whisper)
+  set_target_properties(whisper PROPERTIES C_VISIBILITY_PRESET default CXX_VISIBILITY_PRESET default VISIBILITY_INLINES_HIDDEN NO)
+endif()
+CMAKE
+cmake -S "$SRC" -B "$BUILD" -G Xcode -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT="$SDKROOT" -DCMAKE_OSX_ARCHITECTURES="$ARCHS" -DCMAKE_OSX_DEPLOYMENT_TARGET="$IPHONEOS_DEPLOYMENT_TARGET" -DWHISPER_BUILD_TESTS=OFF -DWHISPER_BUILD_EXAMPLES=OFF -DWHISPER_BUILD_SERVER=OFF -DGGML_NATIVE=OFF -DGGML_METAL=ON -DGGML_OPENMP=OFF -DGGML_LLAMAFILE=OFF -DBUILD_SHARED_LIBS=OFF
 cmake --build "$BUILD" --config Release --target whisper
 mkdir -p "$(dirname "$ARCHIVE")"
 LIB_COUNT=$(find "$BUILD" \( -name 'libwhisper.a' -o -name 'libggml*.a' \) | wc -l | tr -d ' ')
