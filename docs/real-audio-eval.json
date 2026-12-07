@@ -17,9 +17,9 @@
   "deterministic": {
     "wer_vs_captions": {
       "reference_words": 1594,
-      "hypothesis_words": 1527,
-      "edit_distance": 401,
-      "wer": 0.25156838143036386
+      "hypothesis_words": 1519,
+      "edit_distance": 403,
+      "wer": 0.25282308657465496
     },
     "dnd_term_comparison": {
       "reference_terms": [
@@ -50,18 +50,17 @@
       "misses": [
         "friends"
       ]
-    },
-    "reference": "YouTube auto-captions, final 10 ms snapshot cues only"
+    }
   },
   "prompt_budget": {
-    "estimated_tokens": 8643,
+    "estimated_tokens": 9704,
     "context_limit": 32768,
-    "glossary_entries_included": 26,
+    "glossary_entries_included": 29,
     "glossary_entries_truncated": 0,
     "truncation": {
       "transcript": {
-        "original_chars": 7487,
-        "included_chars": 7487,
+        "original_chars": 7445,
+        "included_chars": 7445,
         "truncated": false
       },
       "reference_captions": {
@@ -70,19 +69,19 @@
         "truncated": false
       },
       "session_notes": {
-        "original_chars": 3030,
-        "included_chars": 3030,
+        "original_chars": 3692,
+        "included_chars": 3692,
         "truncated": false
       },
       "player_notes": [
         {
-          "original_chars": 1245,
-          "included_chars": 1245,
+          "original_chars": 1792,
+          "included_chars": 1792,
           "truncated": false
         },
         {
-          "original_chars": 1278,
-          "included_chars": 1278,
+          "original_chars": 1202,
+          "included_chars": 1202,
           "truncated": false
         }
       ]
@@ -92,36 +91,94 @@
     "rubric_scores": {
       "transcript_accuracy": {
         "score": 8,
-        "rationale": "The transcript captures the main narrative flow accurately, especially regarding the acquisition of items (pouch, dagger, crossbow) and the sequence of events (transformation, entity appearance, combat start). There are minor discrepancies, such as the reference caption mentioning 'Labradorite' while the transcript says 'lake labrador,' and some conversational filler/stutter in the transcript that isn't perfectly mirrored in the captions, but the core content is present."
+        "rationale": "The transcript captures the flow and content of the audio well, but there are several instances of transcription errors or misinterpretations compared to the reference captions (e.g., 'aerobics cube' vs. 'Rubik's cube', 'lake labrador' vs. 'Labradorite', 'stank' vs. 'stank' - though the latter is consistent, the context is slightly off). The core narrative elements are present."
       },
       "speaker_separation_plausibility": {
         "score": 3,
-        "rationale": "The prompt explicitly states the app has no speaker diarization. The transcript is a continuous stream of dialogue and narration, making it impossible to attribute specific actions or lines to individual speakers with certainty. The notes rely on context rather than clear speaker identification."
+        "rationale": "The prompt explicitly states the app has no speaker diarization. The transcript is a continuous stream of dialogue and narration, making it impossible to attribute specific actions or lines to individual speakers with certainty, relying solely on context which is often ambiguous."
       },
       "notes_usefulness_structure": {
         "score": 9,
-        "rationale": "The session notes are highly useful, providing a clear, structured summary of the session's progression (Acquisition & Investigation, Horror & Manifestation, Confrontation, etc.). The breakdown into Scenes, NPCs, Locations, Plot threads, Decisions, and Loot is excellent for quick review."
+        "rationale": "The session notes are highly useful, providing a clear, structured summary of the session's major beats (Arrival, Transformation, Void Emergence, Combat). The breakdown into Scenes, NPCs, Locations, and Plot Threads is excellent for quick review."
       },
       "dnd_terminology_accuracy": {
-        "score": 9,
-        "rationale": "The terminology used is generally accurate based on the context provided. Terms like 'advantage,' 'attack roll,' 'bonus action,' 'Hunter's Mark,' and 'initiative' are used correctly in relation to the game mechanics described. The specific item names ('hellfire dagger,' 'spectral stag') are consistent with the narrative."
+        "score": 7,
+        "rationale": "The transcript and notes use D&D terminology reasonably well (e.g., 'ability check', 'advantage', 'bonus action', 'Hunter's Mark', 'initiative'). However, the transcript sometimes misrepresents the specific mechanics or item names (e.g., 'hellfire dagger' vs. 'hellfire dagger' - consistent, but the context of the magic failure is described narratively rather than mechanically). The glossary terms present are used correctly in context."
       }
     },
-    "overall_score": 6.75,
-    "overall_rationale": "The pipeline excels in structuring the session data (Session Notes) and maintaining high accuracy in capturing the narrative content (Transcript Accuracy). However, the lack of speaker diarization severely limits the ability to assess the plausibility of actions being attributed to specific players (Speaker Separation Plausibility). The D&D terminology is well-handled, but the overall score is pulled down by the inherent limitation of the audio processing pipeline regarding speaker identification."
+    "overall_score": 6,
+    "overall_rationale": "The pipeline is strong in summarizing the narrative content (Notes Usefulness) and capturing the general flow of the dialogue (Transcript Accuracy). However, the lack of speaker diarization severely limits the ability to assess action attribution (Speaker Separation Plausibility). The D&D terminology is generally accurate but suffers from the limitations of the raw transcript. The overall experience is functional for narrative review but weak for granular mechanical tracking due to the lack of speaker identification."
   },
-  "judge_seconds": 24.523,
-  "run_id": "20261207-033953",
+  "judge_seconds": 26.256,
+  "run_id": "20261207-035206",
+  "pack_version": "1.1.0",
   "path": "file-based Room segment -> TranscriptionService -> local Vosk -> cloud NotesPipeline/Gemma",
-  "audio_duration_seconds": 600,
+  "audio_duration_seconds": 600.0,
   "timings_seconds": {
-    "transcription": 34.042,
-    "notes": 52.052,
-    "pipeline": 86.093,
+    "transcription": 34.042839382,
+    "notes": 116.114577154,
+    "pipeline": 150.157416536,
     "transcription_rtf": 0.0567,
-    "judge": 24.523
+    "judge": 26.256
   },
   "transcript_correction": "suggestion-only; no corrections applied during this run",
   "committed_transcript_content": "excerpt only; full transcript remains in ignored build artifacts",
-  "internal_audio": true
+  "internal_audio": true,
+  "comparison": {
+    "metric_columns": [
+      "Before",
+      "v1.0",
+      "v1.1"
+    ],
+    "Before": {
+      "wer_vs_captions": 0.2559598494353827,
+      "edit_distance": 408,
+      "reference_words": 1594,
+      "hypothesis_words": 1519,
+      "dnd_term_hits": 3,
+      "dnd_term_total": 3,
+      "gemma_scores": {
+        "transcript_accuracy": 8,
+        "speaker_separation_plausibility": 4,
+        "notes_usefulness_structure": 9,
+        "dnd_terminology_accuracy": null,
+        "overall": 7
+      }
+    },
+    "v1.0": {
+      "run_id": "20261207-033953",
+      "wer_vs_captions": 0.25156838143036386,
+      "edit_distance": 401,
+      "reference_words": 1594,
+      "hypothesis_words": 1527,
+      "dnd_term_hits": 10,
+      "dnd_term_total": 11,
+      "gemma_scores": {
+        "transcript_accuracy": 8,
+        "speaker_separation_plausibility": 3,
+        "notes_usefulness_structure": 9,
+        "dnd_terminology_accuracy": 9,
+        "overall": 6.75
+      },
+      "notes_seconds": 52.052
+    },
+    "v1.1": {
+      "run_id": "20261207-035206",
+      "wer_vs_captions": 0.25282308657465496,
+      "edit_distance": 403,
+      "reference_words": 1594,
+      "hypothesis_words": 1519,
+      "dnd_term_hits": 10,
+      "dnd_term_total": 11,
+      "gemma_scores": {
+        "transcript_accuracy": 8,
+        "speaker_separation_plausibility": 3,
+        "notes_usefulness_structure": 9,
+        "dnd_terminology_accuracy": 7,
+        "overall": 6
+      },
+      "notes_seconds": 116.114577154,
+      "glossary_entries_included": 29
+    }
+  }
 }

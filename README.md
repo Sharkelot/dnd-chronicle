@@ -49,7 +49,7 @@ under CC-BY-4.0. The app includes this required attribution:
 
 > This work includes material from the System Reference Document 5.2 (“SRD 5.2”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
-Glossary entries use `SRD 5.2` or `original` as their source. Proper nouns are bare names for transcription support; the pack contains no copied lore descriptions or branded imagery. Rebuild and validate it with `python3 scripts/knowledge_pack/build.py`; see [the knowledge-pack notes](docs/knowledge-pack/README.md) for the source hash and checks.
+Glossary terms from SRD 5.2 use short original definitions where available (`def_source: original`); spell and monster entries remain bare names. Proper nouns are bare names for transcription support; the pack contains no copied lore descriptions or branded imagery. The notes digest includes `term: definition` hints for matching defined terms within its input budget. Rebuild and validate it with `python3 scripts/knowledge_pack/build.py`; see [the knowledge-pack notes](docs/knowledge-pack/README.md) for the source hash and checks.
 
 ### Local vs cloud quality (the tradeoff)
 

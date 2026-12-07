@@ -28,7 +28,11 @@ class GlossaryAssetTest {
             assertTrue(entry.getValue("source").jsonPrimitive.content in setOf("SRD 5.2", "original"))
             assertTrue(!definition.matches(Regex("(?i)[a-z_ ]+ term")))
             if (definition.isNotEmpty()) assertTrue(entry.getValue("def_source").jsonPrimitive.content == "original")
-            if (category in setOf("mechanic", "condition", "creature_type", "plane", "class", "item", "other")) assertTrue(definition.isNotEmpty())
+            if (category in setOf("mechanic", "condition", "creature_type", "plane", "class", "item", "other")) {
+                assertTrue(definition.isNotEmpty())
+                assertTrue(entry.getValue("source").jsonPrimitive.content == "SRD 5.2")
+                assertTrue(entry.getValue("def_source").jsonPrimitive.content == "original")
+            }
             if (category in setOf("spell", "monster")) assertTrue(definition.isEmpty())
             if (category == "proper_noun") {
                 assertTrue(entry.getValue("subtype").jsonPrimitive.content in subtypes)

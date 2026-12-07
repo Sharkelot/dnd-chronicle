@@ -12,7 +12,7 @@ NEUTRAL = {"", "a deity name", "a character name", "a place name", "a faction na
 
 def validate(path: Path):
     pack = json.loads(path.read_text())
-    assert pack["pack_version"]
+    assert pack["pack_version"] == "1.1.0"
     assert "This work includes material from the System Reference Document 5.2" in pack["license_notice"]
     assert pack["entries"]
     seen = set()
@@ -25,6 +25,8 @@ def validate(path: Path):
         assert not re.fullmatch(r"[a-z_ ]+ term", entry["short_def"].strip().casefold()), entry
         if entry["short_def"]:
             assert entry.get("def_source") == "original", entry
+        if entry["category"] in {"mechanic", "condition", "creature_type", "plane", "class", "item", "other"}:
+            assert entry["source"] == "SRD 5.2" and entry["short_def"] and entry.get("def_source") == "original", entry
         if entry["category"] in {"spell", "monster", "proper_noun"}:
             assert not entry["short_def"], entry
         assert isinstance(entry["aliases"], list) and all(isinstance(x, str) and x for x in entry["aliases"]), entry
