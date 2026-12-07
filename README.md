@@ -36,6 +36,21 @@ never leave your device. See [PRIVACY.md](PRIVACY.md).
 - **Your data:** export a session (zip with JSON, markdown and audio) or the whole library (JSON and markdown) to
   any location you pick. Delete a session, or wipe everything. No analytics, telemetry or crash reporting.
 
+## D&D knowledge pack
+
+The app includes a 508-entry vocabulary pack for D&D rules terms, common creatures and spells, and bare proper
+names. It helps notes prompts retain relevant terminology and offers reviewable transcript suggestions. Suggestions
+never apply automatically; saved edits keep the original recognized transcript available through **Restore original
+transcript**. Matching uses normalized edit distance up to 0.22 for terms at least five characters long, ignores
+short/common words, and offers at most three suggestions at a time.
+
+Rules vocabulary is based on the official [System Reference Document 5.2](https://www.dndbeyond.com/srd), licensed
+under CC-BY-4.0. The app includes this required attribution:
+
+> This work includes material from the System Reference Document 5.2 (“SRD 5.2”) by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+
+Glossary entries use `SRD 5.2` or `original` as their source. Proper nouns are bare names for transcription support; the pack contains no copied lore descriptions or branded imagery. Rebuild and validate it with `python3 scripts/knowledge_pack/build.py`; see [the knowledge-pack notes](docs/knowledge-pack/README.md) for the source hash and checks.
+
 ### Local vs cloud quality (the tradeoff)
 
 | | Local (default) | Cloud (optional) |
