@@ -12,14 +12,15 @@ data class CorrectionSuggestion(val recognized: String, val term: String, val st
 
 /** Selects a small, transcript-relevant vocabulary hint; glossary text never replaces transcript text. */
 class DndGlossary(private val entries: List<GlossaryTerm>, val licenseNotice: String = "") {
-    private data class Pattern(val term: String, val words: List<String>, val joined: String, val shortAlias: Boolean)
-    private val patterns = entries.map { entry ->
+    private data class Pattern(val entryIndex: Int, val term: String, val words: List<String>, val joined: String, val shortAlias: Boolean)
+    private val patterns = entries.mapIndexed { index, entry ->
         (listOf(entry.term) + entry.aliases).map { phrase ->
             val words = tokenize(phrase)
             val joined = words.joinToString("")
-            Pattern(entry.term, words, joined, phrase in entry.aliases && joined.length in 2..4)
+            Pattern(index, entry.term, words, joined, phrase in entry.aliases && joined.length in 2..4)
         }
     }
+    private val exactIndex = patterns.flatten().groupBy({ it.joined }, { it.entryIndex })
 
     fun suggestions(text: String, limit: Int = 3): List<CorrectionSuggestion> {
         val words = Regex("\\S+").findAll(text).toList()
@@ -49,22 +50,21 @@ class DndGlossary(private val entries: List<GlossaryTerm>, val licenseNotice: St
     fun digest(text: String, maxBytes: Int): String {
         if (maxBytes <= 0) return ""
         val tokens = tokenize(text)
-        val exact = HashSet<String>()
         val longest = patterns.flatten().maxOfOrNull { it.words.size } ?: 1
+        val matched = BooleanArray(entries.size)
         for (start in tokens.indices) for (size in 1..minOf(longest, tokens.size - start)) {
-            exact += tokens.subList(start, start + size).filterNot { it == "of" || it == "the" }.joinToString("")
+            val gram = tokens.subList(start, start + size).filterNot { it == "of" || it == "the" }.joinToString("")
+            exactIndex[gram]?.forEach { matched[it] = true }
         }
         val byLength = HashMap<Int, MutableSet<String>>()
         for (start in tokens.indices) for (size in 1..minOf(longest + 1, tokens.size - start)) {
             val candidate = tokens.subList(start, start + size).filterNot { it == "of" || it == "the" }.joinToString("")
             if (candidate.length >= 5) byLength.getOrPut(candidate.length) { HashSet() }.add(candidate)
         }
-        val matched = BooleanArray(entries.size)
         entries.indices.forEach { index ->
-            matched[index] = patterns[index].any { pattern ->
+            if (!matched[index]) matched[index] = patterns[index].any { pattern ->
                 if (pattern.shortAlias) pattern.joined in tokens
                 else if (pattern.joined.length < 5 || pattern.joined in COMMON) false
-                else if (exact.contains(pattern.joined)) true
                 else byLength.entries.asSequence()
                     .filter { kotlin.math.abs(it.key - pattern.joined.length) <= (pattern.joined.length * .22).toInt() }
                     .any { (length, candidates) -> candidates.any { candidate -> normalizedDistance(candidate, pattern.joined, .22) <= .22 } }
