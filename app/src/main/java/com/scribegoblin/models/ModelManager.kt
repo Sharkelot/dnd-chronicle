@@ -5,6 +5,8 @@ import android.util.Log
 import com.scribegoblin.notes.LocalLlmClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,6 +46,7 @@ class ModelManager(
     private val http: OkHttpClient,
     private val scope: CoroutineScope,
     private val llmPreflight: (suspend () -> Boolean)? = null,
+    private val preflightDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     val modelsDir = File(context.filesDir, "models")
     val voskDir = File(modelsDir, "vosk-small-en")
@@ -58,7 +61,7 @@ class ModelManager(
     val llmState: StateFlow<DownloadState> = _llmState.asStateFlow()
 
     private var voskJob: Job? = null
-    private var llmJob: Job? = null
+    @Volatile private var llmJob: Job? = null
 
     val voskReady: Boolean
         get() = File(voskDir, "am").isDirectory && File(voskDir, "conf").isDirectory
@@ -71,7 +74,7 @@ class ModelManager(
         File(modelsDir, "llm.task.part").delete()
         if (llmFile.isFile && llmFile.length() > 0) {
             _llmState.value = DownloadState(bytesDownloaded = llmFile.length(), totalBytes = llmFile.length()).checking()
-            llmJob = scope.launch(Dispatchers.IO) { runLlmPreflight() }
+            startLlmPreflight()
         }
     }
 
@@ -106,7 +109,13 @@ class ModelManager(
         llmJob?.cancel()
         llmJob = null
         _llmState.value = DownloadState(bytesDownloaded = llmFile.length(), totalBytes = llmFile.length()).checking()
-        llmJob = scope.launch(Dispatchers.IO) { runLlmPreflight() }
+        startLlmPreflight()
+    }
+
+    private fun startLlmPreflight() {
+        val job = scope.launch(preflightDispatcher, start = CoroutineStart.LAZY) { runLlmPreflight() }
+        llmJob = job
+        job.start()
     }
 
     private suspend fun runLlmPreflight(): Boolean {

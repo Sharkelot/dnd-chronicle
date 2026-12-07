@@ -44,4 +44,20 @@ class ModelManagerPreflightTest {
             assertTrue(file.isFile)
         } finally { root.deleteRecursively() }
     }
+
+    @Test fun eagerInitPreflightSeesAssignedJob() = runBlocking {
+        val root = kotlin.io.path.createTempDirectory().toFile()
+        try {
+            File(root, "models/llm.gguf").apply { parentFile!!.mkdirs(); writeText("model") }
+            val manager = ModelManager(
+                TestContext(root),
+                OkHttpClient(),
+                CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
+                llmPreflight = { true },
+                preflightDispatcher = Dispatchers.Unconfined,
+            )
+            assertTrue(manager.llmState.value.done)
+            assertFalse(manager.llmState.value.checking)
+        } finally { root.deleteRecursively() }
+    }
 }
