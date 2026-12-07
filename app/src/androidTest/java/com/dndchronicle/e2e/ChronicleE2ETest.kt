@@ -1,6 +1,7 @@
 package com.dndchronicle.e2e
 
 import android.Manifest
+import android.net.Uri
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -24,6 +25,7 @@ import com.dndchronicle.MainActivity
 import com.dndchronicle.data.SegmentEntity
 import com.dndchronicle.data.SessionEntity
 import com.dndchronicle.data.STATUS_RECORDED
+import com.dndchronicle.export.Exporter
 import com.dndchronicle.settings.Mode
 import com.dndchronicle.transcribe.Transcriber
 import kotlinx.coroutines.runBlocking
@@ -44,6 +46,7 @@ import java.io.ByteArrayOutputStream
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.zip.ZipFile
 
 @RunWith(AndroidJUnit4::class)
 @FixMethodOrder(MethodSorters.NAME_ASCENDING)
@@ -117,6 +120,7 @@ class ChronicleE2ETest {
                 (compose.onAllNodesWithTag("record-pause-resume").fetchSemanticsNodes().isNotEmpty() ||
                     compose.onAllNodesWithTag("record-start").fetchSemanticsNodes().isNotEmpty())
         }
+        val sessionId = runBlocking { app.container.db.sessionDao().getAll().single().id }
         if (compose.onAllNodesWithTag("record-start").fetchSemanticsNodes().isNotEmpty()) {
             compose.onNodeWithTag("record-start").performClick()
         }
@@ -132,21 +136,63 @@ class ChronicleE2ETest {
         compose.onNodeWithTag("record-stop").performClick()
         compose.waitUntil(15_000) {
             compose.onAllNodesWithTag("new-session").fetchSemanticsNodes().isNotEmpty() &&
-                runBlocking { app.container.db.sessionDao().count() == 1 }
+                runBlocking {
+                    app.container.db.sessionDao().count() == 1 &&
+                        app.container.db.segmentDao().getBySession(sessionId).any { segment ->
+                            File(segment.filePath).let { it.isFile && it.length() > 0 }
+                        }
+                }
         }
+        val segments = runBlocking { app.container.db.segmentDao().getBySession(sessionId) }
+        assertTrue("Recorded segment file must be non-empty", segments.any { File(it.filePath).isFile && File(it.filePath).length() > 0 })
         compose.waitForIdle()
         compose.onNodeWithText("Session", substring = true).performClick()
+        compose.onNodeWithText("Transcript").performClick()
+        compose.onNodeWithText("Segment 1", substring = true).assertIsDisplayed()
+        shot("03-segment-visible")
+        compose.onNodeWithText("Notes").performClick()
         compose.onNodeWithContentDescription("Rename").performClick()
         compose.onNodeWithTag("session-rename-field").performTextClearance()
         compose.onNodeWithTag("session-rename-field").performTextInput("Campaign Night")
         compose.onNodeWithText("Save").performClick()
         compose.waitUntil(10_000) { runBlocking { app.container.db.sessionDao().getAll().any { it.title == "Campaign Night" } } }
-        shot("03-renamed")
+        shot("04-renamed")
         compose.onNodeWithContentDescription("Delete").performClick()
         compose.onNodeWithText("Delete", useUnmergedTree = true).performClick()
         compose.waitUntil(10_000) { runBlocking { app.container.db.sessionDao().count() == 0 } }
-        shot("04-deleted")
+        shot("05-deleted")
         compose.waitForIdle()
+    }
+
+    @Test fun test97ExportContent() = runBlocking {
+        val c = app.container
+        val sessionId = c.db.sessionDao().insert(
+            SessionEntity(title = "Export Content", createdAt = System.currentTimeMillis(), notesMarkdown = "## Session notes"),
+        )
+        val audio = File(compose.activity.cacheDir, "export-segment.m4a").apply { writeBytes(byteArrayOf(1, 2, 3, 4)) }
+        c.db.segmentDao().insert(
+            SegmentEntity(sessionId = sessionId, index = 0, filePath = audio.path, startOffsetMs = 0, durationMs = 1000, transcript = "The dwarf found a golden key."),
+        )
+        val sessionZip = File(compose.activity.cacheDir, "e2e-session-export.zip")
+        sessionZip.delete()
+        Exporter.exportSession(compose.activity, c.db, sessionId, Uri.fromFile(sessionZip), includeAudio = true)
+        ZipFile(sessionZip).use { zip ->
+            assertTrue("session notes markdown missing", zip.getEntry("notes.md") != null)
+            assertTrue("session transcript markdown missing", zip.getEntry("transcript.md") != null)
+            assertTrue("session audio segment missing", zip.getEntry("audio/export-segment.m4a") != null)
+            assertTrue(zip.getInputStream(zip.getEntry("notes.md")).bufferedReader().readText().contains("Session notes"))
+            assertTrue(zip.getInputStream(zip.getEntry("transcript.md")).bufferedReader().readText().contains("golden key"))
+        }
+        val libraryZip = File(compose.activity.cacheDir, "e2e-library-export.zip")
+        libraryZip.delete()
+        Exporter.exportLibrary(compose.activity, c.db, Uri.fromFile(libraryZip))
+        ZipFile(libraryZip).use { zip ->
+            val prefix = "session-$sessionId-Export_Content/"
+            assertTrue("library notes markdown missing", zip.getEntry("${prefix}notes.md") != null)
+            assertTrue("library transcript markdown missing", zip.getEntry("${prefix}transcript.md") != null)
+            assertTrue(zip.getInputStream(zip.getEntry("${prefix}notes.md")).bufferedReader().readText().contains("Session notes"))
+            assertTrue(zip.getInputStream(zip.getEntry("${prefix}transcript.md")).bufferedReader().readText().contains("golden key"))
+        }
     }
 
     @Test fun test03TranscribeAndGenerateCloudNotes() {
