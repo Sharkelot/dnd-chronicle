@@ -13,7 +13,7 @@ Pod::Spec.new do |s|
   s.frameworks = 'Accelerate', 'Metal', 'MetalKit'
   s.pod_target_xcconfig = {
     'HEADER_SEARCH_PATHS' => '$(inherited) "$(DERIVED_FILE_DIR)/sg_llama_src/include" "$(DERIVED_FILE_DIR)/sg_llama_src/ggml/include"',
-    'OTHER_LDFLAGS' => '$(inherited) -force_load "$(BUILT_PRODUCTS_DIR)/libsg_llama.a"'
+    'OTHER_LDFLAGS' => '$(inherited) -force_load "$(CONFIGURATION_BUILD_DIR)/libsg_llama.a"'
   }
   s.script_phase = {
     :name => 'Build pinned llama.cpp',
@@ -22,7 +22,7 @@ Pod::Spec.new do |s|
 set -eu
 SRC="$DERIVED_FILE_DIR/sg_llama_src"
 BUILD="$DERIVED_FILE_DIR/sg_llama_build"
-ARCHIVE="$BUILT_PRODUCTS_DIR/libsg_llama.a"
+ARCHIVE="$CONFIGURATION_BUILD_DIR/libsg_llama.a"
 REV=845648f8a0a74c018feeb2209df046b16cb7522a
 if [ ! -d "$SRC/.git" ]; then git clone --filter=blob:none https://github.com/ggml-org/llama.cpp.git "$SRC"; fi
 git -C "$SRC" fetch --depth 1 origin "$REV"
