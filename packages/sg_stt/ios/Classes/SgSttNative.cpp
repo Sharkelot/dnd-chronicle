@@ -1,5 +1,7 @@
 #include "whisper.h"
 #include <cstdint>
+#include <cstdlib>
+#include <cstring>
 #include <memory>
 #include <string>
 #include <vector>

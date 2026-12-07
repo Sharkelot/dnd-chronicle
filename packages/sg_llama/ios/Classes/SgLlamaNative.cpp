@@ -1,6 +1,8 @@
 #include "llama.h"
 #include <atomic>
 #include <climits>
+#include <cstdlib>
+#include <cstring>
 #include <memory>
 #include <mutex>
 #include <string>

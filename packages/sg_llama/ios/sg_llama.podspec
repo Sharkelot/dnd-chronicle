@@ -10,6 +10,7 @@ Pod::Spec.new do |s|
   s.source_files     = 'Classes/**/*'
   s.dependency 'Flutter'
   s.platform = :ios, '17.0'
+  s.frameworks = 'Accelerate', 'Metal', 'MetalKit'
   s.pod_target_xcconfig = {
     'HEADER_SEARCH_PATHS' => '$(inherited) "$(DERIVED_FILE_DIR)/sg_llama_src/include" "$(DERIVED_FILE_DIR)/sg_llama_src/ggml/include"',
     'OTHER_LDFLAGS' => '$(inherited) "$(PODS_CONFIGURATION_BUILD_DIR)/libsg_llama.a"'
