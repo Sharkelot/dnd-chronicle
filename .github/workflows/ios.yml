@@ -24,7 +24,7 @@ jobs:
       - name: Build iOS simulator app
         run: |
           if ! flutter build ios --simulator --no-codesign --verbose > /tmp/ios-build.log 2>&1; then
-            rg -n -C 2 'duplicate symbol|Undefined symbol|error:|ld:' /tmp/ios-build.log || tail -n 80 /tmp/ios-build.log
+            grep -n -C 2 -E 'duplicate symbol|Undefined symbol|error:|ld:' /tmp/ios-build.log || tail -n 80 /tmp/ios-build.log
             exit 1
           fi
         working-directory: app
