@@ -78,16 +78,16 @@ public class SgRecorderPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
     segmentOffset = elapsed + Int64(now.timeIntervalSince(activeSince!) * 1000)
     timer?.invalidate(); timer = Timer.scheduledTimer(withTimeInterval: 600, repeats: false) { [weak self] _ in self?.rotate() }
   }
-  private func rotate() { guard recorder != nil else { return }; finalize(); index += 1; try? begin() }
+  private func rotate() { guard recorder != nil else { return }; finalizeSegment(); index += 1; try? begin() }
   private func pause() {
     guard recorder != nil else { return }
     let now = Date()
     if let activeSince { elapsed += Int64(now.timeIntervalSince(activeSince) * 1000) }
     self.activeSince = nil
-    finalize(); index += 1
+    finalizeSegment(); index += 1
     sendStatus("PAUSED")
   }
-  private func finalize() {
+  private func finalizeSegment() {
     guard let audio = recorder else { return }
     recorder = nil; timer?.invalidate(); audio.stop()
     let path = audio.url.path

@@ -14,6 +14,7 @@ import 'package:scribegoblin_flutter/notes/notes_pipeline.dart';
 import 'package:scribegoblin_flutter/notes/llm_client.dart';
 import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:flutter/services.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -52,6 +53,13 @@ void main() {
       ProviderScope(overrides: [...overrides], child: const ScribeGoblinApp()),
     );
     await tester.pumpAndSettle();
+    if (Platform.isIOS) {
+      for (final channel in ['sg_stt/methods', 'sg_llama/methods']) {
+        final smoke = await MethodChannel(channel).invokeMapMethod<String, dynamic>('nativeSmoke');
+        expect(smoke?['version'], isNotEmpty, reason: '$channel did not load its native engine');
+        expect(smoke?['symbol'], isTrue, reason: '$channel did not call its pinned engine');
+      }
+    }
     expect(find.text('Scribe Goblin'), findsOneWidget);
     await tester.tap(find.text('Record'));
     await tester.pumpAndSettle();
