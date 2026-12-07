@@ -48,6 +48,8 @@ class ModelManager(
     val modelsDir = File(context.filesDir, "models")
     val voskDir = File(modelsDir, "vosk-small-en")
     val llmFile = File(modelsDir, "llm.gguf")
+    val llmFileExists: Boolean
+        get() = llmFile.isFile
 
     private val _voskState = MutableStateFlow(DownloadState())
     val voskState: StateFlow<DownloadState> = _voskState.asStateFlow()

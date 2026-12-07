@@ -62,6 +62,7 @@ fun ModelsScreen(container: AppContainer, nav: NavController) {
                 onDownload = { container.models.startLlmDownload() },
                 onCancel = { container.models.cancelLlmDownload() },
                 readyLabel = "Ready ✓",
+                showFailedActions = container.models.llmFileExists,
                 onRetry = { container.models.retryLlmPreflight() },
                 onCloud = { container.settings.notesMode = Mode.CLOUD },
             )
@@ -78,6 +79,7 @@ private fun ModelCard(
     onDownload: () -> Unit,
     onCancel: () -> Unit,
     readyLabel: String = "Downloaded ✓",
+    showFailedActions: Boolean = false,
     onRetry: (() -> Unit)? = null,
     onCloud: (() -> Unit)? = null,
 ) {
@@ -112,7 +114,7 @@ private fun ModelCard(
                         TextButton(onClick = onCancel) { Text("Cancel") }
                     }
                 }
-                onRetry != null && state.error != null -> {
+                showFailedActions && onRetry != null && state.error != null -> {
                     Text("Not ready — Failed", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.labelLarge)
                     Text(state.error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     Row {
