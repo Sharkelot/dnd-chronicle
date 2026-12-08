@@ -94,7 +94,7 @@ void main() {
       await tester.pump();
     }
     // Integration runners grant microphone permission; the fake recorder keeps the flow deterministic.
-    expect(find.text('Recording in progress'), findsOneWidget);
+    expect(find.textContaining('Recording in progress'), findsOneWidget);
     await tester.tap(find.text('Stop recording'));
     await tester.pumpAndSettle();
     final session = (await database.select(database.sessions).get()).single;
