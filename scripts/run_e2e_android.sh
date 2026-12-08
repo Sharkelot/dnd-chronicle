@@ -39,9 +39,16 @@ MOCK_PID=$!
 sleep 1
 FLUTTER="$(command -v flutter)"
 (
- cd app
- "$FLUTTER" build apk --debug
- "$ADB" install -r build/app/outputs/flutter-apk/app-debug.apk
+  cd app
+  "$FLUTTER" build apk --debug
+  PACKAGE_PATH=""
+  for attempt in {1..90}; do
+    PACKAGE_PATH="$("$ADB" shell pm path android 2>/dev/null | tr -d '\r')"
+    [[ -n "$PACKAGE_PATH" ]] && break
+    sleep 2
+  done
+  [[ -n "$PACKAGE_PATH" ]] || { echo 'Android package manager did not become ready' >&2; exit 1; }
+  "$ADB" install -r build/app/outputs/flutter-apk/app-debug.apk
  "$ADB" shell pm grant com.scribegoblin.flutter android.permission.RECORD_AUDIO
  "$ADB" shell pm grant com.scribegoblin.flutter android.permission.POST_NOTIFICATIONS || true
  "$ADB" shell am start -n com.scribegoblin.flutter/com.scribegoblin.flutter.MainActivity >/dev/null
