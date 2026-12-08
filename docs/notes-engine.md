@@ -32,7 +32,7 @@ Keep map-reduce at `n_ctx=4096`. Single-pass 32k/128k context on a phone is like
 
 Android QA APKs now explicitly build the llama.cpp native library as CMake Release with interprocedural optimization enabled, including debug APK runs. `GGML_NATIVE=OFF` remains intentional to avoid build-host CPU assumptions. The pinned b13032 source supports `GGML_CPU_ALL_VARIANTS` with ARM dotprod/i8mm variants, but requires dynamic backend loading; the current plugin uses static private libraries, so runtime CPU variant dispatch is not enabled and the generic arm64 path is used. No sanitizer flags are enabled. Verify the actual compiler and LTO flags from Android generated compile commands before crediting performance gains.
 
-iOS `sg_llama` remains a stub; there is no llama.cpp build to audit. When implementing it, use the same pinned GGUF and engine commit, arm64 Release `-O3`, Accelerate and Metal where supported, plus a CPU fallback. The Flutter project has Debug/Release configurations, but no iOS local notes engine is implemented and this Linux host cannot compile the iOS target.
+iOS `sg_llama` builds llama.cpp from the pinned source and exposes the native model lifecycle and generation bridge. This Linux host cannot compile the iOS target; simulator and device inference still need validation with a staged model. Audit the linked engine, arm64 Release optimization, Accelerate/Metal configuration, and CPU fallback in the Xcode build before release.
 
 ## GPU backend feasibility (report only)
 

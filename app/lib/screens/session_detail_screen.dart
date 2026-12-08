@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' show OrderingTerm;
 
 import '../core/services.dart';
 import '../data/database.dart';
+import '../transcribe/configured_transcriber.dart';
 import '../main.dart';
 
 class SessionDetailScreen extends ConsumerStatefulWidget {
@@ -22,12 +23,19 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
   bool transcribing = false;
   bool generating = false;
   String notesEngine = 'local';
+  String transcriptionEngine = 'local';
+  bool cloudTranscriptionConfigured = false;
 
   @override
   void initState() {
     super.initState();
     Future.microtask(() async {
       notesEngine = await ref.read(settingsProvider).notesEngine;
+      final settings = ref.read(settingsProvider);
+      transcriptionEngine = await settings.transcriptionEngine;
+      cloudTranscriptionConfigured =
+          (await settings.endpoint).trim().isNotEmpty &&
+          (await settings.apiKey).trim().isNotEmpty;
       if (mounted) setState(() {});
     });
   }
@@ -99,7 +107,13 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
               OutlinedButton.icon(
                 onPressed:
                     transcribing ||
-                        !ref.read(modelManagerProvider).whisperModelFileExists
+                        !canTranscribe(
+                          engine: transcriptionEngine,
+                          whisperModelAvailable: ref
+                              .read(modelManagerProvider)
+                              .whisperModelFileExists,
+                          cloudConfigured: cloudTranscriptionConfigured,
+                        )
                     ? null
                     : () async {
                         setState(() => transcribing = true);
@@ -144,7 +158,13 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
                 label: Text(
                   transcribing
                       ? 'Transcribing segments…'
-                      : ref.read(modelManagerProvider).whisperModelFileExists
+                      : transcriptionEngine == 'cloud' &&
+                            !cloudTranscriptionConfigured
+                      ? 'Configure cloud transcription in Settings'
+                      : transcriptionEngine == 'cloud' ||
+                            ref
+                                .read(modelManagerProvider)
+                                .whisperModelFileExists
                       ? 'Transcribe audio segments'
                       : 'Download transcription model in Settings',
                 ),
