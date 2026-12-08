@@ -76,16 +76,16 @@ void main() {
     tester.testTextInput.hide();
     await tester.pumpAndSettle();
     await tester.tap(find.text('Start recording'));
-    await tester.pumpAndSettle();
+    await tester.pump();
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(seconds: 2)),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
     if (const bool.fromEnvironment('REAL_RECORDER')) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(seconds: 2)),
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
     }
     // Integration runners grant microphone permission; the fake recorder keeps the flow deterministic.
     expect(find.text('Recording in progress'), findsOneWidget);
