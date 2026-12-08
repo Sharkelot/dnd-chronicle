@@ -11,11 +11,12 @@
 struct Engine { llama_model *model = nullptr; int threads = 2; std::atomic_bool aborted{false}; };
 static bool abort_decode(void *data) { return static_cast<Engine *>(data)->aborted.load(std::memory_order_relaxed); }
 static std::once_flag backend;
-extern "C" const char *sg_llama_version() { return "b13032"; }
+extern "C" const char *sg_llama_version() { return llama_version(); }
 extern "C" bool sg_llama_symbol_available() {
   std::call_once(backend, llama_backend_init);
+  const char *version = llama_version();
   auto params = llama_model_default_params();
-  return &llama_model_load_from_file != nullptr && params.n_gpu_layers >= 0;
+  return version != nullptr && version[0] != '\0' && params.n_gpu_layers >= -1;
 }
 extern "C" void *sg_llama_create(const char *path, int threads) {
   std::call_once(backend, llama_backend_init);
