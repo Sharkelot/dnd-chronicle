@@ -66,7 +66,7 @@ class AppExportService implements ExportService {
     }
     return buildSessionArchive(
       prefix: prefix,
-      sessionJson: jsonEncode(session.toJson()),
+      sessionJson: encodeSessionExport(session, segments),
       transcript: segments
           .map((s) => s.transcript ?? '')
           .where((s) => s.isNotEmpty)
@@ -87,6 +87,23 @@ class AppExportService implements ExportService {
     return 'Export ready to share';
   }
 }
+
+String encodeSessionExport(Session session, List<Segment> segments) =>
+    jsonEncode({
+      ...session.toJson(),
+      'segments': [
+        for (final s in segments)
+          {
+            'id': s.id,
+            'index': s.index,
+            'filePath': s.filePath,
+            'startOffsetMs': s.startOffsetMs,
+            'durationMs': s.durationMs,
+            'transcript': s.transcript,
+            'originalTranscript': s.originalTranscript,
+          },
+      ],
+    });
 
 Archive buildSessionArchive({
   required String sessionJson,
@@ -131,6 +148,7 @@ class AppWipeService implements WipeService {
     await deletePrivateData(
       supportPath: (await getApplicationSupportDirectory()).path,
       documentsPath: (await getApplicationDocumentsDirectory()).path,
+      temporaryPath: (await getTemporaryDirectory()).path,
       clearKeys: storage.deleteAll,
     );
   }
@@ -139,12 +157,23 @@ class AppWipeService implements WipeService {
 Future<void> deletePrivateData({
   required String supportPath,
   required String documentsPath,
+  required String temporaryPath,
   required Future<void> Function() clearKeys,
 }) async {
   await clearKeys();
   for (final name in ['sessions', 'models']) {
     final directory = Directory('$supportPath/$name');
     if (await directory.exists()) await directory.delete(recursive: true);
+  }
+  final temporary = Directory(temporaryPath);
+  if (await temporary.exists()) {
+    await for (final entity in temporary.list()) {
+      if (entity is File &&
+          RegExp(r'^scribe-goblin-(session-\d+|library)\.zip$')
+              .hasMatch(entity.uri.pathSegments.last)) {
+        await entity.delete();
+      }
+    }
   }
   final databasePath = '$documentsPath/scribe_goblin.sqlite';
   for (final suffix in ['', '-wal', '-shm']) {

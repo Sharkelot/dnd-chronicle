@@ -23,7 +23,10 @@ public class SgLlamaPlugin: NSObject, FlutterPlugin {
   public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     if call.method == "nativeSmoke" { result(["version": sgLlamaVersion().map(String.init(cString:)) ?? "", "symbol": sgLlamaAvailable()]); return }
     if call.method == "cancel" { handleLock.lock(); sgLlamaCancel(handle); handleLock.unlock(); result(nil); return }
-    if call.method == "closeAndAwait" { queue.sync { release() }; result(nil); return }
+    if call.method == "closeAndAwait" {
+      handleLock.lock(); sgLlamaCancel(handle); handleLock.unlock()
+      queue.async { self.release(); DispatchQueue.main.async { result(nil) } }; return
+    }
     guard call.method == "preflight" || call.method == "complete" else { result(FlutterMethodNotImplemented); return }
     guard let args = call.arguments as? [String: Any], let path = args["path"] as? String, !path.isEmpty,
           FileManager.default.fileExists(atPath: path) else { result(FlutterError(code: "arguments", message: "Missing model path", details: nil)); return }
@@ -55,5 +58,5 @@ public class SgLlamaPlugin: NSObject, FlutterPlugin {
   }
 
   private func release() { handleLock.lock(); sgLlamaClose(handle); handle = nil; handleLock.unlock() }
-  public func detachFromEngine(for registrar: FlutterPluginRegistrar) { queue.sync { release() } }
+  public func detachFromEngine(for registrar: FlutterPluginRegistrar) { queue.async { self.release() } }
 }

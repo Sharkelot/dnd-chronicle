@@ -42,9 +42,11 @@ public class SgRecorderPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
           if sessionId == id && recorder != nil { result(nil); return }
           if sessionId != id { result(FlutterError(code: "active", message: "Stop the active session before starting another", details: nil)); return }
         }
-        sessionId = id; index = 0; elapsed = 0; activeSince = nil
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("sessions/\(id)", isDirectory: true)
         try FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        sessionId = id
+        index = nextSegmentIndex(in: base)
+        elapsed = 0; activeSince = nil
         var values = URLResourceValues(); values.isExcludedFromBackup = true
         var excluded = base; try excluded.setResourceValues(values)
         folder = base.path
@@ -77,6 +79,14 @@ public class SgRecorderPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
     segmentSince = now
     segmentOffset = elapsed + Int64(now.timeIntervalSince(activeSince!) * 1000)
     timer?.invalidate(); timer = Timer.scheduledTimer(withTimeInterval: 600, repeats: false) { [weak self] _ in self?.rotate() }
+  }
+  private func nextSegmentIndex(in directory: URL) -> Int {
+    let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
+    return (files.compactMap { url -> Int? in
+      guard url.lastPathComponent.hasPrefix("seg_"), url.pathExtension == "m4a",
+            let value = Int(url.deletingPathExtension().lastPathComponent.dropFirst(4)) else { return nil }
+      return value
+    }.max() ?? -1) + 1
   }
   private func rotate() { guard recorder != nil else { return }; finalizeSegment(); index += 1; try? begin() }
   private func pause() {
