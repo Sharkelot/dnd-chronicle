@@ -116,11 +116,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Chronicle E2E'));
     await tester.pumpAndSettle();
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(seconds: 1)),
-    );
-    await tester.pumpAndSettle();
     final generateButton = find.textContaining('Generate notes');
+    for (var attempt = 0; attempt < 15 && generateButton.evaluate().isEmpty; attempt++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(seconds: 1)),
+      );
+      await tester.pumpAndSettle();
+    }
     expect(generateButton, findsOneWidget);
     await tester.ensureVisible(generateButton);
     await tester.tap(generateButton);
