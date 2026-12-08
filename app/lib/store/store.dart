@@ -207,6 +207,13 @@ class EntitlementStore {
   final FlutterSecureStorage storage;
   final PurchaseGateway purchases;
   late final StreamSubscription<bool> _subscription;
+  Future<void> _usageTail = Future<void>.value();
+
+  Future<void> _serializeUsage(Future<void> Function() update) {
+    final result = _usageTail.then((_) => update());
+    _usageTail = result.catchError((Object _) {});
+    return result;
+  }
 
   Future<bool> get unlocked async {
     final current = await purchases.currentUnlock();
@@ -217,12 +224,47 @@ class EntitlementStore {
     return await storage.read(key: 'unlocked') == 'true';
   }
 
-  Future<int> get recordedSessions async =>
-      int.tryParse(await storage.read(key: 'recordedSessions') ?? '') ?? 0;
-  Future<void> recordSession() async => storage.write(
-    key: 'recordedSessions',
-    value: '${(await recordedSessions) + 1}',
-  );
+  Future<Map<String, dynamic>> _usage() async {
+    final value = await storage.read(key: 'recordedSessions.v2');
+    if (value != null) return jsonDecode(value) as Map<String, dynamic>;
+    return {
+      'count':
+          int.tryParse(await storage.read(key: 'recordedSessions') ?? '') ?? 0,
+      'ids': <int>[],
+      'legacy': true,
+    };
+  }
+
+  Future<int> get recordedSessions async => (await _usage())['count'] as int;
+
+  Future<void> recordSession({int? sessionId}) => _serializeUsage(() async {
+    final usage = await _usage();
+    final ids = (usage['ids'] as List).cast<int>();
+    if (sessionId != null && ids.contains(sessionId)) return;
+    if (sessionId != null) ids.add(sessionId);
+    usage['count'] = (usage['count'] as int) + 1;
+    await storage.write(key: 'recordedSessions.v2', value: jsonEncode(usage));
+  });
+
+  Future<void> reconcileRecordedSessions(Iterable<int> sessionIds) =>
+      _serializeUsage(() async {
+        final usage = await _usage();
+        final ids = (usage['ids'] as List).cast<int>();
+        final persisted = sessionIds.toSet();
+        if (usage['legacy'] == true) {
+          ids.addAll((persisted.toList()..sort()).take(usage['count'] as int));
+          usage.remove('legacy');
+        }
+        final missing = persisted.difference(ids.toSet());
+        if (missing.isEmpty) return;
+        ids.addAll(missing);
+        usage['count'] = (usage['count'] as int) + missing.length;
+        await storage.write(
+          key: 'recordedSessions.v2',
+          value: jsonEncode(usage),
+        );
+      });
+
   Future<void> restore() async {
     await purchases.restore();
     await unlocked;

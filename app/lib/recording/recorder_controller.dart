@@ -6,7 +6,7 @@ import '../core/services.dart';
 import '../data/database.dart';
 
 class NativeRecorderController implements RecorderController {
-  NativeRecorderController(this.database) {
+  NativeRecorderController(this.database, this.onSessionRecorded) {
     _subscription = _events.receiveBroadcastStream().listen((event) {
       final value = Map<Object?, Object?>.from(event as Map);
       if (value['type'] == 'status') {
@@ -32,6 +32,11 @@ class NativeRecorderController implements RecorderController {
     }, onError: _segments.addError);
     _recovery = _recoverAll();
     unawaited(
+      _reconcileCount().catchError((Object error, StackTrace stack) {
+        _segments.addError(error, stack);
+      }),
+    );
+    unawaited(
       _recovery.catchError((Object error, StackTrace stack) {
         _segments.addError(error, stack);
       }),
@@ -40,11 +45,17 @@ class NativeRecorderController implements RecorderController {
   static const _methods = MethodChannel('sg_recorder/methods');
   static const _events = EventChannel('sg_recorder/segments');
   final AppDatabase database;
+  final Future<void> Function(Iterable<int>) onSessionRecorded;
   final _segments = StreamController<RecordedSegment>.broadcast();
   late final StreamSubscription<dynamic> _subscription;
   Future<void> _pendingWrites = Future<void>.value();
   late final Future<void> _recovery;
   int? _sessionId;
+
+  Future<void> _reconcileCount() async {
+    final rows = await database.select(database.segments).get();
+    await onSessionRecorded(rows.map((row) => row.sessionId).toSet());
+  }
 
   Future<void> _save(Map<Object?, Object?> value) async {
     final segment = RecordedSegment(
@@ -61,6 +72,7 @@ class NativeRecorderController implements RecorderController {
         durationMs: segment.durationMs,
       ),
     );
+    await onSessionRecorded([value['sessionId']! as int]);
     _segments.add(segment);
   }
 

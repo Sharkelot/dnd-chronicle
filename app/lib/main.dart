@@ -21,6 +21,17 @@ import 'data_control/data_services.dart';
 import 'store/store.dart';
 
 final databaseProvider = Provider((ref) => AppDatabase());
+final settingsRevisionProvider = NotifierProvider<SettingsRevision, int>(
+  SettingsRevision.new,
+);
+
+class SettingsRevision extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void refresh() => state++;
+}
+
 final microphonePermissionProvider = Provider<MicrophonePermission>(
   (ref) => PlatformMicrophonePermission(),
 );
@@ -32,7 +43,10 @@ class PlatformMicrophonePermission implements MicrophonePermission {
 }
 
 final recorderProvider = Provider<RecorderController>((ref) {
-  final controller = NativeRecorderController(ref.watch(databaseProvider));
+  final controller = NativeRecorderController(
+    ref.watch(databaseProvider),
+    ref.watch(entitlementStoreProvider).reconcileRecordedSessions,
+  );
   ref.onDispose(() => unawaited(controller.dispose()));
   return controller;
 });

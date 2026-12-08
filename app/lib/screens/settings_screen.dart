@@ -119,6 +119,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           cloudTranscriptionModel: transcriptionModel.text
                               .trim(),
                         );
+                    ref.read(settingsRevisionProvider.notifier).refresh();
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(

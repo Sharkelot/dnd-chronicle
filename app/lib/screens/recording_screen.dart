@@ -92,7 +92,6 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
     final id = sessionId!;
     await ref.read(recorderProvider).stop();
     await ref.read(databaseProvider).updateStatus(id, 'RECORDED');
-    await ref.read(entitlementStoreProvider).recordSession();
     if (mounted) {
       setState(() {
         recording = false;

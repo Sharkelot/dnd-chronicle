@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:developer' as developer;
 
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:flutter/services.dart';
@@ -71,25 +72,34 @@ class AppModelManager implements ModelManager {
 
   Future<void> _downloadWhisper() async {
     if (whisperModelFileExists) return;
+    final job = ++_job;
+    _set(ModelStatus.downloading);
     final path = await whisperPath;
     _whisperPathCached = path;
-    await Directory(await _directory).create(recursive: true);
     final temporary = File('$path.part');
-    final response = await _client.send(
-      http.Request('GET', Uri.parse(whisperModelUrl)),
-    );
-    if (response.statusCode != 200) {
-      throw HttpException(
-        'Whisper model download returned HTTP ${response.statusCode}',
+    try {
+      await Directory(await _directory).create(recursive: true);
+      final response = await _client.send(
+        http.Request('GET', Uri.parse(whisperModelUrl)),
       );
+      if (response.statusCode != 200) {
+        throw HttpException(
+          'Whisper model download returned HTTP ${response.statusCode}',
+        );
+      }
+      await response.stream.pipe(temporary.openWrite());
+      if (job != _job) return;
+      if ((await crypto.sha256.bind(temporary.openRead()).first).toString() !=
+          whisperModelSha256) {
+        throw const FormatException('Whisper model SHA-256 mismatch');
+      }
+      await temporary.rename(path);
+    } catch (error) {
+      if (job == _job) _set(ModelStatus.failed, error: error.toString());
+      rethrow;
+    } finally {
+      if (await temporary.exists()) await temporary.delete();
     }
-    await response.stream.pipe(temporary.openWrite());
-    if ((await crypto.sha256.bind(temporary.openRead()).first).toString() !=
-        whisperModelSha256) {
-      await temporary.delete();
-      throw const FormatException('Whisper model SHA-256 mismatch');
-    }
-    await temporary.rename(path);
   }
 
   @override
@@ -144,7 +154,13 @@ class AppModelManager implements ModelManager {
   Future<void> cancelDownloadsAndWait() async {
     ++_job;
     _client.close();
-    await Future.wait(List.of(_transfers));
+    for (final transfer in List.of(_transfers)) {
+      try {
+        await transfer;
+      } catch (_) {
+        developer.log('Model transfer stopped during cancellation.');
+      }
+    }
   }
 
   @override

@@ -26,22 +26,33 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
   String transcriptionEngine = 'local';
   bool cloudTranscriptionConfigured = false;
 
+  Future<void> _loadSettings() async {
+    final settings = ref.read(settingsProvider);
+    final engine = await settings.transcriptionEngine;
+    final configured =
+        (await settings.endpoint).trim().isNotEmpty &&
+        (await settings.apiKey).trim().isNotEmpty;
+    if (mounted) {
+      setState(() {
+        transcriptionEngine = engine;
+        cloudTranscriptionConfigured = configured;
+      });
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     Future.microtask(() async {
       notesEngine = await ref.read(settingsProvider).notesEngine;
-      final settings = ref.read(settingsProvider);
-      transcriptionEngine = await settings.transcriptionEngine;
-      cloudTranscriptionConfigured =
-          (await settings.endpoint).trim().isNotEmpty &&
-          (await settings.apiKey).trim().isNotEmpty;
+      await _loadSettings();
       if (mounted) setState(() {});
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<int>(settingsRevisionProvider, (_, _) => _loadSettings());
     final db = ref.watch(databaseProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Session')),

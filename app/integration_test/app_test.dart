@@ -16,12 +16,19 @@ import 'package:scribegoblin_flutter/notes/llm_client.dart';
 import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets('launch, record, transcribe, generate notes, export, and wipe', (
     tester,
   ) async {
+    if (const bool.fromEnvironment('REAL_WHISPER')) {
+      await const FlutterSecureStorage().write(
+        key: 'notesEngine',
+        value: 'cloud',
+      );
+    }
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     final purchases = FakePurchaseGateway();
     const mockPort = String.fromEnvironment('MOCK_OPENAI_PORT');
@@ -30,7 +37,6 @@ void main() {
     final overrides = [
       databaseProvider.overrideWithValue(database),
       purchaseGatewayProvider.overrideWithValue(purchases),
-      modelManagerProvider.overrideWithValue(FakeModelManager()),
       microphonePermissionProvider.overrideWithValue(
         FakeMicrophonePermission(),
       ),
@@ -47,6 +53,9 @@ void main() {
       ),
       exportServiceProvider.overrideWithValue(AppExportService(database)),
     ];
+    if (!const bool.fromEnvironment('REAL_WHISPER')) {
+      overrides.add(modelManagerProvider.overrideWithValue(FakeModelManager()));
+    }
     if (!const bool.fromEnvironment('REAL_RECORDER')) {
       overrides.add(
         recorderProvider.overrideWithValue(FakeRecorderController()),
@@ -103,13 +112,31 @@ void main() {
       expect(segments, isNotEmpty);
       expect(await File(segments.first.filePath).length(), greaterThan(0));
     }
-    final transcript = await FakeTranscriber().transcribe(
-      const RecordedSegment(
-        path: 'fake-segment.m4a',
-        startOffsetMs: 0,
-        durationMs: 1,
-      ),
-    );
+    final realWhisper = const bool.fromEnvironment('REAL_WHISPER');
+    final transcript = realWhisper
+        ? await ProviderScope.containerOf(
+                tester.element(find.byType(ScribeGoblinApp)),
+              )
+              .read(transcriberProvider)
+              .transcribe(
+                RecordedSegment(
+                  path:
+                      '${(await getApplicationSupportDirectory()).path}/sessions/e2e-speech.m4a',
+                  startOffsetMs: 0,
+                  durationMs: 2500,
+                ),
+              )
+        : await FakeTranscriber().transcribe(
+            const RecordedSegment(
+              path: 'fake-segment.m4a',
+              startOffsetMs: 0,
+              durationMs: 1,
+            ),
+          );
+    if (realWhisper) {
+      expect(transcript.toLowerCase(), contains('goblin'));
+      expect(transcript.toLowerCase(), contains('dragon'));
+    }
     await database.updateTranscript(session.id, transcript);
     await tester.tap(find.text('Library'));
     await tester.pumpAndSettle();
@@ -129,7 +156,7 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(sessionTitle, findsOneWidget);
-    final generateButton = find.textContaining('Generate notes');
+    final generateButton = find.text('Generate notes');
     for (
       var attempt = 0;
       attempt < 10 && generateButton.evaluate().isEmpty;
@@ -190,7 +217,13 @@ void main() {
           'verdict': 'pass',
         },
         {'name': 'microphone permission stub', 'verdict': 'pass'},
-        {'name': 'fake transcription path', 'verdict': 'pass'},
+        {
+          'name': realWhisper
+              ? 'real Whisper transcription'
+              : 'fake transcription path',
+          'verdict': 'pass',
+          if (realWhisper) 'transcript': transcript,
+        },
         {'name': 'real cloud notes HTTP client', 'verdict': 'pass'},
         {
           'name': 'real export service (share platform stubbed)',
