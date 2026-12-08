@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter/services.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import 'core/services.dart';
 import 'data/database.dart';
@@ -20,6 +21,16 @@ import 'data_control/data_services.dart';
 import 'store/store.dart';
 
 final databaseProvider = Provider((ref) => AppDatabase());
+final microphonePermissionProvider = Provider<MicrophonePermission>(
+  (ref) => PlatformMicrophonePermission(),
+);
+
+class PlatformMicrophonePermission implements MicrophonePermission {
+  @override
+  Future<bool> request() async =>
+      await Permission.microphone.request().isGranted;
+}
+
 final recorderProvider = Provider<RecorderController>((ref) {
   final controller = NativeRecorderController(ref.watch(databaseProvider));
   ref.onDispose(() => unawaited(controller.dispose()));

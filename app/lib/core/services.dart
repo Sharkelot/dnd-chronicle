@@ -1,5 +1,9 @@
 import 'package:crypto/crypto.dart';
 
+abstract interface class MicrophonePermission {
+  Future<bool> request();
+}
+
 class RecordedSegment {
   const RecordedSegment({
     required this.path,

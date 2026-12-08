@@ -2,7 +2,6 @@ import 'dart:io' show Platform;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 import '../main.dart';
 
@@ -57,7 +56,7 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
       );
       if (!await entitlements.unlocked) return;
     }
-    if (!await Permission.microphone.request().isGranted) {
+    if (!await ref.read(microphonePermissionProvider).request()) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(

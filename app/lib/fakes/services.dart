@@ -2,6 +2,11 @@ import 'dart:async';
 
 import '../core/services.dart';
 
+class FakeMicrophonePermission implements MicrophonePermission {
+  @override
+  Future<bool> request() async => true;
+}
+
 class FakeRecorderController implements RecorderController {
   final _segments = StreamController<RecordedSegment>.broadcast();
   @override
