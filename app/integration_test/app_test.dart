@@ -15,6 +15,7 @@ import 'package:scribegoblin_flutter/notes/llm_client.dart';
 import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter/services.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -70,12 +71,15 @@ void main() {
       }
     }
     expect(find.text('Scribe Goblin'), findsOneWidget);
+    expect(await Permission.microphone.status, PermissionStatus.granted);
     await tester.tap(find.text('Record'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Chronicle E2E');
     tester.binding.focusManager.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Start recording'));
+    final startButton = find.text('Start recording');
+    await tester.ensureVisible(startButton);
+    await tester.tap(startButton);
     await tester.pump();
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(seconds: 2)),
