@@ -31,10 +31,9 @@ void main() {
       databaseProvider.overrideWithValue(database),
       purchaseGatewayProvider.overrideWithValue(purchases),
       modelManagerProvider.overrideWithValue(FakeModelManager()),
-      if (!const bool.fromEnvironment('REAL_RECORDER'))
-        microphonePermissionProvider.overrideWithValue(
-          FakeMicrophonePermission(),
-        ),
+      microphonePermissionProvider.overrideWithValue(
+        FakeMicrophonePermission(),
+      ),
       notesEngineProvider.overrideWithValue(
         NotesPipeline(
           OpenAiChatClient(
@@ -93,7 +92,7 @@ void main() {
       );
       await tester.pump();
     }
-    // Integration runners grant microphone permission; the fake recorder keeps the flow deterministic.
+    // Permission is stubbed so both simulators reach the real native recorder.
     expect(find.textContaining('Recording in progress'), findsOneWidget);
     await tester.tap(find.text('Stop recording'));
     await tester.pumpAndSettle();
@@ -190,6 +189,7 @@ void main() {
               : 'fake recorder',
           'verdict': 'pass',
         },
+        {'name': 'microphone permission stub', 'verdict': 'pass'},
         {'name': 'fake transcription path', 'verdict': 'pass'},
         {'name': 'real cloud notes HTTP client', 'verdict': 'pass'},
         {
