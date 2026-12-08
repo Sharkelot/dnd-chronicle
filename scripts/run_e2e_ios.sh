@@ -19,10 +19,14 @@ xcrun simctl privacy "$DEVICE" grant microphone com.scribegoblin.flutter
 xcrun simctl launch "$DEVICE" com.scribegoblin.flutter >/dev/null
 sleep 2
 xcrun simctl io "$DEVICE" screenshot "$RUN/screenshots/01-launch.png"
-flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d "$DEVICE" --dart-define=MOCK_OPENAI_PORT="$MOCK_PORT" >"$RUN/flutter.log" 2>&1 &
+python3 -c 'from pathlib import Path; Path("build/integration_response_data.json").unlink(missing_ok=True)'
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d "$DEVICE" --dart-define=REAL_RECORDER=true --dart-define=MOCK_OPENAI_PORT="$MOCK_PORT" >"$RUN/flutter.log" 2>&1 &
 DRIVE_PID=$!
 CAPTURED=0
 for attempt in {1..900}; do
+  if ! kill -0 "$DRIVE_PID" 2>/dev/null; then
+    wait "$DRIVE_PID" || { cat "$RUN/flutter.log"; exit 1; }
+  fi
   if grep -q 'POST /e2e/capture-ready' "$RUN/mock_openai.log"; then
     xcrun simctl io "$DEVICE" screenshot "$RUN/screenshots/02-notes-export.png"
     CAPTURED=1
@@ -37,7 +41,10 @@ xcrun simctl spawn "$DEVICE" log show --last 5m --style compact >"$RUN/simulator
 python3 - "$RUN" "$STARTED" "$DEVICE" <<'PY'
 import datetime,json,os,sys
 run,started,device=sys.argv[1:]
-manifest={'schema':'dnd-chronicle-e2e/1','run_id':os.path.basename(run),'started_utc':started,'finished_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'git_commit':os.popen('git rev-parse HEAD').read().strip(),'app_version':'0.4.0+5','device':{'simulator':device},'command':'scripts/run_e2e_ios.sh','exit_code':0,'totals':{'tests':1,'passed':1,'failed':0,'skipped':0,'duration_s':0},'tests':[{'class':'FlutterIntegrationTest','name':'launch, record, transcribe, notes, export, wipe','verdict':'pass','screenshots':['screenshots/01-launch.png','screenshots/02-notes-export.png']}],'artifacts':{'flutter_log':'flutter.log','simulator_log':'simulator.log','mock_server_log':'mock_openai.log'}}
+report=json.load(open('build/integration_response_data.json'))
+cases=report.get('executed_cases',[])
+if not report.get('executed_test') or not cases: raise SystemExit('integration response did not report executed tests and cases')
+manifest={'schema':'dnd-chronicle-e2e/1','run_id':os.path.basename(run),'started_utc':started,'finished_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'git_commit':os.popen('git rev-parse HEAD').read().strip(),'app_version':'0.4.0+5','device':{'simulator':device},'command':'scripts/run_e2e_ios.sh','exit_code':0,'totals':{'tests':1,'passed':1,'failed':0,'skipped':0,'duration_s':0},'tests':[{'class':'FlutterIntegrationTest','name':report['executed_test'],'verdict':'pass'}],'cases':cases,'artifacts':{'flutter_log':'flutter.log','simulator_log':'simulator.log','mock_server_log':'mock_openai.log','integration_response_data':'integration_response_data.json','screenshots':['screenshots/01-launch.png','screenshots/02-notes-export.png']}}
 with open(os.path.join(run,'manifest.json'),'w') as f: json.dump(manifest,f,indent=2)
 PY
 echo "Artifacts: $RUN"
