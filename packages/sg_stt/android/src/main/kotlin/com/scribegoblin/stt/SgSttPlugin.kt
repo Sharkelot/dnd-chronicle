@@ -104,7 +104,8 @@ class SgSttPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                         val format = decoder.outputFormat
                         sampleRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
                         channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-                        pcmEncoding = format.getInteger(MediaFormat.KEY_PCM_ENCODING)
+                        // KEY_PCM_ENCODING is optional (absent = 16-bit); getInteger(key, default) needs API 29.
+                        pcmEncoding = if (format.containsKey(MediaFormat.KEY_PCM_ENCODING)) format.getInteger(MediaFormat.KEY_PCM_ENCODING) else AudioFormat.ENCODING_PCM_16BIT
                     }
                     MediaCodec.INFO_TRY_AGAIN_LATER -> Unit
                     else -> if (index >= 0) {
