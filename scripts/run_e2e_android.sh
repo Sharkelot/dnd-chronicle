@@ -43,21 +43,25 @@ FLUTTER="$(command -v flutter)"
   "$FLUTTER" build apk --debug
   PACKAGE_PATH=""
   for attempt in {1..90}; do
-    PACKAGE_PATH="$("$ADB" shell pm path android 2>/dev/null | tr -d '\r')"
+    PACKAGE_PATH="$("$ADB" -s "$SERIAL" shell pm path com.android.shell 2>/dev/null | tr -d '\r')"
     [[ -n "$PACKAGE_PATH" ]] && break
     sleep 2
   done
   [[ -n "$PACKAGE_PATH" ]] || { echo 'Android package manager did not become ready' >&2; exit 1; }
-  "$ADB" install -r build/app/outputs/flutter-apk/app-debug.apk
+  "$ADB" -s "$SERIAL" install -r build/app/outputs/flutter-apk/app-debug.apk
  "$ADB" shell pm grant com.scribegoblin.flutter android.permission.RECORD_AUDIO
  "$ADB" shell pm grant com.scribegoblin.flutter android.permission.POST_NOTIFICATIONS || true
  "$ADB" shell am start -n com.scribegoblin.flutter/com.scribegoblin.flutter.MainActivity >/dev/null
  sleep 2
  "$ADB" exec-out screencap -p >"$ROOT/$RUN/screenshots/01-launch.png"
- "$FLUTTER" drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d "$SERIAL" --dart-define=REAL_RECORDER="${REAL_RECORDER:-false}" --dart-define=MOCK_OPENAI_PORT="$MOCK_PORT" >"$ROOT/$RUN/flutter.log" 2>&1 &
+ python3 -c 'from pathlib import Path; Path("build/integration_response_data.json").unlink(missing_ok=True)'
+ "$FLUTTER" drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d "$SERIAL" --dart-define=REAL_RECORDER="${REAL_RECORDER:-true}" --dart-define=MOCK_OPENAI_PORT="$MOCK_PORT" >"$ROOT/$RUN/flutter.log" 2>&1 &
  DRIVE_PID=$!
  CAPTURED=0
- for attempt in {1..300}; do
+ for attempt in {1..900}; do
+   if ! kill -0 "$DRIVE_PID" 2>/dev/null; then
+     wait "$DRIVE_PID" || { cat "$ROOT/$RUN/flutter.log"; exit 1; }
+   fi
    if grep -q 'POST /e2e/capture-ready' "$ROOT/$RUN/mock_openai.log"; then
      "$ADB" exec-out screencap -p >"$ROOT/$RUN/screenshots/02-notes-export.png"
      CAPTURED=1
@@ -74,7 +78,10 @@ python3 - "$RUN" "$AVD_NAME" "$API_LEVEL" "$ABI" "$STARTED_UTC" "$START_EPOCH" <
 import datetime,json,os,sys
 run,avd,api,abi,started,started_epoch=sys.argv[1:]
 duration=round(datetime.datetime.now().timestamp()-float(started_epoch),2)
-manifest={'schema':'dnd-chronicle-e2e/1','run_id':os.path.basename(run),'started_utc':started,'finished_utc':datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),'git_commit':os.popen('git rev-parse HEAD').read().strip(),'app_version':'0.4.0+5','device':{'avd':avd or 'external-emulator','api':int(api),'abi':abi},'command':'scripts/run_e2e_android.sh','exit_code':0,'totals':{'tests':1,'passed':1,'failed':0,'skipped':0,'duration_s':duration},'tests':[{'class':'FlutterIntegrationTest','name':'launch, record, transcribe, notes, export, wipe','verdict':'pass','duration_s':duration,'screenshots':['screenshots/01-launch.png','screenshots/02-notes-export.png']}],'artifacts':{'flutter_log':'flutter.log','logcat':'logcat.txt','mock_server_log':'mock_openai.log'}}
+report=json.load(open('app/build/integration_response_data.json'))
+cases=report.get('executed_cases',[])
+if not report.get('executed_test') or not cases: raise SystemExit('integration response did not report executed tests and cases')
+manifest={'schema':'dnd-chronicle-e2e/1','run_id':os.path.basename(run),'started_utc':started,'finished_utc':datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),'git_commit':os.popen('git rev-parse HEAD').read().strip(),'app_version':'0.4.0+5','device':{'avd':avd or 'external-emulator','api':int(api),'abi':abi},'command':'scripts/run_e2e_android.sh','exit_code':0,'totals':{'tests':1,'passed':1,'failed':0,'skipped':0,'duration_s':duration},'tests':[{'class':'FlutterIntegrationTest','name':report['executed_test'],'verdict':'pass','duration_s':duration}],'cases':cases,'artifacts':{'flutter_log':'flutter.log','logcat':'logcat.txt','mock_server_log':'mock_openai.log','integration_response_data':'../app/build/integration_response_data.json','screenshots':['screenshots/01-launch.png','screenshots/02-notes-export.png']}}
 with open(os.path.join(run,'manifest.json'),'w') as f: json.dump(manifest,f,indent=2)
 PY
 echo "Artifacts: $RUN"
