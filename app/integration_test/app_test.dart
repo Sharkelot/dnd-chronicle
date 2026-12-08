@@ -133,12 +133,10 @@ void main() {
     final generateButton = find.textContaining('Generate notes');
     for (
       var attempt = 0;
-      attempt < 30 && generateButton.evaluate().isEmpty;
+      attempt < 10 && generateButton.evaluate().isEmpty;
       attempt++
     ) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(seconds: 1)),
-      );
+      await tester.drag(find.byType(ListView).last, const Offset(0, -500));
       await tester.pumpAndSettle();
     }
     expect(generateButton, findsOneWidget);
