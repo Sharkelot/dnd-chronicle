@@ -57,7 +57,7 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
       );
       if (!await entitlements.unlocked) return;
     }
-    if (!await Permission.microphone.request().isGranted) {
+    if (!await ref.read(microphonePermissionProvider).request()) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(

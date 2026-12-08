@@ -15,7 +15,18 @@ jobs:
           flutter-version: 3.50.2
       - run: flutter pub get
         working-directory: app
-      - run: flutter build ios --simulator --no-codesign
+      - name: Inspect iOS Runner linker settings
+        working-directory: app/ios
+        run: |
+          pod install
+          set -o pipefail
+          xcodebuild -workspace Runner.xcworkspace -scheme Runner -configuration Release -sdk iphonesimulator -showBuildSettings | grep -E ' (BUILD_DIR|PODS_CONFIGURATION_BUILD_DIR|OTHER_LDFLAGS) ='
+      - name: Build iOS simulator app
+        run: |
+          if ! flutter build ios --simulator --no-codesign --verbose > /tmp/ios-build.log 2>&1; then
+            grep -m 20 -n -C 2 -E 'duplicate symbol|Undefined symbol|error:|ld:' /tmp/ios-build.log || tail -n 80 /tmp/ios-build.log
+            exit 1
+          fi
         working-directory: app
       - run: ../scripts/run_e2e_ios.sh
         working-directory: app

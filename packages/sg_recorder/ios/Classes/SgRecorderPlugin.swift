@@ -2,7 +2,7 @@ import AVFoundation
 import Flutter
 import UIKit
 
-public class SgRecorderPlugin: NSObject, FlutterPlugin, FlutterStreamHandler, AVAudioRecorderDelegate {
+public class SgRecorderPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
   private var sink: FlutterEventSink?
   private var recorder: AVAudioRecorder?
   private var sessionId = 0
@@ -67,7 +67,7 @@ public class SgRecorderPlugin: NSObject, FlutterPlugin, FlutterStreamHandler, AV
     let url = URL(fileURLWithPath: folder).appendingPathComponent(String(format: "seg_%03d.m4a", index))
     let settings: [String: Any] = [AVFormatIDKey: Int(kAudioFormatMPEG4AAC), AVSampleRateKey: 16000, AVNumberOfChannelsKey: 1, AVEncoderBitRateKey: 32000]
     let audio = try AVAudioRecorder(url: url, settings: settings)
-    audio.delegate = self; audio.prepareToRecord()
+    audio.prepareToRecord()
     var resourceValues = URLResourceValues(); resourceValues.isExcludedFromBackup = true
     var excludedURL = url; try excludedURL.setResourceValues(resourceValues)
     audio.record(forDuration: 600)
@@ -78,16 +78,16 @@ public class SgRecorderPlugin: NSObject, FlutterPlugin, FlutterStreamHandler, AV
     segmentOffset = elapsed + Int64(now.timeIntervalSince(activeSince!) * 1000)
     timer?.invalidate(); timer = Timer.scheduledTimer(withTimeInterval: 600, repeats: false) { [weak self] _ in self?.rotate() }
   }
-  private func rotate() { guard recorder != nil else { return }; finalize(); index += 1; try? begin() }
+  private func rotate() { guard recorder != nil else { return }; finalizeSegment(); index += 1; try? begin() }
   private func pause() {
     guard recorder != nil else { return }
     let now = Date()
     if let activeSince { elapsed += Int64(now.timeIntervalSince(activeSince) * 1000) }
     self.activeSince = nil
-    finalize(); index += 1
+    finalizeSegment(); index += 1
     sendStatus("PAUSED")
   }
-  private func finalize() {
+  private func finalizeSegment() {
     guard let audio = recorder else { return }
     recorder = nil; timer?.invalidate(); audio.stop()
     let path = audio.url.path
@@ -110,6 +110,5 @@ public class SgRecorderPlugin: NSObject, FlutterPlugin, FlutterStreamHandler, AV
   @objc private func routeChanged(_ note: Notification) {
     if let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt, raw == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue { pause() }
   }
-  public override func audioRecorderDidFinishRecording(_ recorder: AVAudioRecorder, successfully flag: Bool) { if recorder === self.recorder { rotate() } }
   deinit { timer?.invalidate(); NotificationCenter.default.removeObserver(self) }
 }

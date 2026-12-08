@@ -20,7 +20,7 @@ jobs:
       - name: Install Android native build tools
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "ndk;29.0.13113456" "cmake;3.31.6"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "ndk;28.2.13676358" "ndk;29.0.13113456" "cmake;3.31.6"
       - run: flutter pub get
         working-directory: app
       - run: flutter analyze && flutter test
@@ -30,10 +30,13 @@ jobs:
       - run: ./gradlew assembleDebug
         working-directory: legacy-android
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        env:
+          ANDROID_I_WANT_MY_TCG: yes
         with:
-          api-level: 34
+          api-level: 30
           arch: x86_64
-          profile: pixel_6
+          profile: pixel_2
+          boot-timeout: 1200
           script: scripts/run_e2e_android.sh && REAL_RECORDER=true scripts/run_e2e_android.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()

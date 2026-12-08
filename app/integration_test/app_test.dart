@@ -14,6 +14,7 @@ import 'package:scribegoblin_flutter/notes/notes_pipeline.dart';
 import 'package:scribegoblin_flutter/notes/llm_client.dart';
 import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:flutter/services.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -30,6 +31,10 @@ void main() {
       databaseProvider.overrideWithValue(database),
       purchaseGatewayProvider.overrideWithValue(purchases),
       modelManagerProvider.overrideWithValue(FakeModelManager()),
+      if (!const bool.fromEnvironment('REAL_RECORDER'))
+        microphonePermissionProvider.overrideWithValue(
+          FakeMicrophonePermission(),
+        ),
       notesEngineProvider.overrideWithValue(
         NotesPipeline(
           OpenAiChatClient(
@@ -52,17 +57,41 @@ void main() {
       ProviderScope(overrides: [...overrides], child: const ScribeGoblinApp()),
     );
     await tester.pumpAndSettle();
+    if (Platform.isIOS) {
+      for (final channel in ['sg_stt/methods', 'sg_llama/methods']) {
+        final smoke = await MethodChannel(channel)
+            .invokeMapMethod<String, dynamic>('nativeSmoke');
+        expect(
+          smoke?['version'],
+          isNotEmpty,
+          reason: '$channel did not load its native engine',
+        );
+        expect(
+          smoke?['symbol'],
+          isTrue,
+          reason: '$channel did not call its pinned engine',
+        );
+      }
+    }
     expect(find.text('Scribe Goblin'), findsOneWidget);
     await tester.tap(find.text('Record'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Chronicle E2E');
-    await tester.tap(find.text('Start recording'));
+    tester.binding.focusManager.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
+    final startButton = find.text('Start recording');
+    await tester.ensureVisible(startButton);
+    await tester.tap(startButton);
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(seconds: 2)),
+    );
+    await tester.pump();
     if (const bool.fromEnvironment('REAL_RECORDER')) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(seconds: 2)),
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
     }
     // Integration runners grant microphone permission; the fake recorder keeps the flow deterministic.
     expect(find.text('Recording in progress'), findsOneWidget);
@@ -85,9 +114,32 @@ void main() {
     await database.updateTranscript(session.id, transcript);
     await tester.tap(find.text('Library'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Chronicle E2E'));
+    final sessionTile = find.text('Chronicle E2E');
+    await tester.ensureVisible(sessionTile);
+    await tester.tap(sessionTile);
     await tester.pumpAndSettle();
+    final sessionTitle = find.text('Session');
+    for (
+      var attempt = 0;
+      attempt < 30 && sessionTitle.evaluate().isEmpty;
+      attempt++
+    ) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(seconds: 1)),
+      );
+      await tester.pumpAndSettle();
+    }
+    expect(sessionTitle, findsOneWidget);
     final generateButton = find.textContaining('Generate notes');
+    for (
+      var attempt = 0;
+      attempt < 10 && generateButton.evaluate().isEmpty;
+      attempt++
+    ) {
+      await tester.drag(find.byType(ListView).last, const Offset(0, -500));
+      await tester.pumpAndSettle();
+    }
+    expect(generateButton, findsOneWidget);
     await tester.ensureVisible(generateButton);
     await tester.tap(generateButton);
     await tester.runAsync(

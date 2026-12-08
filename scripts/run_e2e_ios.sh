@@ -22,8 +22,8 @@ xcrun simctl io "$DEVICE" screenshot "$RUN/screenshots/01-launch.png"
 flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d "$DEVICE" --dart-define=MOCK_OPENAI_PORT="$MOCK_PORT" >"$RUN/flutter.log" 2>&1 &
 DRIVE_PID=$!
 CAPTURED=0
-for attempt in {1..300}; do
-  if rg -q 'POST /e2e/capture-ready' "$RUN/mock_openai.log"; then
+for attempt in {1..900}; do
+  if grep -q 'POST /e2e/capture-ready' "$RUN/mock_openai.log"; then
     xcrun simctl io "$DEVICE" screenshot "$RUN/screenshots/02-notes-export.png"
     CAPTURED=1
     break
