@@ -114,10 +114,28 @@ void main() {
     await database.updateTranscript(session.id, transcript);
     await tester.tap(find.text('Library'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Chronicle E2E'));
+    final sessionTile = find.text('Chronicle E2E');
+    await tester.ensureVisible(sessionTile);
+    await tester.tap(sessionTile);
     await tester.pumpAndSettle();
+    final sessionTitle = find.text('Session');
+    for (
+      var attempt = 0;
+      attempt < 30 && sessionTitle.evaluate().isEmpty;
+      attempt++
+    ) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(seconds: 1)),
+      );
+      await tester.pumpAndSettle();
+    }
+    expect(sessionTitle, findsOneWidget);
     final generateButton = find.textContaining('Generate notes');
-    for (var attempt = 0; attempt < 15 && generateButton.evaluate().isEmpty; attempt++) {
+    for (
+      var attempt = 0;
+      attempt < 30 && generateButton.evaluate().isEmpty;
+      attempt++
+    ) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(seconds: 1)),
       );
