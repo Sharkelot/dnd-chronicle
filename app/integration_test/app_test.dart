@@ -73,6 +73,8 @@ void main() {
     await tester.tap(find.text('Record'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Chronicle E2E');
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Start recording'));
     await tester.pumpAndSettle();
     await tester.runAsync(
