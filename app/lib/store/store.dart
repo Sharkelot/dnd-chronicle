@@ -66,23 +66,27 @@ class PlayStorePurchaseGateway implements PurchaseGateway {
 
   @override
   Future<bool?> currentUnlock() async {
-    if (Platform.isIOS) {
-      final entitlements = await SK2Transaction.currentEntitlements();
-      return entitlements.any((item) => item.productId == unlockProductId);
-    }
-    if (Platform.isAndroid) {
-      final response = await _store
-          .getPlatformAddition<InAppPurchaseAndroidPlatformAddition>()
-          .queryPastPurchases();
-      if (response.error != null) return null;
-      for (final purchase in response.pastPurchases) {
-        if (purchase.productID == unlockProductId &&
-            purchase.status == PurchaseStatus.purchased &&
-            await verifiedStorePurchase(purchase)) {
-          return true;
-        }
+    try {
+      if (Platform.isIOS) {
+        final entitlements = await SK2Transaction.currentEntitlements();
+        return entitlements.any((item) => item.productId == unlockProductId);
       }
-      return false;
+      if (Platform.isAndroid) {
+        final response = await _store
+            .getPlatformAddition<InAppPurchaseAndroidPlatformAddition>()
+            .queryPastPurchases();
+        if (response.error != null) return null;
+        for (final purchase in response.pastPurchases) {
+          if (purchase.productID == unlockProductId &&
+              purchase.status == PurchaseStatus.purchased &&
+              await verifiedStorePurchase(purchase)) {
+            return true;
+          }
+        }
+        return false;
+      }
+    } catch (_) {
+      return null;
     }
     return null;
   }
