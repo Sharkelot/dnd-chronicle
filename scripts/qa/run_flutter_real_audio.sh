@@ -80,10 +80,12 @@ PACKAGE=com.scribegoblin.flutter
 "$ADB" push "$WHISPER" /data/local/tmp/sg-whisper.bin >/dev/null
 "$ADB" push "$QWEN_MODEL" /data/local/tmp/sg-qwen.gguf >/dev/null
 "$ADB" push "$RUN/input.m4a" /data/local/tmp/sg-audio.m4a >/dev/null
+"$ADB" push scripts/qa/fixtures/pcm-regression-440hz.m4a /data/local/tmp/sg-pcm-regression.m4a >/dev/null
 "$ADB" shell run-as "$PACKAGE" cp /data/local/tmp/sg-whisper.bin files/models/ggml-base.en-q8_0.bin
 "$ADB" shell run-as "$PACKAGE" cp /data/local/tmp/sg-qwen.gguf files/models/qwen2.5-1.5b-instruct-q4_k_m.gguf
 "$ADB" shell run-as "$PACKAGE" cp /data/local/tmp/sg-audio.m4a files/qa-input.m4a
-"$ADB" shell rm -f /data/local/tmp/sg-whisper.bin /data/local/tmp/sg-qwen.gguf /data/local/tmp/sg-audio.m4a
+"$ADB" shell run-as "$PACKAGE" cp /data/local/tmp/sg-pcm-regression.m4a files/qa-pcm-regression.m4a
+"$ADB" shell rm -f /data/local/tmp/sg-whisper.bin /data/local/tmp/sg-qwen.gguf /data/local/tmp/sg-audio.m4a /data/local/tmp/sg-pcm-regression.m4a
 "$ADB" shell pm grant "$PACKAGE" android.permission.RECORD_AUDIO
 "$ADB" shell pm grant "$PACKAGE" android.permission.POST_NOTIFICATIONS || true
 MODEL_DEFINE=()
@@ -93,14 +95,24 @@ if [[ "$QA_NOTES_MODE" == cloud ]]; then
 else
   MODEL_DEFINE+=(--dart-define=ON_DEVICE_NOTES=true)
 fi
+if [[ "${QA_PCM_ONLY:-0}" == 1 ]]; then MODEL_DEFINE+=(--dart-define=PCM_FIXTURE_ONLY=true); fi
 if ! (cd app && timeout 75m "$FLUTTER" drive --driver=test_driver/integration_test.dart \
   --target=integration_test/real_audio_qa.dart -d "$SERIAL" \
   --keep-app-running \
   "${MODEL_DEFINE[@]}") >"$RUN/flutter.log" 2>&1; then
+  if [[ "${QA_PCM_ONLY:-0}" == 1 ]] && "$ADB" shell run-as "$PACKAGE" test -s files/qa/pcm-regression.wav; then
+    "$ADB" exec-out run-as "$PACKAGE" cat files/qa/pcm-regression.wav >"$RUN/pcm-regression.wav"
+  fi
   cat "$RUN/flutter.log"
   exit 1
 fi
+if [[ "${QA_PCM_ONLY:-0}" == 1 ]]; then
+  "$ADB" exec-out run-as "$PACKAGE" cat files/qa/pcm-regression.wav >"$RUN/pcm-regression.wav"
+  echo "PCM fixture regression passed: $RUN"
+  exit 0
+fi
 "$ADB" exec-out run-as "$PACKAGE" cat files/qa/transcript.txt >"$RUN/transcript.txt"
+"$ADB" exec-out run-as "$PACKAGE" cat files/qa/decoded.wav >"$RUN/decoded.wav"
 if "$ADB" shell run-as "$PACKAGE" test -s files/qa/notes.md; then
   "$ADB" exec-out run-as "$PACKAGE" cat files/qa/notes.md >"$RUN/notes.md"
   "$ADB" exec-out run-as "$PACKAGE" cat files/qa/player-notes.json >"$RUN/player-notes.json"

@@ -40,6 +40,25 @@ class SgSttPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             result.success(lastDecodedSampleCount)
             return
         }
+        if (call.method == "qaDecodeAudio") {
+            val audioPath = call.argument<String>("audioPath")
+            val wavPath = call.argument<String>("wavPath")
+            if (audioPath.isNullOrBlank() || wavPath.isNullOrBlank() || !File(audioPath).isFile) {
+                result.error("arguments", "QA audio or WAV path is missing", null)
+                return
+            }
+            queue.execute {
+                try {
+                    val pcm = decodeToPcm16Mono16k(audioPath)
+                    lastDecodedSampleCount = pcm.size
+                    writeWav(File(wavPath), pcm)
+                    main.post { result.success(pcm.size) }
+                } catch (error: Throwable) {
+                    main.post { result.error("whisper", error.message, null) }
+                }
+            }
+            return
+        }
         if (call.method == "closeAndAwait") {
             try { queue.submit { }.get(60, TimeUnit.SECONDS); result.success(null) }
             catch (error: Throwable) { result.error("whisper-close", error.message, null) }
@@ -48,6 +67,7 @@ class SgSttPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         if (call.method != "transcribe") { result.notImplemented(); return }
         val path = call.argument<String>("path")
         val audioPath = call.argument<String>("audioPath")
+        val debugWavPath = call.argument<String>("debugWavPath")
         if (path.isNullOrBlank() || audioPath.isNullOrBlank() || !File(path).isFile || !File(audioPath).isFile) {
             result.error("arguments", "Model or audio file is missing", null)
             return
@@ -56,11 +76,27 @@ class SgSttPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             try {
                 val pcm = decodeToPcm16Mono16k(audioPath)
                 lastDecodedSampleCount = pcm.size
+                if (!debugWavPath.isNullOrBlank()) writeWav(File(debugWavPath), pcm)
                 val transcript = transcribePcm(path, pcm)
                 main.post { if (transcript == null) result.error("whisper", "whisper.cpp could not transcribe this segment", null) else result.success(transcript) }
             } catch (error: Throwable) {
                 main.post { result.error("whisper", error.message, null) }
             }
+        }
+    }
+
+    private fun writeWav(file: File, pcm: ShortArray) {
+        file.parentFile?.mkdirs()
+        file.outputStream().use { output ->
+            val dataSize = pcm.size * 2
+            val header = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN)
+            header.put("RIFF".toByteArray()).putInt(36 + dataSize).put("WAVEfmt ".toByteArray())
+            header.putInt(16).putShort(1).putShort(1).putInt(16000).putInt(32000)
+            header.putShort(2).putShort(16).put("data".toByteArray()).putInt(dataSize)
+            output.write(header.array())
+            val samples = ByteBuffer.allocate(dataSize).order(ByteOrder.LITTLE_ENDIAN)
+            pcm.forEach(samples::putShort)
+            output.write(samples.array())
         }
     }
 
@@ -89,6 +125,7 @@ class SgSttPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                     val index = decoder.dequeueInputBuffer(10_000)
                     if (index >= 0) {
                         val buffer = decoder.getInputBuffer(index)!!
+                        buffer.clear()
                         val size = extractor.readSampleData(buffer, 0)
                         if (size < 0) {
                             decoder.queueInputBuffer(index, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
@@ -134,7 +171,7 @@ class SgSttPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         val frames = data.size / channels
         val outputFrames = (frames * 16000.0 / sampleRate).roundToInt()
         return ShortArray(outputFrames) { out ->
-            val position = out * sampleRate / 16000.0
+            val position = out.toDouble() * sampleRate / 16000.0
             val firstFrame = floor(position).toInt().coerceIn(0, frames - 1)
             val secondFrame = (firstFrame + 1).coerceAtMost(frames - 1)
             val fraction = position - firstFrame

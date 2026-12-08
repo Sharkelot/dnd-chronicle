@@ -10,42 +10,131 @@
     "platform": "Android emulator chronicle34, API 34, x86_64",
     "audio_duration_seconds": 600,
     "transcription_engine": "whisper.cpp base.en-q8_0, pinned",
-    "notes_engine": "qwen2.5-0.5b-q4_k_m (fallback after incomplete 1.5B attempt)",
+    "notes_engine": "cloud-gemma",
     "timings_seconds": {
-      "transcription_seconds": null,
-      "notes_seconds": null,
-      "notes_status": "incomplete; fallback was stopped after approximately 50 minutes of generation without notes artifacts",
-      "initial_1_5b_status": "incomplete after approximately 47 minutes of observed generation"
+      "transcription_seconds": 1865.454,
+      "notes_seconds": 47.003,
+      "transcript_chars": 7773,
+      "notes_chars": 3227,
+      "notes_engine": "cloud-gemma"
     }
-  },
-  "post_fix_attempt": {
-    "status": "not run; original AVD snapshot operation timed out; clean TCG AVD had no /dev/kvm and never completed Android boot",
-    "device_transcription_seconds": null,
-    "device_wer": null,
-    "cloud_notes": null,
-    "gemma_judgment": null
   },
   "deterministic": {
     "wer_vs_captions": {
       "reference_words": 1594,
-      "hypothesis_words": 559,
-      "edit_distance": 1495,
-      "wer": 0.93789
+      "hypothesis_words": 1526,
+      "edit_distance": 204,
+      "wer": 0.12797992471769135
     },
-    "dnd_term_comparison": null,
+    "dnd_term_comparison": {
+      "reference_terms": [
+        "action",
+        "advantage",
+        "bonus action",
+        "crossbow",
+        "darkness",
+        "fear",
+        "friends",
+        "initiative",
+        "reaction",
+        "target",
+        "turn"
+      ],
+      "hits": [
+        "action",
+        "advantage",
+        "bonus action",
+        "crossbow",
+        "darkness",
+        "fear",
+        "initiative",
+        "reaction",
+        "target",
+        "turn"
+      ],
+      "misses": [
+        "friends"
+      ]
+    },
+    "host_whisper_on_device_decoded_pcm": {
+      "model": "whisper.cpp base.en-q8_0, pinned",
+      "hypothesis_words": 1501,
+      "edit_distance": 200,
+      "reference_words": 1594,
+      "wer": 0.12547,
+      "transcription_seconds": 16.475,
+      "command": "whisper-cli -m <ggml-base.en-q8_0.bin> -f <run>/decoded.wav -l en -nt -np -t 8 -otxt -of <run>/host-decoded"
+    },
     "host_control_same_staged_audio": {
       "hypothesis_words": 1513,
       "wer": 0.12233,
-      "transcription_seconds": null
+      "transcription_seconds": null,
+      "source": "orchestrator-verified host ffmpeg decode and whisper-cli v1.9.5 baseline"
     }
   },
   "judge": {
-    "status": "not run; no post-fix notes artifacts",
-    "service_policy": "Endpoints were not used for post-fix notes or judging because the emulator did not start",
+    "model": "gemma-4-e4b-it",
+    "endpoint": "http://127.0.0.1:18080",
+    "temperature": 0,
     "rubric_version": "dnd-chronicle-real-audio-rubric/2",
-    "prompt_version": "dnd-chronicle-real-audio-prompts/2"
+    "prompt_version": "dnd-chronicle-real-audio-prompts/2",
+    "judge_seconds": 21.123,
+    "glossary_entries_included": 11,
+    "glossary_entries_truncated": 0,
+    "estimated_prompt_tokens": 8005,
+    "context_limit_tokens": 32768,
+    "truncation": {
+      "transcript": {
+        "original_chars": 7773,
+        "included_chars": 7773,
+        "truncated": false
+      },
+      "reference_captions": {
+        "original_chars": 8217,
+        "included_chars": 8217,
+        "truncated": false
+      },
+      "session_notes": {
+        "original_chars": 3227,
+        "included_chars": 3227,
+        "truncated": false
+      },
+      "player_notes": [
+        {
+          "original_chars": 1286,
+          "included_chars": 1286,
+          "truncated": false
+        },
+        {
+          "original_chars": 374,
+          "included_chars": 374,
+          "truncated": false
+        }
+      ]
+    }
   },
-  "judge_result": null,
+  "judge_result": {
+    "rubric_scores": {
+      "transcript_accuracy": {
+        "score": 9,
+        "rationale": "The transcript is highly accurate to the reference captions, capturing the flow of dialogue and action. Minor discrepancies exist, such as the transcript mentioning 'Ellewene' instead of 'Eloine' in one instance, but the overall fidelity is excellent."
+      },
+      "speaker_separation_plausibility": {
+        "score": 6,
+        "rationale": "As expected, there is no speaker diarization. The notes attribute actions plausibly by grouping dialogue and actions together, but the lack of clear speaker identification makes it difficult to definitively attribute every action to a specific player without relying heavily on the context provided in the notes."
+      },
+      "notes_usefulness_structure": {
+        "score": 10,
+        "rationale": "The session notes are exceptionally well-structured, clearly separating the summary, scenes, NPCs, locations, plot threads, decisions, and loot. The player notes are also detailed, summarizing their specific actions and open questions effectively."
+      },
+      "dnd_terminology_accuracy": {
+        "score": 9,
+        "rationale": "D&D terms like 'Insight check', 'advantage', 'bonus action', 'Hunter's Mark', 'Arcana check', 'initiative', and 'passive perception' are used correctly and align with the provided glossary and context."
+      }
+    },
+    "overall_score": 8.5,
+    "overall_rationale": "The pipeline demonstrates high quality in note-taking and structural organization. The transcript accuracy is very strong. While the lack of speaker diarization is a limitation, the notes compensate well by attributing actions plausibly based on context. D&D terminology is accurate. The overall experience is highly functional for tracking a session."
+  },
   "legacy_0_2_x": {
     "wer": 0.25282308657465496,
     "edit_distance": 403,
@@ -59,6 +148,35 @@
       "notes_usefulness_structure": 9,
       "dnd_terminology_accuracy": 7,
       "overall": 6
+    }
+  },
+  "root_cause": {
+    "file": "packages/sg_stt/android/src/main/kotlin/com/scribegoblin/stt/SgSttPlugin.kt",
+    "detail": "The resampler computed out * sampleRate as 32-bit integer arithmetic before dividing by 16000. At 16 kHz it overflowed after about 8.4 seconds, causing frame-index clamping and repeated/clipped PCM blocks.",
+    "fix": "Convert out to Double before multiplying by sampleRate; add a 20-second synthetic AAC tone regression."
+  },
+  "pcm_validation": {
+    "fixture": {
+      "file": "scripts/qa/fixtures/pcm-regression-440hz.m4a",
+      "duration_seconds": 20,
+      "frequency_hz": 440,
+      "decoded_sample_rate_hz": 16000,
+      "channels": 1,
+      "frames": 320000,
+      "rms": 2895.98,
+      "regression": "passed"
+    },
+    "real_clip": {
+      "duration_seconds": 600,
+      "sample_rate_hz": 16000,
+      "channels": 1,
+      "frames": 9600000,
+      "device_rms": 3363.2,
+      "host_ffmpeg_rms": 3363.2,
+      "device_host_correlation": 0.9999999847,
+      "mean_abs_sample_difference": 0.0636,
+      "max_abs_sample_difference": 342,
+      "exactly_matching_samples": 9036865
     }
   }
 }

@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +23,27 @@ void main() {
       final appDir = await getApplicationSupportDirectory();
       final qaDir = Directory('${appDir.path}/qa');
       await qaDir.create(recursive: true);
+      final fixturePcmPath = '${qaDir.path}/pcm-regression.wav';
+      final fixtureSamples = await const MethodChannel('sg_stt/methods')
+          .invokeMethod<int>('qaDecodeAudio', {
+            'audioPath': '${appDir.path}/qa-pcm-regression.m4a',
+            'wavPath': fixturePcmPath,
+          });
+      expect(fixtureSamples, 320000);
+      final fixtureBytes = await File(fixturePcmPath).readAsBytes();
+      final fixtureData = ByteData.sublistView(fixtureBytes);
+      var squareSum = 0.0;
+      var crossings = 0;
+      var previous = fixtureData.getInt16(44, Endian.little);
+      for (var i = 0; i < fixtureSamples!; i++) {
+        final sample = fixtureData.getInt16(44 + i * 2, Endian.little);
+        squareSum += sample * sample;
+        if ((sample >= 0) != (previous >= 0)) crossings++;
+        previous = sample;
+      }
+      expect(math.sqrt(squareSum / fixtureSamples), greaterThan(1000));
+      expect(crossings / 2 / 20, closeTo(440, 20));
+      if (const bool.fromEnvironment('PCM_FIXTURE_ONLY')) return;
       final audio = '${appDir.path}/qa-input.m4a';
       final segment = RecordedSegment(
         path: audio,
