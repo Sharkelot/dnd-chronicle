@@ -55,9 +55,18 @@ void main() {
     await tester.pumpAndSettle();
     if (Platform.isIOS) {
       for (final channel in ['sg_stt/methods', 'sg_llama/methods']) {
-        final smoke = await MethodChannel(channel).invokeMapMethod<String, dynamic>('nativeSmoke');
-        expect(smoke?['version'], isNotEmpty, reason: '$channel did not load its native engine');
-        expect(smoke?['symbol'], isTrue, reason: '$channel did not call its pinned engine');
+        final smoke = await MethodChannel(channel)
+            .invokeMapMethod<String, dynamic>('nativeSmoke');
+        expect(
+          smoke?['version'],
+          isNotEmpty,
+          reason: '$channel did not load its native engine',
+        );
+        expect(
+          smoke?['symbol'],
+          isTrue,
+          reason: '$channel did not call its pinned engine',
+        );
       }
     }
     expect(find.text('Scribe Goblin'), findsOneWidget);
@@ -65,6 +74,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'Chronicle E2E');
     await tester.tap(find.text('Start recording'));
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(seconds: 2)),
+    );
     await tester.pumpAndSettle();
     if (const bool.fromEnvironment('REAL_RECORDER')) {
       await tester.runAsync(
