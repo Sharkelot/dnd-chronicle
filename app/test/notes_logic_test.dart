@@ -5,11 +5,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:scribegoblin_flutter/core/services.dart';
 import 'package:scribegoblin_flutter/notes/glossary.dart';
 import 'package:scribegoblin_flutter/notes/llm_client.dart';
+import 'package:scribegoblin_flutter/notes/engine.dart';
 import 'package:scribegoblin_flutter/notes/notes_pipeline.dart';
 import 'package:http/testing.dart';
 import 'package:http/http.dart' as http;
 
 void main() {
+  test('Qwen3 prompt disables thinking and returned thinking is stripped', () {
+    expect(
+      prepareLocalPrompt('/models/qwen3-4b.gguf', 'facts'),
+      'facts\n/no_think',
+    );
+    expect(prepareLocalPrompt('/models/qwen2.5-1.5b.gguf', 'facts'), 'facts');
+    expect(
+      stripThinking('<think>private reasoning</think>\n- public fact'),
+      '- public fact',
+    );
+    expect(stripThinking('- public fact'), '- public fact');
+  });
+
   group('DndGlossary', () {
     final glossary = DndGlossary([
       const GlossaryTerm(

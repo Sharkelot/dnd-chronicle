@@ -20,11 +20,11 @@ Android has the real local whisper and llama.cpp implementations. Both iOS plugi
 
 ## On-device model decision and measurement status
 
-Default to Qwen2.5-1.5B Q4_K_M unless data says otherwise; keep BYO cloud as the fast path. Choose 1.5B when a mid-range phone completes a 10-minute session within 15 minutes and Gemma judges quality acceptable. Otherwise, use 0.5B only if its judged quality holds. Qwen3-4B-Instruct Q4_K_M is a quality-ceiling candidate only if phone measurements justify its download and RAM cost. These defaults are pending owner phone data. This checkout has no valid comparative AVD run or model-quality judgment to report. The existing AVD has 1536 MiB RAM; the previously observed 47-minute incomplete 1.5B run is not representative. The emulator benchmark remains 0.5B vs 1.5B; 4B will not fit.
+Qwen2.5-1.5B Q4_K_M is the default unless phone data says otherwise. Keep BYO cloud as the fast path. Choose 0.5B as the low-end fallback only if judged quality holds. Qwen3-4B-Instruct Q4_K_M is a quality-ceiling option only when phone measurements justify its roughly 2.5 GB download and RAM cost. No comparative owner-phone results or model-quality judgment are recorded yet.
 
 Owner estimates put 1.5B at 6–15 tok/s on mid-range CPUs, roughly 3–10 minutes for 3–5 map chunks capped at 768 tokens; 0.5B is estimated 2–3x faster. These are not measurements from this app. Llama 3.2 3B Q4 (~2.2 GB) is roughly twice the Qwen2.5-1.5B Q4_K_M download (~1.1 GB) and is expected to be slower on the same hardware, so it is not a speed upgrade.
 
-Keep map-reduce at `n_ctx=4096`. Single-pass 32k/128k context on a phone is likely KV-cache-OOM territory, and prefill is compute-bound: a 30k-token prompt can take minutes before the first note token. Qwen3 templates support `/no_think` as a user-message suffix, but the current JNI bridge constructs ChatML itself and does not add the directive or filter thinking output. Do not evaluate Qwen3 with it until `/no_think` is implemented and tested.
+Keep map-reduce at `n_ctx=4096`. Single-pass 32k/128k context on a phone is likely KV-cache-OOM territory, and prefill is compute-bound: a 30k-token prompt can take minutes before the first note token. Qwen3 receives `/no_think` at the end of each user message; the Dart local client also strips any `<think>...</think>` block before notes reach the UI.
 
 ## Native build audit
 
@@ -38,6 +38,10 @@ The pinned b13032 llama.cpp commit includes Vulkan and Metal backends. Android V
 
 ## Phone benchmark follow-up
 
-The physical-device ADB benchmark script, committed transcript fixture, model download/checksum pins for all three candidates, and prompt-eval/generation/RSS reporting remain to be implemented. The required iOS equivalent follows the real iOS engine; simulator speed is not device-representative.
+Run `scripts/qa/notes_device_bench.sh [-s ANDROID_SERIAL] [0.5|1.5|4]` with one connected Android phone (default model: 1.5). It downloads the selected pinned GGUF on the host, checks SHA-256, builds the app, installs the model, and runs the Flutter `NotesPipeline` against `scripts/qa/fixtures/notes-bench-transcript.txt` through the same `sg_llama` JNI engine. Output JSON and build logs go under `build/notes-device-bench/<UTC timestamp>/`. Each generation step records prompt-eval tokens and tok/s, generated tokens and tok/s, and wall time; results also include total wall time and Android process peak RSS from `VmHWM`. The native plugin builds llama.cpp as Release with IPO even for the debug APK.
+
+Pins: Qwen2.5-0.5B Q4_K_M at revision `9217f5db79a29953eb74d5343926648285ec7e67`, SHA-256 `74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db`; Qwen2.5-1.5B Q4_K_M at revision `91cad51170dc346986eccefdc2dd33a9da36ead9`, SHA-256 `6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e`; Qwen3-4B Q4_K_M from the official Apache-2.0 `Qwen/Qwen3-4B-GGUF` repository at revision `bc640142c66e1fdd12af0bd68f40445458f3869b`, SHA-256 `7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5`.
+
+Use the physical phone for model timing comparisons. The chronicle34 AVD has 1536 MiB and is suitable only for the 0.5B script smoke test; its timing is not representative, and 1.5B/4B are not emulator benchmarks. Score note quality separately with the established Gemma judge harness before deciding whether faster 0.5B notes or higher-quality 4B notes justify changing the default. No iOS local-engine equivalent exists yet, and simulator speed would not represent a phone.
 
 Third-party licensing and pinned source revisions are listed in [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md).

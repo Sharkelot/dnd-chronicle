@@ -8,6 +8,15 @@ import 'glossary.dart';
 import 'llm_client.dart';
 import 'notes_pipeline.dart';
 
+// shortcut: model family comes from the pinned filename; update if Qwen3 files are renamed.
+String prepareLocalPrompt(String modelPath, String prompt) =>
+    modelPath.toLowerCase().contains('qwen3') ? '$prompt\n/no_think' : prompt;
+
+String stripThinking(String output) => output.replaceAll(
+  RegExp(r'<think>[\s\S]*?</think>\s*', caseSensitive: false),
+  '',
+);
+
 class LocalLlmClient implements LlmClient {
   LocalLlmClient(this.models);
   static const _channel = MethodChannel('sg_llama/methods');
@@ -15,16 +24,17 @@ class LocalLlmClient implements LlmClient {
 
   @override
   Future<String> complete(String system, String prompt) async {
+    final path = await models.notesPath;
     final result = await _channel.invokeMethod<String>('complete', {
-      'path': await models.notesPath,
+      'path': path,
       'system': system,
-      'prompt': prompt,
+      'prompt': prepareLocalPrompt(path, prompt),
       'maxTokens': 768,
     });
     if (result == null || result.isEmpty) {
       throw StateError('Local notes returned no text');
     }
-    return result;
+    return stripThinking(result);
   }
 }
 

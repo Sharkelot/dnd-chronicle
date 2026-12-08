@@ -10,6 +10,8 @@ struct Engine {
     llama_model * model = nullptr;
     int threads;
     std::atomic_bool aborted{false};
+    double prompt_ms = 0, generation_ms = 0;
+    int prompt_tokens = 0, generated_tokens = 0;
 };
 
 static bool abort_decode(void * data) {
@@ -76,7 +78,7 @@ Java_com_scribegoblin_llama_SgLlamaPlugin_00024NativeLlama_cancel(JNIEnv *, jobj
 
 extern "C" JNIEXPORT jstring JNICALL
 Java_com_scribegoblin_llama_SgLlamaPlugin_00024NativeLlama_generate(JNIEnv * env, jobject, jlong handle,
-        jstring system, jstring prompt, jint max_tokens) {
+        jstring system, jstring prompt, jint max_tokens, jboolean benchmark) {
     auto * engine = reinterpret_cast<Engine *>(handle);
     if (!engine || max_tokens <= 0) return nullptr;
     const std::string input = "<|im_start|>system\n" + from_java(env, system) +
@@ -94,6 +96,7 @@ Java_com_scribegoblin_llama_SgLlamaPlugin_00024NativeLlama_generate(JNIEnv * env
     context_params.n_batch = static_cast<uint32_t>(tokens.size());
     context_params.n_threads = engine->threads;
     context_params.n_threads_batch = engine->threads;
+    if (benchmark) context_params.no_perf = false;
     context_params.abort_callback = abort_decode;
     context_params.abort_callback_data = engine;
     std::unique_ptr<llama_context, decltype(&llama_free)> ctx(llama_init_from_model(engine->model, context_params), llama_free);
@@ -133,7 +136,23 @@ Java_com_scribegoblin_llama_SgLlamaPlugin_00024NativeLlama_generate(JNIEnv * env
         if (i + 1 < max_tokens && eval(&token, 1, static_cast<int32_t>(tokens.size()) + i) != 0) break;
     }
     if (engine->aborted.load(std::memory_order_relaxed)) return to_java(env, "");
+    const auto perf = llama_perf_context(ctx.get());
+    engine->prompt_ms = perf.t_p_eval_ms;
+    engine->generation_ms = perf.t_eval_ms;
+    engine->prompt_tokens = perf.n_p_eval;
+    engine->generated_tokens = perf.n_eval;
     return to_java(env, output);
+}
+
+extern "C" JNIEXPORT jdoubleArray JNICALL
+Java_com_scribegoblin_llama_SgLlamaPlugin_00024NativeLlama_metrics(JNIEnv * env, jobject, jlong handle) {
+    const auto * engine = reinterpret_cast<Engine *>(handle);
+    if (!engine) return nullptr;
+    jdouble values[] = {static_cast<double>(engine->prompt_tokens), static_cast<double>(engine->generated_tokens),
+        engine->prompt_ms, engine->generation_ms};
+    auto result = env->NewDoubleArray(4);
+    env->SetDoubleArrayRegion(result, 0, 4, values);
+    return result;
 }
 
 extern "C" JNIEXPORT void JNICALL
