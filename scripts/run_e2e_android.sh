@@ -37,16 +37,17 @@ MOCK_PORT="$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0))
 python3 scripts/mock_openai.py "$MOCK_PORT" "$ROOT/$RUN/screenshots" >"$RUN/mock_openai.log" 2>&1 &
 MOCK_PID=$!
 sleep 1
+FLUTTER="$(command -v flutter)"
 (
  cd app
- "$HOME/sdk/flutter/bin/flutter" build apk --debug
+ "$FLUTTER" build apk --debug
  "$ADB" install -r build/app/outputs/flutter-apk/app-debug.apk
  "$ADB" shell pm grant com.scribegoblin.flutter android.permission.RECORD_AUDIO
  "$ADB" shell pm grant com.scribegoblin.flutter android.permission.POST_NOTIFICATIONS || true
  "$ADB" shell am start -n com.scribegoblin.flutter/com.scribegoblin.flutter.MainActivity >/dev/null
  sleep 2
  "$ADB" exec-out screencap -p >"$ROOT/$RUN/screenshots/01-launch.png"
- "$HOME/sdk/flutter/bin/flutter" drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d "$SERIAL" --dart-define=REAL_RECORDER="${REAL_RECORDER:-false}" --dart-define=MOCK_OPENAI_PORT="$MOCK_PORT" >"$ROOT/$RUN/flutter.log" 2>&1 &
+ "$FLUTTER" drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d "$SERIAL" --dart-define=REAL_RECORDER="${REAL_RECORDER:-false}" --dart-define=MOCK_OPENAI_PORT="$MOCK_PORT" >"$ROOT/$RUN/flutter.log" 2>&1 &
  DRIVE_PID=$!
  CAPTURED=0
  for attempt in {1..300}; do
