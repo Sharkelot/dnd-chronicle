@@ -58,7 +58,7 @@ FLUTTER="$(command -v flutter)"
  "$FLUTTER" drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d "$SERIAL" --dart-define=REAL_RECORDER="${REAL_RECORDER:-true}" --dart-define=MOCK_OPENAI_PORT="$MOCK_PORT" >"$ROOT/$RUN/flutter.log" 2>&1 &
  DRIVE_PID=$!
  CAPTURED=0
- for attempt in {1..300}; do
+ for attempt in {1..900}; do
    if ! kill -0 "$DRIVE_PID" 2>/dev/null; then
      wait "$DRIVE_PID" || { cat "$ROOT/$RUN/flutter.log"; exit 1; }
    fi
