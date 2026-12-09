@@ -1,5 +1,7 @@
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:scribegoblin_flutter/data/database.dart';
 import 'package:scribegoblin_flutter/store/store.dart';
 
 void main() {
@@ -34,6 +36,45 @@ void main() {
       expect(await refunded.unlocked, isFalse);
       expect(await const FlutterSecureStorage().read(key: 'unlocked'), 'false');
       await refunded.dispose();
+    },
+  );
+
+  test(
+    'legacy usage migration persists covered ids across recovery and restart',
+    () async {
+      FlutterSecureStorage.setMockInitialValues({'recordedSessions': '1'});
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      final id = await db.createSession('Legacy session');
+      await db.saveSegment(
+        SegmentsCompanion.insert(
+          sessionId: id,
+          index: 0,
+          filePath: '/private/legacy.m4a',
+          startOffsetMs: 0,
+          durationMs: 1200,
+        ),
+      );
+      final store = EntitlementStore(
+        const FlutterSecureStorage(),
+        FakePurchaseGateway(),
+      );
+
+      await store.reconcileRecordedSessions(
+        (await db.select(db.segments).get()).map((row) => row.sessionId),
+      );
+      expect(await store.recordedSessions, 1);
+      await store.recordSession(sessionId: id);
+      expect(await store.recordedSessions, 1);
+      await store.dispose();
+
+      final restarted = EntitlementStore(
+        const FlutterSecureStorage(),
+        FakePurchaseGateway(),
+      );
+      await restarted.reconcileRecordedSessions([id]);
+      expect(await restarted.recordedSessions, 1);
+      await restarted.dispose();
+      await db.close();
     },
   );
 }

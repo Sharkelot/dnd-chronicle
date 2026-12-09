@@ -10,6 +10,8 @@ class FakeMicrophonePermission implements MicrophonePermission {
 class FakeRecorderController implements RecorderController {
   final _segments = StreamController<RecordedSegment>.broadcast();
   @override
+  Future<void> get ready => Future<void>.value();
+  @override
   Stream<RecordedSegment> get segments => _segments.stream;
   @override
   Future<void> start(int sessionId) async {}
