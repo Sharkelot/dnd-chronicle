@@ -16,6 +16,7 @@ class RecordedSegment {
 }
 
 abstract interface class RecorderController {
+  Future<void> get ready;
   Stream<RecordedSegment> get segments;
   Future<void> start(int sessionId);
   Future<void> pause();

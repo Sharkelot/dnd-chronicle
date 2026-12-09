@@ -31,13 +31,9 @@ class NativeRecorderController implements RecorderController {
       );
     }, onError: _segments.addError);
     _recovery = _recoverAll();
+    _ready = _recovery.then((_) => _reconcileCount());
     unawaited(
-      _reconcileCount().catchError((Object error, StackTrace stack) {
-        _segments.addError(error, stack);
-      }),
-    );
-    unawaited(
-      _recovery.catchError((Object error, StackTrace stack) {
+      _ready.catchError((Object error, StackTrace stack) {
         _segments.addError(error, stack);
       }),
     );
@@ -50,6 +46,7 @@ class NativeRecorderController implements RecorderController {
   late final StreamSubscription<dynamic> _subscription;
   Future<void> _pendingWrites = Future<void>.value();
   late final Future<void> _recovery;
+  late final Future<void> _ready;
   int? _sessionId;
 
   Future<void> _reconcileCount() async {
@@ -94,6 +91,8 @@ class NativeRecorderController implements RecorderController {
     await _pendingWrites;
   }
 
+  @override
+  Future<void> get ready => _ready;
   @override
   Stream<RecordedSegment> get segments => _segments.stream;
   @override

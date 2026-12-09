@@ -5,6 +5,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../main.dart';
+import '../core/services.dart';
+import '../store/store.dart';
+
+Future<bool> requiresUnlockAfterRecovery(
+  RecorderController recorder,
+  EntitlementStore entitlements,
+) async {
+  await recorder.ready;
+  return requiresUnlock(
+    await entitlements.recordedSessions,
+    await entitlements.unlocked,
+  );
+}
 
 class RecordingScreen extends ConsumerStatefulWidget {
   const RecordingScreen({super.key});
@@ -22,8 +35,19 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
   Future<void> _start() async {
     final database = ref.read(databaseProvider);
     final entitlements = ref.read(entitlementStoreProvider);
-    if (await entitlements.recordedSessions >= 2 &&
-        !await entitlements.unlocked) {
+    final recorder = ref.read(recorderProvider);
+    bool needsUnlock;
+    try {
+      needsUnlock = await requiresUnlockAfterRecovery(recorder, entitlements);
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not verify recording access: $error')),
+        );
+      }
+      return;
+    }
+    if (needsUnlock) {
       if (!mounted) return;
       await showDialog<void>(
         context: context,
@@ -64,7 +88,6 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
     }
     if (Platform.isAndroid) await Permission.notification.request();
     final id = await database.createSession(title.text);
-    final recorder = ref.read(recorderProvider);
     await recorder.start(id);
     await database.updateStatus(id, 'RECORDING');
     setState(() {

@@ -243,6 +243,7 @@ class EntitlementStore {
     if (sessionId != null && ids.contains(sessionId)) return;
     if (sessionId != null) ids.add(sessionId);
     usage['count'] = (usage['count'] as int) + 1;
+    usage.remove('legacy');
     await storage.write(key: 'recordedSessions.v2', value: jsonEncode(usage));
   });
 
@@ -256,7 +257,6 @@ class EntitlementStore {
           usage.remove('legacy');
         }
         final missing = persisted.difference(ids.toSet());
-        if (missing.isEmpty) return;
         ids.addAll(missing);
         usage['count'] = (usage['count'] as int) + missing.length;
         await storage.write(
