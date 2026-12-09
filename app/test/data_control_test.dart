@@ -1,6 +1,10 @@
 import 'dart:io';
+import 'dart:convert';
 
 import 'package:archive/archive.dart';
+import 'package:scribegoblin_flutter/data/database.dart';
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:scribegoblin_flutter/data_control/data_services.dart';
 
@@ -54,9 +58,14 @@ void main() {
             .writeAsString('db');
       }
       var keysCleared = false;
+      final temporary = Directory('${root.path}/temporary')..createSync();
+      final export = File('${temporary.path}/scribe-goblin-session-1.zip')
+        ..writeAsStringSync('export');
+      File('${temporary.path}/unrelated.zip').writeAsStringSync('keep');
       await deletePrivateData(
         supportPath: support.path,
         documentsPath: documents.path,
+        temporaryPath: temporary.path,
         clearKeys: () async => keysCleared = true,
       );
       expect(keysCleared, isTrue);
@@ -74,6 +83,27 @@ void main() {
         await File('${documents.path}/scribe_goblin.sqlite-shm').exists(),
         isFalse,
       );
+      expect(await export.exists(), isFalse);
+      expect(await File('${temporary.path}/unrelated.zip').exists(), isTrue);
     },
   );
+
+  test('session export JSON preserves edited and original segment text and timing', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final id = await db.createSession('Edited session');
+    await db.updateTranscript(id, 'corrected text');
+    final row = (await db.watchSegments(id).first).single;
+    await (db.update(db.segments)..where((s) => s.id.equals(row.id))).write(
+      const SegmentsCompanion(originalTranscript: Value('recognized text')),
+    );
+    final session = (await db.watchSession(id).first)!;
+    final segment = (await db.watchSegments(id).first).single;
+    final exported = jsonDecode(encodeSessionExport(session, [segment])) as Map;
+    final exportedSegment = (exported['segments'] as List).single as Map;
+    expect(exportedSegment['index'], 0);
+    expect(exportedSegment['startOffsetMs'], 0);
+    expect(exportedSegment['transcript'], 'corrected text');
+    expect(exportedSegment['originalTranscript'], 'recognized text');
+  });
 }

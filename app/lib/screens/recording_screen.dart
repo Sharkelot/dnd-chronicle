@@ -21,14 +21,9 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen> {
 
   Future<void> _start() async {
     final database = ref.read(databaseProvider);
-    final sessions =
-        await (database.select(database.sessions)..where(
-              (session) =>
-                  session.status.isIn(['RECORDED', 'TRANSCRIBED', 'DONE']),
-            ))
-            .get();
     final entitlements = ref.read(entitlementStoreProvider);
-    if (sessions.length >= 2 && !await entitlements.unlocked) {
+    if (await entitlements.recordedSessions >= 2 &&
+        !await entitlements.unlocked) {
       if (!mounted) return;
       await showDialog<void>(
         context: context,

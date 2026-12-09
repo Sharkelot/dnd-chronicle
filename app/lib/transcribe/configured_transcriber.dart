@@ -9,6 +9,12 @@ import '../notes/glossary.dart';
 import '../settings/settings_store.dart';
 import 'whisper_transcriber.dart';
 
+bool canTranscribe({
+  required String engine,
+  required bool whisperModelAvailable,
+  required bool cloudConfigured,
+}) => engine == 'cloud' ? cloudConfigured : whisperModelAvailable;
+
 class ConfiguredTranscriber implements Transcriber {
   ConfiguredTranscriber(this.models, this.glossary)
     : _settings = SettingsStore(const FlutterSecureStorage());

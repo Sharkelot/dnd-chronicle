@@ -15,6 +15,7 @@ class SgLlamaPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     private val queue = Executors.newSingleThreadExecutor()
     @Volatile private var handle = 0L
     @Volatile private var closed = false
+    @Volatile private var cancelRequested = false
     private val main = Handler(Looper.getMainLooper())
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
@@ -49,9 +50,12 @@ class SgLlamaPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 queue.execute {
                     try {
                         check(!closed) { "Local notes engine is closed" }
-                        if (handle == 0L) handle = NativeLlama.create(path, (Runtime.getRuntime().availableProcessors() - 2).coerceIn(2, 4))
+                        synchronized(handleLock) {
+                            if (handle == 0L) handle = NativeLlama.create(path, (Runtime.getRuntime().availableProcessors() - 2).coerceIn(2, 4))
+                        }
                         check(handle != 0L) { "Could not load local model" }
                         NativeLlama.reset(handle)
+                        if (cancelRequested) NativeLlama.cancel(handle)
                         val benchmark = call.method == "benchComplete"
                         val output = NativeLlama.generate(handle, system, prompt, maxTokens, benchmark)
                         check(output.isNotBlank()) { "Local model returned no text" }
@@ -68,7 +72,7 @@ class SgLlamaPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 }
             }
             "cancel" -> {
-                if (handle != 0L) NativeLlama.cancel(handle)
+                synchronized(handleLock) { if (handle != 0L) NativeLlama.cancel(handle) }
                 result.success(null)
             }
             "peakRssKb" -> {
@@ -78,23 +82,25 @@ class SgLlamaPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 result.success(hwm)
             }
             "closeAndAwait" -> {
-                try {
-                    queue.submit { releaseHandle() }.get(60, TimeUnit.SECONDS)
-                    result.success(null)
-                } catch (error: Throwable) {
-                    result.error("llama-close", error.message, null)
-                }
+                cancelRequested = true
+                synchronized(handleLock) { if (handle != 0L) NativeLlama.cancel(handle) }
+                queue.execute { releaseHandle(); main.post { result.success(null) } }
             }
             else -> result.notImplemented()
         }
     }
 
     private fun releaseHandle() {
-        if (handle != 0L) {
-            NativeLlama.close(handle)
-            handle = 0L
+        synchronized(handleLock) {
+            if (handle != 0L) {
+                NativeLlama.close(handle)
+                handle = 0L
+            }
+            cancelRequested = false
         }
     }
+
+    private val handleLock = Any()
 
     private object NativeLlama {
         init { System.loadLibrary("scribegoblin_llama") }

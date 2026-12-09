@@ -4,6 +4,7 @@ import 'package:drift/drift.dart' show OrderingTerm;
 
 import '../core/services.dart';
 import '../data/database.dart';
+import '../transcribe/configured_transcriber.dart';
 import '../main.dart';
 
 class SessionDetailScreen extends ConsumerStatefulWidget {
@@ -22,18 +23,36 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
   bool transcribing = false;
   bool generating = false;
   String notesEngine = 'local';
+  String transcriptionEngine = 'local';
+  bool cloudTranscriptionConfigured = false;
+
+  Future<void> _loadSettings() async {
+    final settings = ref.read(settingsProvider);
+    final engine = await settings.transcriptionEngine;
+    final configured =
+        (await settings.endpoint).trim().isNotEmpty &&
+        (await settings.apiKey).trim().isNotEmpty;
+    if (mounted) {
+      setState(() {
+        transcriptionEngine = engine;
+        cloudTranscriptionConfigured = configured;
+      });
+    }
+  }
 
   @override
   void initState() {
     super.initState();
     Future.microtask(() async {
       notesEngine = await ref.read(settingsProvider).notesEngine;
+      await _loadSettings();
       if (mounted) setState(() {});
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<int>(settingsRevisionProvider, (_, _) => _loadSettings());
     final db = ref.watch(databaseProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Session')),
@@ -99,7 +118,13 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
               OutlinedButton.icon(
                 onPressed:
                     transcribing ||
-                        !ref.read(modelManagerProvider).whisperModelFileExists
+                        !canTranscribe(
+                          engine: transcriptionEngine,
+                          whisperModelAvailable: ref
+                              .read(modelManagerProvider)
+                              .whisperModelFileExists,
+                          cloudConfigured: cloudTranscriptionConfigured,
+                        )
                     ? null
                     : () async {
                         setState(() => transcribing = true);
@@ -144,7 +169,13 @@ class _SessionDetailScreenState extends ConsumerState<SessionDetailScreen> {
                 label: Text(
                   transcribing
                       ? 'Transcribing segments…'
-                      : ref.read(modelManagerProvider).whisperModelFileExists
+                      : transcriptionEngine == 'cloud' &&
+                            !cloudTranscriptionConfigured
+                      ? 'Configure cloud transcription in Settings'
+                      : transcriptionEngine == 'cloud' ||
+                            ref
+                                .read(modelManagerProvider)
+                                .whisperModelFileExists
                       ? 'Transcribe audio segments'
                       : 'Download transcription model in Settings',
                 ),
