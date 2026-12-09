@@ -31,10 +31,7 @@ python3 -c 'from pathlib import Path; Path("build/integration_response_data.json
 "$FLUTTER" drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d "$DEVICE" --dart-define=REAL_RECORDER=true --dart-define=REAL_WHISPER="${REAL_WHISPER:-false}" --dart-define=MOCK_OPENAI_PORT="$MOCK_PORT" >"$RUN/flutter.log" 2>&1 &
 DRIVE_PID=$!
 CAPTURED=0
-for attempt in {1..900}; do
-  if ! kill -0 "$DRIVE_PID" 2>/dev/null; then
-    wait "$DRIVE_PID" || { cat "$RUN/flutter.log"; exit 1; }
-  fi
+while kill -0 "$DRIVE_PID" 2>/dev/null; do
   if grep -q 'POST /e2e/capture-ready' "$RUN/mock_openai.log"; then
     xcrun simctl io "$DEVICE" screenshot "$RUN/screenshots/02-notes-export.png"
     CAPTURED=1

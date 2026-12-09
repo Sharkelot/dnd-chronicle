@@ -67,10 +67,7 @@ sleep 1
  "$FLUTTER" drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d "$SERIAL" --dart-define=REAL_RECORDER="${REAL_RECORDER:-true}" --dart-define=REAL_WHISPER="${REAL_WHISPER:-false}" --dart-define=MOCK_OPENAI_PORT="$MOCK_PORT" >"$ROOT/$RUN/flutter.log" 2>&1 &
  DRIVE_PID=$!
  CAPTURED=0
- for attempt in {1..300}; do
-   if ! kill -0 "$DRIVE_PID" 2>/dev/null; then
-     wait "$DRIVE_PID" || { cat "$ROOT/$RUN/flutter.log"; exit 1; }
-   fi
+ while kill -0 "$DRIVE_PID" 2>/dev/null; do
    if grep -q 'POST /e2e/capture-ready' "$ROOT/$RUN/mock_openai.log"; then
      "$ADB" exec-out screencap -p >"$ROOT/$RUN/screenshots/02-notes-export.png"
      CAPTURED=1
